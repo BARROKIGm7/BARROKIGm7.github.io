@@ -13,13 +13,24 @@ export async function logEvent(event, detail) {
   if (error) console.warn('Événement non journalisé :', event);
 }
 
+// Stockage bloqué par le navigateur : la session serait perdue au changement de page.
+export function canStoreSession() {
+  try {
+    localStorage.setItem('wappity-test', '1');
+    localStorage.removeItem('wappity-test');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const homeFor = (me) => (me.pill === 'none' ? '/wake.html' : '/hub.html');
 
 export async function logout() {
   await logEvent('logout');
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
-  window.location.replace('/auth.html');
+  window.location.replace('/auth.html#motif=deconnexion');
 }
 
 // Efface une session locale devenue inutilisable (compte supprimé, jeton refusé).

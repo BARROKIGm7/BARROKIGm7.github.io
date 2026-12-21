@@ -1,6 +1,6 @@
 import { supabase } from './supabase-client.js';
 import { POLICY_VERSION } from './config.js';
-import { dropSession, fetchMe, homeFor, logEvent } from './account.js';
+import { canStoreSession, dropSession, fetchMe, homeFor, logEvent } from './account.js';
 import { translateError } from './lib/auth-errors.js';
 import { PASSWORD_MIN, isValidUsername, passwordStrength } from './lib/credentials.js';
 import { clearState, showError, showLoading, showSuccess } from './ui.js';
@@ -10,6 +10,13 @@ const status = $('#status');
 const views = { login: $('#login'), signup: $('#signup'), forgot: $('#forgot'), recovery: $('#recovery') };
 const tabs = [$('#tab-login'), $('#tab-signup')];
 const urlParams = new URLSearchParams(window.location.hash.slice(1));
+const REASONS = {
+  deconnexion: 'Tu es déconnecté.',
+  connexion: 'Connecte-toi pour continuer. Si tu l’étais déjà, ta session a expiré.',
+  expiree: 'Ta session a expiré. Reconnecte-toi.',
+};
+const STORAGE_BLOCKED = 'Ton navigateur bloque le stockage de ce site : la connexion serait perdue à la page suivante. '
+  + 'Autorise les cookies et données de site pour cette adresse, puis recharge la page.';
 let recovering = urlParams.get('type') === 'recovery';
 
 // --- Vues et onglets -------------------------------------------------
@@ -72,6 +79,10 @@ function onSubmit(form, handler) {
     event.preventDefault();
     const submit = form.querySelector('[type="submit"]');
     if (submit.disabled) return;
+    if (!canStoreSession()) {
+      showError(status, STORAGE_BLOCKED);
+      return;
+    }
     submit.disabled = true;
     clearState(status);
     try {
@@ -212,6 +223,10 @@ supabase.auth.onAuthStateChange((event) => {
 });
 
 async function start() {
+  if (!canStoreSession()) {
+    showError(status, STORAGE_BLOCKED);
+    return;
+  }
   const linkError = urlParams.get('error_code');
   const { data: { session } } = await supabase.auth.getSession();
   if (linkError) {
@@ -223,6 +238,12 @@ async function start() {
   } else if (session) {
     showLoading(status, 'Tu es déjà connecté, redirection…');
     await enter().catch((error) => showError(status, translateError(error)));
+  } else {
+    const reason = REASONS[urlParams.get('motif')];
+    if (reason) {
+      showSuccess(status, reason);
+      history.replaceState(null, '', window.location.pathname);
+    }
   }
 }
 start();

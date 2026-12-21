@@ -3,7 +3,7 @@
 //   const me = await requireAccount();   // ne rend la main que si l'accès est accordé
 import { supabase } from './supabase-client.js';
 import { POLICY_VERSION } from './config.js';
-import { dropSession, fetchMe, logout } from './account.js';
+import { fetchMe, logout } from './account.js';
 import { translateError } from './lib/auth-errors.js';
 import { showError, showLoading } from './ui.js';
 
@@ -76,9 +76,32 @@ function askPolicy(root) {
   });
 }
 
-async function toLogin() {
-  window.location.replace('/auth.html');
+// Seulement s'il n'y a vraiment aucune session. Le motif est affiché par auth.html.
+async function toLogin(reason) {
+  window.location.replace(`/auth.html#motif=${reason}`);
   return never();
+}
+
+// Panne ou réponse inattendue : on l'explique sur place, sans déconnecter ni rediriger.
+function showFailure(root, error) {
+  showPanel(root, 'Accès non vérifié',
+    element('p', { textContent: translateError(error) }),
+    button('Réessayer', () => window.location.reload()));
+  return never();
+}
+
+const isTokenRefused = (error) => Boolean(error.code?.startsWith('PGRST3'));
+const isNetworkError = (error) => error.name === 'AuthRetryableFetchError';
+
+async function fetchMeWithRefresh() {
+  try {
+    return await fetchMe();
+  } catch (error) {
+    if (!isTokenRefused(error)) throw error;
+    const { error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError) throw refreshError;
+    return fetchMe();
+  }
 }
 
 export async function requireAccount() {
@@ -87,26 +110,27 @@ export async function requireAccount() {
   root.replaceChildren(status);
   showLoading(status, 'Vérification de ton accès…');
 
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return toLogin();
+  // Attend la session restaurée depuis le stockage (et renouvelée si elle a expiré).
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (!session) {
+    if (sessionError && isNetworkError(sessionError)) return showFailure(root, sessionError);
+    return toLogin(sessionError ? 'expiree' : 'connexion');
+  }
 
   let me;
   try {
-    me = await fetchMe();
+    me = await fetchMeWithRefresh();
   } catch (error) {
-    if (error.code?.startsWith('PGRST3')) { // jeton expiré ou refusé
-      await dropSession();
-      return toLogin();
-    }
-    showPanel(root, 'Accès non vérifié',
-      element('p', { textContent: translateError(error) }),
-      button('Réessayer', () => window.location.reload()));
-    return never();
+    // supabase-js efface lui-même une session dont le renouvellement est refusé.
+    const { data } = await supabase.auth.getSession();
+    return data.session || isNetworkError(error) ? showFailure(root, error) : toLogin('expiree');
   }
 
   if (!me) {
-    await dropSession();
-    return toLogin();
+    showPanel(root, 'Profil introuvable',
+      element('p', { textContent: 'Tu es connecté, mais ce compte n’a pas de profil WAPPπY. Déconnecte-toi, puis utilise un autre compte.' }),
+      button('Se déconnecter', logout));
+    return never();
   }
   if (me.status === 'suspended') {
     showPanel(root, 'Compte suspendu',
