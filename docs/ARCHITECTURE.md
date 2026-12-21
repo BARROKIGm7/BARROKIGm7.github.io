@@ -348,3 +348,28 @@ Cybernétique, fluide, discrète.
   dans le code. Le nom du fichier et ses métadonnées ne révèlent pas la réponse.
 - Chaque énigme sonore a une version visuelle (ex. signal lumineux ou tracé du son), pour rester
   jouable sans le son.
+
+---
+
+## 17. Tous les écrans
+
+### 17.1 Les règles communes
+- Téléphone, tablette, ordinateur, en portrait et en paysage, **dès 320 px** de large.
+- Zones tactiles d'au moins **44 px**. Seule exception : un lien placé au milieu d'une phrase.
+- **Aucune action réservée au survol** : toujours un équivalent au toucher et au clavier. Une couche
+  qui se révèle au survol (§5.2) s'ouvre aussi d'un toucher.
+- Écrans à encoche : marges avec `env(safe-area-inset-*)` et `viewport-fit=cover`.
+- Texte lisible sans zoom ; le zoom de l'utilisateur n'est jamais bloqué.
+- Le site reste **sombre** ; l'admin suit le mode **clair ou sombre** du système.
+
+### 17.2 Son et mouvement sur mobile
+- Pluie Matrix **allégée** : moins de colonnes et moins d'images par seconde.
+- Sons lancés seulement **après un toucher** (voir §16.3).
+
+### 17.3 L'admin sur téléphone
+- Une **barre d'onglets en bas** remplace la barre latérale.
+- Des **cartes** remplacent les tableaux.
+
+### 17.4 Vérification
+À chaque étape : 360 px, 768 px et 1280 px, en portrait et en paysage ; 320 px pour toute nouvelle
+mise en page. Contrôler les débordements, la taille des zones tactiles et la lisibilité.

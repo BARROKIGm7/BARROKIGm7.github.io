@@ -83,7 +83,7 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 ## Tous les écrans
 | # | Demande | Décision | Où | Étape | Vérification | État |
 |---|---|---|---|---|---|---|
-| 49 | Format téléphone et tous les modes | responsive dès 320 px, toucher = survol, portrait/paysage, admin en onglets sur mobile | ARCHITECTURE §17 | toutes | 360 / 768 / 1280 px | 🔄 |
+| 49 | Format téléphone et tous les modes | responsive dès 320 px, toucher = survol, portrait/paysage, admin en onglets sur mobile | ARCHITECTURE §17 | toutes | 360 / 768 / 1280 px | ✅ (pages existantes, 21/12 ; à refaire à chaque étape) |
 | 50 | Fond de l'inscription : grilles galactiques qui tournent et flottent, grilles temporelles qui avancent, flux galactiques | canvas 2D, projection 3D maison, léger sur mobile, fixe si reduced-motion | ARCHITECTURE §16-17 | 2b | fluidité à 360 / 1280 px | ⏳ |
 | 51 | Afficher le mot de passe (l'œil) | bouton accessible dans chaque champ mot de passe | — | 2b | au toucher et au clavier | ⏳ |
 | 52 | Formulaire d'inscription plus transparent, avec bordures ; cases à cocher plus petites et plus jolies | panneau en verre (fond translucide, flou, bordure néon fine) ; cases sur mesure, zone tactile conservée | ARCHITECTURE §17 | 2b | rendu validé par Eykem | ⏳ |

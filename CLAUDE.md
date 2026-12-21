@@ -101,6 +101,10 @@ docs/                 ARCHITECTURE, PROMPTS, REFERENCES
 - Deux identités visuelles : **terminal / Matrix** pour le site, **sobre façon Apple** pour l'admin.
 - Accessibilité : contrastes suffisants, focus visible, navigation clavier,
   `prefers-reduced-motion` respecté (pluie Matrix et glitchs désactivés).
+- Tous les écrans : téléphone, tablette, ordinateur, portrait et paysage, dès 320 px ; zones tactiles
+  d'au moins 44 px ; aucune action réservée au survol (toujours un équivalent au toucher et au
+  clavier) ; marges des écrans à encoche avec env(safe-area-inset-*) ; texte lisible sans zoom.
+  Le site reste sombre ; l'admin suit le mode clair ou sombre du système.
 - Son et mouvement : voir docs/ARCHITECTURE.md §16 — son coupé par défaut, discret, spatialisé,
   jamais indispensable pour comprendre.
 - Chaque bouton fait quelque chose de réel. Les données de démonstration sont marquées « démo ».

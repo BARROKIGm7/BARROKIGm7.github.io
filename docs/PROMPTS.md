@@ -68,6 +68,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : http://localhost:8080 montre l'accueil et le logo ; la console du navigateur (F12)
 n'affiche aucune erreur CSP ; `git status` ne montre aucun `node_modules`.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---
 
@@ -102,6 +103,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : pseudo déjà pris refusé, mot de passe trop court refusé, case non cochée refusée ;
 dans Supabase, `profiles` contient tes comptes avec `policy_accepted_at` rempli.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---
 
@@ -125,6 +127,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : bleu puis rouge accepté, rouge puis bleu refusé ; `activity_log` montre
 `pill_blue` et `pill_red`.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---
 
@@ -150,6 +153,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 activé ; après rechargement avec le son activé, rien ne joue avant un premier clic. Au casque, la pilule
 rouge s'entend à gauche et la bleue à droite. Le volume et le choix du son sont conservés ; changer
 d'onglet met le son en pause ; aucune erreur dans la console.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---
 
@@ -179,6 +183,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : admin ouvert dans un navigateur, compte de test connecté dans un autre :
 la ligne `login` apparaît en direct. Un compte non admin sur admin/ ne voit aucune donnée.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 **Limite connue** : sans SMTP, Supabase envoie très peu d'emails, parfois seulement aux membres de
 l'équipe du projet. Teste la réinitialisation du mot de passe avec ton propre email.
@@ -208,6 +213,7 @@ l'équipe du projet. Teste la réinitialisation du mot de passe avec ton propre 
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : `node --test` passe ; trois recettes ouvertes sur un domaine à toi donnent des résultats cohérents.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---
 
@@ -236,6 +242,7 @@ marchent en ligne ; aucune erreur CSP dans la console. Dans Supabase, passe la S
 `https://barrokigm7.github.io`.
 Dans GitHub, active Settings → Security → **Private vulnerability reporting** : le lien de contact de
 `security.txt`, `regles.html` et `confidentialite.html` en dépend.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 **Fin de la version de cette nuit.**
 
@@ -249,7 +256,7 @@ Dans GitHub, active Settings → Security → **Private vulnerability reporting*
   publiés en cartes.
 - eveil/fragment.html?id=… : affiche les couches que la base renvoie (elle ne renvoie que celles
   autorisées). reveal 'toujours' : visible ; 'clic' : bouton « révéler » avec effet de déchiffrement ;
-  'survol' : au survol ET au focus clavier ; 'avec_couche_1' : apparaît avec la couche 1 ;
+  'survol' : au survol, au toucher ET au focus clavier ; 'avec_couche_1' : apparaît avec la couche 1 ;
   'temps' : « s'ouvre dans X jours » sans révéler le contenu. Verdict en badge (documenté,
   non prouvé, faux, symbole, opinion) et sources cliquables ; citation avec sa page.
   Couches absentes pour un compte bleu : « verrouillée — pilule rouge », sans contenu.
@@ -260,6 +267,8 @@ Dans GitHub, active Settings → Security → **Private vulnerability reporting*
 Vérifie avec les 3 extraits de démo : compte bleu, compte rouge niveau 0, compte rouge niveau 4.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
+
+**Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ## Étape 8 — Admin des contenus et import de PDF
 
@@ -280,6 +289,8 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 
+**Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+
 ## Étape 9 — Découpage local des PDF
 
 ```text
@@ -298,6 +309,8 @@ Lance-le sur mes 5 PDF (je les mets dans private/pdfs/) et montre le nombre d'ex
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 
+**Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+
 ## Étape 10 — Le Labyrinthe
 
 ```text
@@ -313,6 +326,8 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Ensuite** : saisis toi-même les réponses de `PRIVE-reponses-enigmes.md` dans l'admin, puis publie.
+
+**Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ## Étape 11 — La Machine complète (une sous-étape à la fois)
 
@@ -358,6 +373,8 @@ décodeur JWT (lecture seule, sans vérification de signature, avertissement) ; 
 passe (crypto.getRandomValues) et testeur ; testeur de regex ; lien CyberChef.
 ```
 
+**Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+
 ## Étape 12 — Finitions et ouverture
 
 ```text
@@ -374,6 +391,8 @@ passe (crypto.getRandomValues) et testeur ; testeur de regex ; lien CyberChef.
 - README, CONTRIBUTING, LICENSE confirmée, SECURITY.md ; version 1.0.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
+
+**Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---
 
