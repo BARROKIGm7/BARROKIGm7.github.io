@@ -1,0 +1,309 @@
+# Architecture de WAPPπY
+
+Version du 21 décembre 2026. Ce document rassemble tout ce qui a été décidé, de la première
+idée (s'inspirer de cod3xdecode.github.io) jusqu'aux PDF de WAKE_UP.
+
+---
+
+## 1. Vision
+
+WAPPπY est un outil open source parmi d'autres, fait pour **montrer comment fonctionnent les
+outils** de recherche et de cybersécurité, et le partager avec la communauté. Il a deux faces :
+
+- **WAKE_UP** — l'éveil : des textes (alchimie, psychologie, mystères, initiation) révélés par
+  couches, et un **Décodage** qui apprend à distinguer le documenté, le symbolique et le faux.
+- **La Machine** — l'OSINT et la cybersécurité défensive : des outils qui tournent dans le
+  navigateur, un arsenal de références vérifiées, des labos guidés.
+
+Entre les deux, **le Labyrinthe** : des énigmes reliées entre elles, nées des cours de code.
+
+Principe directeur : *comprendre avant de modifier, construire avant de complexifier, tester
+avant d'affirmer, documenter avant d'oublier.*
+
+---
+
+## 2. Les blocs
+
+```
+┌──────────────── Navigateur de l'utilisateur ────────────────┐
+│  Site statique WAPPπY (GitHub Pages)                         │
+│  HTML / CSS / JS natif · outils locaux (dorks, EXIF, hash…)  │
+└───────────────┬───────────────────────────┬─────────────────┘
+                │ supabase-js (clé publique)  │ nouvel onglet
+                ▼                             ▼
+┌──────────── Supabase ────────────┐   ┌──── Services externes ────┐
+│ Auth : comptes, mots de passe    │   │ Google (dorks), TinEye,   │
+│   hachés                         │   │ InVID, HIBP, Shodan,      │
+│ Postgres + RLS : profils,        │   │ WhatsMyName…              │
+│   niveaux, extraits, énigmes,    │   └───────────────────────────┘
+│   journal                        │
+│ RPC : choix de pilule, réponses, │   ┌── Ordinateur d'Eykem (Kali) ──┐
+│   fonctions admin                │   │ Claude Code · git             │
+│ Storage privé : PDF              │◄──│ tools/ingest (découpage PDF)  │
+│ Realtime : journal en direct     │   │ private/ (PDF, brouillons)    │
+└──────────────────────────────────┘   └───────────────────────────────┘
+```
+
+- **GitHub** garde le code et sert la vitrine. Il ne fait tourner aucun serveur.
+- **Supabase** est le coffre-fort : comptes, niveaux, contenus protégés, journal.
+  Un extrait validé dans l'admin apparaît tout de suite sur le site, **sans redéployer**.
+- **L'ordinateur d'Eykem** prépare les contenus (découpage des PDF) et pilote Claude Code.
+
+---
+
+## 3. Parcours utilisateur
+
+1. **Accueil** (`index.html`) : écran terminal, logo WAPPπY, pluie Matrix discrète, bouton `[ entrer ]`.
+2. **Inscription** (`auth.html`) : pseudo (vérifié en direct avec `username_available`), email,
+   mot de passe, case obligatoire « J'ai lu et j'accepte les règles d'utilisation » + « J'ai 18 ans
+   ou plus ». La version des règles est envoyée dans les métadonnées (`policy_version`).
+3. **WAKE_UP** (`wake.html`) : juste après l'inscription, la scène des deux pilules.
+   - **Bleue** : tu restes à la surface — accroches, outils de base.
+   - **Rouge** : tu vois tout — couches profondes, Décodage, superpositions. **Définitive.**
+   - Bleue → rouge reste possible plus tard ; rouge → bleue est refusé par la base.
+4. **Hub** (`hub.html`) : les mondes (WAKE_UP, La Machine, Labyrinthe), la carte de profil
+   (pseudo, pilule, niveau, titre, barre d'XP vers le palier suivant).
+5. **Connexion suivante** : `auth.html` → `log_event('login')` → hub. Si les règles ont changé
+   (nouvelle version), écran d'acceptation avant tout le reste (`accept_policy`).
+
+Pages publiques : accueil, connexion/inscription, règles, confidentialité, 404.
+Tout le reste demande un compte actif ayant accepté les règles (vérifié par la base).
+
+---
+
+## 4. Niveaux, XP et privilèges — « le labyrinthe qui s'ouvre »
+
+| Niveau | XP min | Titre | Ce qui s'ouvre |
+|---|---|---|---|
+| 0 | 0 | Dormeur | Surface de WAKE_UP, outils de base |
+| 1 | 50 | Éveillé | Couches « ce que dit la source » |
+| 2 | 150 | Chercheur | Premiers passages du Labyrinthe |
+| 3 | 350 | Initié | Couches profondes, labo mobile |
+| 4 | 700 | Décodeur | Superpositions entre sources |
+| 5 | 1200 | Alchimiste du Système | Tout |
+
+Gains d'XP (calculés **par la base**, jamais par le navigateur) :
+- connexion : +10, une fois par jour ;
+- premier extrait lu : +5 par extrait ;
+- premier usage d'un outil : +2 par outil ;
+- énigme résolue : l'XP de l'énigme (15 à 50 au départ).
+
+L'admin peut monter un niveau à la main et donner des **privilèges** (étiquettes libres :
+`beta`, `labo-mobile`, `contributeur`…) que l'interface utilise pour ouvrir des modules.
+Les paliers sont dans la table `levels`, modifiables depuis l'admin.
+
+---
+
+## 5. WAKE_UP — les extraits en couches
+
+### 5.1 Types de sources
+| Type | Exemple | Ce que devient le PDF |
+|---|---|---|
+| **éveil** | Jung, Phaneg, van Helsing | des extraits révélés par couches |
+| **énigme** | cours d'assembleur | des défis à résoudre pour avancer |
+| **fiche** | Darknet Master | une fiche réécrite dans La Machine |
+
+Chaque source a une **nature** (`savoir`, `symbolique`, `cours`, `theorie`) et un **statut de
+droits** (`protege`, `domaine_public`, `licence_libre`, `perso`).
+
+### 5.2 Les quatre couches d'un extrait
+| n | Nom | Qui la voit | Révélation |
+|---|---|---|---|
+| 0 | **Surface** | bleue et rouge | toujours visible — une accroche, posée comme une question |
+| 1 | **Ce que dit la source** | rouge (+ niveau) | au clic — résumé + citation courte avec page |
+| 2 | **Décodage** | rouge (+ niveau) | avec la couche 1 — verdict (documenté, non prouvé, faux, symbole, opinion) + sources |
+| 3 | **Superposition** | rouge, niveau 4 | au survol — le même concept vu par d'autres sources |
+
+Chaque couche peut aussi s'ouvrir **avec le temps** (`unlock_after_days` : X jours après
+l'inscription). Le filtrage est fait par la base : une couche non autorisée n'arrive jamais
+dans le navigateur.
+
+**Règle du Décodage** (vérifiée par un trigger) : pour une source `theorie`, la couche 1 n'existe
+pas sans une couche 2 avec verdict et sources, au moins aussi accessible.
+
+### 5.3 La superposition « quantique »
+Les extraits partagent des **concepts** (`pierre-philosophale`, `transmutation`…). Chaque extrait a
+une **lentille** (`alchimiste`, `psychologue`, `scientifique`, `historien`, `conspirationniste`).
+La vue Superposition empile les lentilles d'un même concept, floues et superposées ; un clic
+« mesure » et fait s'effondrer la superposition sur une seule lecture.
+Exemple livré en démo : la pierre philosophale vue par Phaneg (objet de laboratoire), par Jung
+(symbole d'une transformation intérieure) et par la science (seules des réactions nucléaires
+changent un élément en un autre).
+
+### 5.4 Les sources actuelles
+| Source | Type | Nature | Ce qu'on en fait | Ce qu'on exclut |
+|---|---|---|---|---|
+| Initiation à la programmation en assembleur (jourlin.com) | énigme | cours | énigmes inédites qui suivent ses sections | le texte du cours |
+| Psychologie et alchimie (C. G. Jung) | éveil | savoir | inconscient collectif, individuation, symboles, rêves | le texte (protégé jusqu'à fin 2031) |
+| 50 secrets d'alchimie (Phaneg, 1912) | éveil | symbolique | pierre philosophale, appareils, quintessences — comme histoire | toute recette « à refaire » (antimoine, mercure) |
+| Ne touchez pas à ce livre (J. van Helsing) | éveil | **théorie** | mythes décodés : Waterloo, lettre Pike, Illuminati, Saint-Germain… | « la maladie est un message à ne pas combattre », handicap = punition |
+| Darknet Master (P. Scotto) | fiche | savoir | Tor, I2P, Freenet, VPN, veille — réécrits depuis la doc officielle | l'annuaire du chapitre 4 (marchés, armes, faux papiers) |
+
+---
+
+## 6. Le Labyrinthe — les énigmes
+
+- Une énigme a un énoncé, des **indices progressifs** (révélés un par un), une pilule et un niveau
+  minimum, et une liste `requires` : les énigmes à résoudre avant. C'est ce graphe qui dessine
+  les murs du labyrinthe ; l'interface l'affiche comme une carte qui se découvre.
+- La réponse est vérifiée par `submit_answer` : la base compare une empreinte salée
+  (SHA-256, minuscules, espaces retirés). **Limite : 5 tentatives par minute.**
+- Chaque réponse est **testée pour de vrai** avant publication (`tested_at`). Exemple : le cours
+  d'assembleur contient un corrigé qui ne s'assemble pas — d'où l'énigme « Le corrigé fautif ».
+- Énigmes livrées (non publiées, sans réponse) : `asm-capacite` → `asm-signe-8bits` →
+  `asm-movb`, et `onion-v2-v3` dans La Machine. Les réponses sont dans le fichier privé
+  `PRIVE-reponses-enigmes.md`, à saisir dans l'admin.
+
+---
+
+## 7. La Machine — les modules
+
+Tous les outils : **dans le navigateur** ou **lien vers un service externe**. Chaque ouverture
+appelle `log_event('tool_open', '<id-du-module>')`.
+
+| Module | Ce qu'il fait | Vient de |
+|---|---|---|
+| **Dork Builder** | compose des requêtes Google (`site:`, `filetype:`, `intitle:`, `inurl:`, `after:`, `-`, `"…"`, `*`, `AROUND(n)`), recettes d'audit de **son propre site** (fichiers oubliés, dossiers ouverts, pages admin, sous-domaines), explication de chaque filtre au survol, ouverture dans un nouvel onglet | post cyber_mind_space « Google like a hacker » |
+| **Images** | lecteur et nettoyeur d'EXIF (dont GPS), analyse ELA dans le navigateur, lanceur de recherche inversée (Google Lens, TinEye, Yandex, Bing), calcul de la position du soleil (SunCalc) pour vérifier une heure par les ombres, liens InVID-WeVerify, Forensically, FotoForensics, RevEye | anastasis_king, image 6 |
+| **Exposition** (ta trace) | ton mot de passe a-t-il fuité ? (k-anonymat : seuls 5 caractères d'empreinte partent), ton numéro (pays, type, validité, formats — sans localisation possible), ton IP vue par le web et pourquoi la géolocalisation IP est approximative, ce que ton navigateur révèle (miroir), liens Have I Been Pwned, Mozilla Monitor, WhatsMyName pour **tes** pseudos | termuxcommands, anastasis_king image 5, GhostTrack |
+| **Arsenal** | catalogue filtrable des outils cités dans tous les posts, avec lien officiel vérifié, licence, où il tourne (navigateur, Kali, Android, service), niveau, cadre légal et **verdict honnête** (ex. GhostTrack = petit script, code lu) | tous les posts |
+| **Labo mobile** | parcours guidé sur Kali : émulateur, ADB, JADX, APKTool, Androguard, MobSF (Docker), Frida, Objection, Drozer, Burp/mitmproxy, OWASP MAS ; cibles d'entraînement OWASP MAS Crackmes et DIVA | pro_linux20 |
+| **Menaces** | fiches défensives : RAT, hameçonnage, vol de session, faux outils ; comment les reconnaître et s'en protéger | cyber_mafia01, cod3xdecode |
+| **Darknet & Tor** | fiche réécrite : Tor, I2P, Freenet, VPN, adresses v2 / v3, veille légitime ; énigme `onion-v2-v3` | PDF Darknet Master |
+| **Exposition réseau** | vérifier sa propre IP sur Shodan ; fiche éthique : les caméras des autres sont une ligne rouge | cyberv1k1ng |
+| **Outils** | encodage (Base64, hex, URL), empreintes (SHA-1/256 via Web Crypto), décodeur JWT, générateur et testeur de mots de passe, testeur de regex, lien CyberChef | cod3xdecode, alphinux7 |
+| **Matériel** | fiche : Raspberry Pi, ESP32, Flipper Zero, Rubber Ducky, HackRF, Wi-Fi Pineapple — ce que c'est, cadre légal (émettre en radio est réglementé), pas nécessaire pour débuter | alphinux7 |
+| **IA & OSINT** | méthode, limites, et checklist d'audit avant d'installer un « pack de skills » trouvé sur les réseaux | the_cyber_bite « Claude OSINT » |
+| **Pièges repérés** | les arnaques vues dans les commentaires : bots Telegram de fuites, dépôts d'« exploits » inconnus, recherche faciale, cours en DM | commentaires des posts |
+
+Le catalogue est un fichier `data/arsenal.json` (contributions par pull request), généré à partir
+de `docs/REFERENCES.md`.
+
+---
+
+## 8. L'interface admin (style Apple)
+
+Police système (`-apple-system, BlinkMacSystemFont, "Segoe UI", …`), barre latérale, cartes
+aux coins arrondis, fond légèrement translucide, beaucoup d'espace, mode clair et sombre.
+Protégée par le rôle `admin` **dans la base** : la page elle-même est publique, mais ses
+données ne répondent qu'à un admin.
+
+| Écran | Contenu |
+|---|---|
+| **Tableau de bord** | comptes, actifs du jour, pilules rouges/bleues, énigmes résolues |
+| **Utilisateurs** | pseudo, email, pilule, niveau, XP, rôle, privilèges, statut, inscription, dernière connexion, règles acceptées ; modifier niveau / rôle / privilèges / statut ; bouton « envoyer un lien de réinitialisation du mot de passe » (le mot de passe lui-même n'est jamais visible) |
+| **Journal** | fil en direct (Realtime) : qui, quoi, quand ; filtres par pseudo et par événement |
+| **Sources & PDF** | fiche de chaque source (nature, droits, lien légal) ; envoi du PDF dans le stockage privé |
+| **Import PDF** | lecture du PDF dans le navigateur (pdf.js), proposition de découpage par chapitres/sections, type proposé (éveil / énigme / fiche) à confirmer d'un clic, édition des couches, choix de pilule et de niveau, publication |
+| **Extraits** | éditeur des quatre couches, aperçu « vu par une pilule bleue / rouge », publication (l'erreur de la règle du Décodage est affichée en clair) |
+| **Énigmes** | éditeur, indices, prérequis, réponses acceptées (envoyées hachées), statut « réponse enregistrée », date de test, publication |
+| **Niveaux** | paliers d'XP et titres |
+
+Premier admin : après ton inscription, dans le SQL Editor de Supabase :
+`update public.profiles set role = 'admin' where username = 'TON_PSEUDO';`
+
+---
+
+## 9. Données (résumé du schéma)
+
+| Table | Rôle |
+|---|---|
+| `profiles` | pseudo, pilule, XP, niveau, rôle, privilèges, statut, règles acceptées |
+| `levels` | paliers |
+| `activity_log` + vue `activity_feed` | journal (diffusé en temps réel) |
+| `sources`, `concepts` | les œuvres et les notions partagées |
+| `fragments`, `fragment_layers` | extraits et leurs quatre couches |
+| `enigmes`, `enigme_secrets`, `enigme_attempts` | énigmes, réponses hachées (illisibles), tentatives |
+| `progress` | ce que chacun a lu, résolu, ouvert (base des gains d'XP) |
+
+Fonctions appelables depuis le site : `username_available`, `me`, `accept_policy`,
+`choose_pill`, `log_event`, `mark_fragment_read`, `submit_answer`, et pour l'admin
+`admin_list_users`, `admin_update_user`, `admin_set_enigme_answers`, `admin_enigme_status`.
+Détail complet et commenté : `supabase/migrations/0001_init.sql` (testé sur Postgres 16 :
+38 vérifications dans `supabase/tests/`).
+
+---
+
+## 10. Sécurité
+
+- **RLS partout** ; droits de colonne (un utilisateur ne peut changer que son pseudo) ;
+  fonctions internes non appelables ; dernier admin impossible à rétrograder.
+- **Mots de passe** gérés et hachés par Supabase Auth.
+- **CSP** en balise `<meta>` sur chaque page : `default-src 'self'`, connexions limitées au projet
+  Supabase et à l'API Pwned Passwords, `object-src 'none'`, `base-uri 'self'`.
+  GitHub Pages ne permet pas d'en-têtes HTTP personnalisés : tout passe par les balises meta.
+- `referrer` : `no-referrer` ; liens externes en `rel="noopener noreferrer"`.
+- **Limites** : 5 tentatives d'énigme par minute, 30 événements de journal par minute ;
+  Supabase Auth limite déjà les tentatives de connexion.
+- **Minimisation** : pas d'IP stockée par WAPPπY ; le journal garde l'utilisateur, l'événement,
+  un détail court, l'heure.
+- **Emails** : le service d'email intégré de Supabase est très limité. Pour les tests, la
+  confirmation d'email est désactivée ; avant l'ouverture au public, brancher un SMTP et la réactiver.
+
+---
+
+## 11. Droits d'auteur
+
+- Résumés écrits pour WAPPπY, citations courtes (≤ 400 caractères) avec la page : c'est le droit de
+  citation. Jamais d'œuvre complète, même derrière une connexion.
+- Les PDF restent privés (bucket `sources`, admin seulement).
+- Domaine public : vérifier la date de décès de l'auteur (souvent 70 ans après, notamment en Suisse
+  et dans l'UE ; à vérifier selon le pays) et préférer l'édition originale numérisée par une
+  bibliothèque à un fichier commercial.
+- WAPPπY est édité depuis le Burkina Faso, ses données sont hébergées en Europe (Supabase) et ses
+  visiteurs viennent de partout : les règles doivent rester valables quel que soit le pays.
+- Code de WAPPπY : licence libre (MIT proposée). Textes originaux de WAPPπY : CC BY-SA 4.0 proposée.
+
+---
+
+## 12. Découpage des PDF
+
+**Script local** (`tools/ingest/`, Python dans un environnement virtuel, sans connexion) :
+1. extraire le texte page par page ;
+2. repérer la structure propre à chaque livre : chapitres numérotés (van Helsing), parties et
+   paragraphes numérotés (Jung), « secrets » et recettes (Phaneg), sections et exercices
+   « valide la section X » (cours d'assembleur), chapitres (Darknet Master) ;
+3. proposer des extraits, une nature, des concepts, et **signaler** les passages à exclure
+   (santé, recettes toxiques, annuaires illégaux) ;
+4. écrire des brouillons JSON dans `private/drafts/` — jamais commités.
+
+Eykem rédige ou corrige les résumés et valide dans l'admin : **rien n'est publié sans lui**.
+Option : un petit modèle local (Ollama) peut proposer des brouillons de résumé ; sur le processeur
+d'un portable sans carte graphique dédiée c'est lent, donc à lancer la nuit.
+
+**Import dans l'admin** : même logique en plus simple, directement dans le navigateur avec pdf.js.
+
+---
+
+## 13. Déploiement
+
+1. Dépôt `BARROKIGm7.github.io`, public, branche `main`.
+2. GitHub → Settings → Pages : source « Deploy from a branch », `main`, dossier `/ (root)`.
+3. Supabase → Authentication → URL Configuration : Site URL `https://barrokigm7.github.io`,
+   Redirect URLs `https://barrokigm7.github.io/**` et `http://localhost:8080/**` pour les tests.
+4. Le site est servi à l'adresse https://barrokigm7.github.io/ quelques minutes après le push.
+
+---
+
+## 14. Feuille de route
+
+| Phase | Contenu | Quand |
+|---|---|---|
+| **MVP** | socle du site, logo, règles, inscription/connexion, écran des pilules, hub, admin utilisateurs + journal en direct, Dork Builder, mise en ligne | cette nuit |
+| 2 | lecteur WAKE_UP (couches, révélations, superposition) | ensuite |
+| 3 | admin contenus : sources, PDF privés, import pdf.js, éditeur de couches | |
+| 4 | script local de découpage des PDF | |
+| 5 | Labyrinthe : carte, indices, réponses, admin des énigmes | |
+| 6 | La Machine complète : images, exposition, arsenal, labo mobile, menaces, darknet, outils, matériel, IA, pièges | |
+| 7 | finitions : terminal caché et secrets, PWA hors ligne, accessibilité, emails (SMTP), audit sécurité, publication open source | |
+
+---
+
+## 15. Points encore ouverts
+
+- Âge minimum : 18 ans proposé (sujets darknet, OSINT et théories). À confirmer.
+- Licence du code : MIT proposée. À confirmer.
+- Durée de conservation du journal : 12 mois proposés. À confirmer.
+- Fournisseur SMTP pour les emails (inscription, mot de passe oublié).
+- Classement public des joueurs (oui / non).
+- Relecture des règles d'utilisation par une personne compétente en droit avant l'ouverture.

@@ -1,0 +1,36 @@
+# Variables d'environnement
+.env
+.env.local
+
+# Dépendances
+node_modules/
+
+# Fichiers système : macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Fichiers système : Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Fichiers système : Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# Secrets et contenus privés (kit WAPPπY) : ne jamais commiter
+.env.*
+!.env.example
+private/
+PRIVE-*
+*.pdf
+
+# Python
+.venv/
+__pycache__/
+*.pyc

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 716 220" role="img" aria-labelledby="t">
+  <title id="t">WAPPITY</title>
+  <!-- Logotype WAPPπY : le π, plus grand que les lettres, se lit « IT ».
+       Sa barre s'élargit en haut aux deux extrémités (le T), sa jambe gauche
+       droite est le I. Couleurs pilotables en CSS : variables logo-ink et logo-accent. -->
+  <defs>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g font-family="'JetBrains Mono','DejaVu Sans Mono',ui-monospace,monospace" font-weight="800"
+     font-size="120" fill="var(--logo-ink, #e8f5ee)">
+    <text x="30" y="172" textLength="289" lengthAdjust="spacingAndGlyphs">WAPP</text>
+    <text x="602" y="172">Y</text>
+  </g>
+  <g fill="var(--logo-accent, #39ff88)" filter="url(#glow)">
+    <!-- barre du haut : plus épaisse aux extrémités (les « élargissements ») -->
+    <path d="M324 12 L360 30 L548 30 L584 12 L584 66 L324 66 Z"/>
+    <!-- jambe gauche droite : le I -->
+    <rect x="376" y="66" width="30" height="106"/>
+    <!-- jambe droite avec le pied du π -->
+    <path d="M488 66 L518 66 L518 136 Q518 149 533 149 L558 149 L558 172 L526 172 Q488 172 488 136 Z"/>
+  </g>
+</svg>

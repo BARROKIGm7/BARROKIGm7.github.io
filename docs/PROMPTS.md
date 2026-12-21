@@ -1,0 +1,350 @@
+# Les étapes pour Claude Code
+
+Chaque étape contient : **avant** (ce que tu fais à la main), le **prompt** à coller dans Claude Code,
+et la **vérification**. On ne passe à l'étape suivante que si la vérification est bonne.
+Les étapes 0 à 6 forment la version de cette nuit ; les suivantes viennent ensuite.
+
+Astuce : en début de séance, tape simplement dans Claude Code
+`Lis CLAUDE.md et docs/ARCHITECTURE.md, puis dis-moi où on en est dans docs/PROMPTS.md.`
+
+---
+
+## Étape 0 — Préparer (à la main, 15 minutes)
+
+**Dossier et kit**
+```bash
+cd ~/wapiti                       # le dossier que tu as créé
+unzip ~/Downloads/wappity-kit.zip -d .    # ou ~/Téléchargements selon la langue de Kali
+ls                                 # tu dois voir CLAUDE.md, docs/, supabase/, assets/…
+git init -b main                   # sans risque si c'est déjà fait
+git add -A && git commit -m "chore: kit de départ WAPPπY"
+```
+Vérifie : `git status` dit « nothing to commit ». Le fichier `PRIVE-reponses-enigmes.md`
+ne doit **pas** apparaître dans `git ls-files` (il est ignoré).
+
+**Supabase**
+1. Projet `wapiti` créé, région Europe.
+2. **SQL Editor → New query** : colle tout `supabase/migrations/0001_init.sql` → **Run**.
+   Puis une nouvelle requête avec `supabase/migrations/0002_seed.sql` → **Run**.
+   Résultat attendu : « Success ». Dans **Table Editor**, tu vois `profiles`, `sources` (5 lignes),
+   `fragments` (3), `enigmes` (4).
+3. **Authentication → Sign In / Providers → Email** : désactive « Confirm email » pour les tests.
+4. **Authentication → URL Configuration** : Site URL `http://localhost:8080` pour l'instant ;
+   Redirect URLs : `http://localhost:8080/**` et `https://barrokigm7.github.io/**`.
+5. **Project Settings → API / API Keys** : garde sous la main la **Project URL** et la clé
+   **publishable** (ou *anon*). La clé **secret** / *service_role* : tu ne la donnes à personne.
+
+**GitHub** : dépôt `BARROKIGm7.github.io`, public, vide.
+
+**Outils** : `git --version`, `node --version` (18 ou plus), `python3 --version`, puis lance `claude` dans `~/wapiti`.
+
+---
+
+## Étape 1 — Le socle du site
+
+**Prompt**
+```text
+Lis CLAUDE.md et docs/ARCHITECTURE.md. On fait l'étape 1 de docs/PROMPTS.md : le socle du site.
+1. Crée assets/js/config.js à partir de assets/js/config.example.js. Demande-moi l'URL du projet
+   Supabase et la clé publishable. Jamais la clé secrète.
+2. Vendorise @supabase/supabase-js v2 : installe-le dans un dossier temporaire hors du dépôt,
+   copie un build navigateur en UN SEUL fichier (le bundle UMD du paquet, en principe
+   dist/umd/supabase.js — vérifie dans le paquet) et sa LICENSE dans assets/vendor/supabase/,
+   note version et source dans assets/vendor/VERSIONS.md. Pas de node_modules dans le dépôt.
+3. Polices : JetBrains Mono (licence OFL) en woff2 dans assets/fonts/ avec sa licence.
+4. assets/css/base.css : thème terminal / Matrix (fond quasi noir, vert néon, rouge et bleu des
+   pilules) en variables CSS, focus visible, prefers-reduced-motion respecté.
+5. assets/js/supabase-client.js (client unique) et assets/js/ui.js (états chargement / erreur).
+6. Pages : index.html (accueil terminal, logo assets/logo/wappity-logo.svg en grand, pluie Matrix
+   en canvas désactivée si reduced-motion, bouton [ entrer ] vers auth.html), regles.html (contenu
+   fidèle de POLICY.md), confidentialite.html, 404.html, robots.txt, .well-known/security.txt
+   (demande-moi le contact).
+7. Sur chaque page : CSP en balise meta — default-src 'self'; script-src 'self'; style-src 'self';
+   img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://<projet>.supabase.co
+   wss://<projet>.supabase.co https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self' —
+   et meta referrer no-referrer. Aucun script ni style en ligne.
+Vérifie en lançant `python3 -m http.server 8080` et dis-moi quoi ouvrir et quoi voir.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : http://localhost:8080 montre l'accueil et le logo ; la console du navigateur (F12)
+n'affiche aucune erreur CSP ; `git status` ne montre aucun `node_modules`.
+
+---
+
+## Étape 2 — Inscription et connexion
+
+**Prompt**
+```text
+Étape 2 de docs/PROMPTS.md : authentification.
+- auth.html avec deux onglets, Connexion et Inscription.
+- Inscription : pseudo (3 à 24 caractères A-Z a-z 0-9 _ . -) vérifié en direct par
+  rpc('username_available', { p_username }) avec un délai de 400 ms ; email ; mot de passe
+  (12 caractères minimum, indicateur de force) ; deux cases obligatoires : « J'ai lu et j'accepte les
+  règles d'utilisation » (lien vers regles.html) et « J'ai 18 ans ou plus ».
+  supabase.auth.signUp avec options.data = { username, policy_version: POLICY_VERSION }
+  (POLICY_VERSION = '2026-12-21' dans config.js). Session créée → wake.html ; sinon message
+  « vérifie tes emails ».
+- Connexion : email + mot de passe → signInWithPassword → rpc('log_event', { p_event: 'login' })
+  → si me().pill vaut 'none' → wake.html, sinon hub.html.
+- Mot de passe oublié : resetPasswordForEmail avec redirectTo vers auth.html ; gère l'événement
+  PASSWORD_RECOVERY pour saisir le nouveau mot de passe (updateUser).
+- assets/js/guard.js pour les pages protégées : pas de session → auth.html ; règles non acceptées
+  ou d'une autre version → écran d'acceptation (rpc('accept_policy')) ; statut suspended → message.
+- Déconnexion : log_event('logout') puis signOut.
+- Erreurs Supabase traduites en français clair.
+Vérifie avec 2 comptes de test et montre-moi les lignes créées dans profiles et activity_log.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : pseudo déjà pris refusé, mot de passe trop court refusé, case non cochée refusée ;
+dans Supabase, `profiles` contient tes comptes avec `policy_accepted_at` rempli.
+
+---
+
+## Étape 3 — WAKE_UP : les pilules, puis le hub
+
+**Prompt**
+```text
+Étape 3 de docs/PROMPTS.md : l'écran des pilules et le hub.
+- wake.html : scène plein écran façon Matrix — pluie de caractères en canvas (coupée si
+  prefers-reduced-motion), texte qui s'écrit lettre par lettre, deux pilules en CSS (rouge à gauche,
+  bleue à droite) avec reflet et légère lévitation. Bleue = tu restes à la surface. Rouge = tu vois
+  jusqu'où va le terrier, et c'est définitif. Rouge → fenêtre de confirmation « pas de retour en
+  arrière » → rpc('choose_pill', { p_pill: 'red' }). Bleue → rpc('choose_pill', { p_pill: 'blue' }).
+  Transition animée vers hub.html. Affiche proprement le refus rouge → bleu.
+- hub.html : logo, carte profil via rpc('me') (pseudo, pilule, niveau, titre, XP, barre vers
+  next_level_xp), trois portes : WAKE_UP (eveil/), La Machine (machine/), Labyrinthe (labyrinthe/).
+  Les pages pas encore faites affichent « bientôt ». Un compte bleu voit un lien discret
+  « prendre la pilule rouge ».
+- Utilisable au clavier et sur mobile.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : bleu puis rouge accepté, rouge puis bleu refusé ; `activity_log` montre
+`pill_blue` et `pill_red`.
+
+---
+
+## Étape 4 — L'admin, version 1
+
+**Avant** : inscris-toi sur le site local, puis dans le SQL Editor de Supabase :
+```sql
+update public.profiles set role = 'admin' where username = 'TON_PSEUDO';
+```
+
+**Prompt**
+```text
+Étape 4 de docs/PROMPTS.md : admin v1, style Apple.
+- admin/index.html et assets/css/admin.css : police système, barre latérale (Tableau de bord,
+  Utilisateurs, Journal, puis Sources, Extraits, Énigmes, Niveaux en « bientôt »), cartes arrondies,
+  légère transparence (backdrop-filter si disponible), mode clair et sombre automatique.
+- Si me().role n'est pas 'admin' : « accès réservé » (la vraie protection est dans la base).
+- Utilisateurs : tableau rempli par rpc('admin_list_users') — pseudo, email, pilule, niveau, XP, rôle,
+  privilèges, statut, inscription, dernière connexion, règles acceptées — avec recherche et tri.
+  Panneau d'édition → rpc('admin_update_user', { p_id, p_level, p_role, p_privileges, p_status, p_pill }).
+  Bouton « Envoyer un lien de réinitialisation » → supabase.auth.resetPasswordForEmail(email,
+  { redirectTo }). Aucun champ mot de passe nulle part.
+- Journal : 100 derniers événements depuis la vue activity_feed, puis temps réel avec un channel
+  postgres_changes sur les INSERT de public.activity_log ; pseudos via un cache ; filtres.
+- Tableau de bord : comptes, actifs aujourd'hui, pilules rouges / bleues, énigmes résolues.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : admin ouvert dans un navigateur, compte de test connecté dans un autre :
+la ligne `login` apparaît en direct. Un compte non admin sur admin/ ne voit aucune donnée.
+
+---
+
+## Étape 5 — La Machine et le Dork Builder
+
+**Prompt**
+```text
+Étape 5 de docs/PROMPTS.md : La Machine et le Dork Builder.
+- machine/index.html : grille des modules de docs/ARCHITECTURE.md §7 (Dork Builder actif, les autres
+  « bientôt »), style terminal, protégée par guard.js.
+- data/dorks.json : opérateurs site:, filetype:, intitle:, inurl:, intext:, "…", -, *, OR, after:,
+  before:, AROUND(n) — chacun avec une explication courte et un exemple ; préciser que cache: n'existe
+  plus et que AROUND n'est pas documenté officiellement. Recettes d'audit d'un domaine : fichiers
+  oubliés (filetype pdf, xlsx, docx, txt, log), dossiers ouverts (intitle:"index of"), pages admin et
+  login (inurl:admin, inurl:login), autres sous-domaines (site:domaine -inurl:www), pages récentes (after:).
+- machine/dorks.html et assets/js/dorks.js : domaine, mots-clés, opérateurs cochables, recettes,
+  aperçu de la requête en direct, « Ouvrir dans Google » (nouvel onglet, rel noopener noreferrer,
+  https://www.google.com/search?q= + requête encodée), « Copier », historique local (localStorage
+  dans un try/catch). Bandeau : « Audite tes propres sites. Chercher est légal ; se connecter ou
+  télécharger sur un système qui n'est pas à toi peut ne pas l'être. »
+- Logique pure dans assets/js/lib/dork-core.js et tests node --test dans tests/dork-core.test.mjs
+  (encodage, pas d'espace après les deux-points, guillemets, combinaisons).
+- rpc('log_event', { p_event: 'tool_open', p_detail: 'dork-builder' }) à l'ouverture.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : `node --test` passe ; trois recettes ouvertes sur un domaine à toi donnent des résultats cohérents.
+
+---
+
+## Étape 6 — Mise en ligne
+
+**Avant** : dépôt `BARROKIGm7.github.io` vide sur GitHub. Si git demande de te connecter :
+`gh auth login` (GitHub CLI) — c'est toi qui tapes tes identifiants, jamais Claude.
+
+**Prompt**
+```text
+Étape 6 de docs/PROMPTS.md : mise en ligne. Ne pousse rien sans mon OK final.
+- Vérifie .gitignore (private/, PRIVE-*, .env, node_modules/, *.pdf) puis montre-moi `git status`
+  et la liste exacte des fichiers qui partiront.
+- Cherche dans tout le dépôt des secrets (service_role, sb_secret_, "PRIVATE KEY", mots de passe,
+  réponses d'énigmes) et montre-moi le résultat.
+- Ajoute le remote https://github.com/BARROKIGm7/BARROKIGm7.github.io.git, fais le commit,
+  puis attends mon OK avant `git push -u origin main`.
+- Explique-moi l'activation de GitHub Pages (Settings → Pages → Deploy from a branch → main → / root)
+  et les réglages Supabase de docs/ARCHITECTURE.md §13.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : https://barrokigm7.github.io/ s'affiche ; inscription, connexion, pilule et admin
+marchent en ligne ; aucune erreur CSP dans la console. Dans Supabase, passe la Site URL sur
+`https://barrokigm7.github.io`.
+
+**Fin de la version de cette nuit.**
+
+---
+
+## Étape 7 — Le lecteur WAKE_UP
+
+```text
+Étape 7 de docs/PROMPTS.md : le lecteur WAKE_UP.
+- eveil/index.html : sources visibles avec leur nature et leurs droits ; pour chacune, ses extraits
+  publiés en cartes.
+- eveil/fragment.html?id=… : affiche les couches que la base renvoie (elle ne renvoie que celles
+  autorisées). reveal 'toujours' : visible ; 'clic' : bouton « révéler » avec effet de déchiffrement ;
+  'survol' : au survol ET au focus clavier ; 'avec_couche_1' : apparaît avec la couche 1 ;
+  'temps' : « s'ouvre dans X jours » sans révéler le contenu. Verdict en badge (documenté,
+  non prouvé, faux, symbole, opinion) et sources cliquables ; citation avec sa page.
+  Couches absentes pour un compte bleu : « verrouillée — pilule rouge », sans contenu.
+- eveil/concept.html?id=… : la superposition — tous les extraits visibles d'un concept, empilés,
+  translucides, légèrement décalés et flous ; cliquer une lentille la « mesure » : elle passe devant,
+  les autres s'effacent.
+- rpc('mark_fragment_read') à la première lecture complète ; mise à jour de l'XP affichée.
+Vérifie avec les 3 extraits de démo : compte bleu, compte rouge niveau 0, compte rouge niveau 4.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+
+## Étape 8 — Admin des contenus et import de PDF
+
+```text
+Étape 8 de docs/PROMPTS.md : admin des contenus.
+- Sources : création et édition (table sources). Envoi du PDF dans le bucket privé 'sources'
+  (storage.from('sources').upload(`${id}/${fichier}`)), storage_path enregistré, téléchargement
+  par lien temporaire createSignedUrl(60) réservé à l'admin.
+- Import PDF : vendorise pdfjs-dist (build navigateur + worker + licence). Lis le PDF dans le
+  navigateur, extrais le texte page par page, repère les titres (lignes courtes en majuscules,
+  « 1. », « CHAPITRE », « 14.3 ») et propose un découpage en extraits. Propose le type (éveil,
+  énigme, fiche) d'après le contenu (beaucoup de code et d'exercices → énigme) ; l'admin confirme
+  d'un clic. Signale les passages à exclure (santé, recettes, adresses .onion, données personnelles).
+- Éditeur d'extrait : 4 couches (texte, citation ≤ 400 caractères + page, verdict, sources), pilule,
+  niveau, jours, révélation, concepts, lentille ; aperçu « vu en bleu / vu en rouge » ; bouton Publier
+  qui affiche clairement le refus de la règle du Décodage.
+- Le texte brut du PDF n'est jamais enregistré en base : seules les couches rédigées.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+
+## Étape 9 — Découpage local des PDF
+
+```text
+Étape 9 de docs/PROMPTS.md : tools/ingest.
+- Projet Python avec uv (ou venv) dans tools/ingest/, dépendance pypdf ou pdfplumber, README.
+- python ingest.py private/pdfs/<fichier>.pdf → private/drafts/<source>.json : texte par page,
+  structure détectée avec des règles par livre (chapitres numérotés ; parties et paragraphes ;
+  « secrets » et recettes ; sections et exercices « valide la section X » ; chapitres), extraits
+  proposés (titre, pages, concepts suggérés), alertes (santé, recettes toxiques, .onion, données
+  personnelles).
+- Option --ollama : si Ollama tourne en local, brouillon de résumé par extrait avec un petit modèle
+  qui tient sur CPU (vérifie lequel et dis-moi la RAM nécessaire) ; sinon l'option s'ignore proprement.
+- Aucun accès réseau (sauf Ollama local), rien écrit hors de private/.
+- Dans l'admin, écran Import : « charger un brouillon JSON ».
+Lance-le sur mes 5 PDF (je les mets dans private/pdfs/) et montre le nombre d'extraits et les alertes.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+
+## Étape 10 — Le Labyrinthe
+
+```text
+Étape 10 de docs/PROMPTS.md : le Labyrinthe.
+- labyrinthe/index.html : carte des énigmes visibles dessinée d'après `requires` — résolues,
+  ouvertes, fermées — en grille de labyrinthe dont les chemins s'allument.
+- labyrinthe/enigme.html?id=… : énoncé, indices révélés un par un, champ de réponse (monospace si
+  answer_kind = 'code'), envoi par rpc('submit_answer') ; messages : juste (+XP, animation), faux,
+  trop de tentatives, passage fermé ; mise à jour du profil.
+- Admin → Énigmes : éditeur (énoncé, indices, prérequis, pilule, niveau, XP, date de test), réponses
+  acceptées envoyées par rpc('admin_set_enigme_answers') puis effacées du formulaire, statut par
+  rpc('admin_enigme_status'), publication.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Ensuite** : saisis toi-même les réponses de `PRIVE-reponses-enigmes.md` dans l'admin, puis publie.
+
+## Étape 11 — La Machine complète (une sous-étape à la fois)
+
+```text
+Étape 11a de docs/PROMPTS.md : module Images. Vendorise exifr et suncalc. Lecteur EXIF de fichier
+local (rien n'est envoyé) avec coordonnées GPS en texte ; nettoyeur qui réencode l'image par canvas
+et propose le téléchargement sans métadonnées ; ELA (recompression JPEG qualité 90, différence
+amplifiée, explication : un indice, pas une preuve) ; recherche inversée par URL d'image vers
+Google Lens, TinEye, Yandex et Bing en nouveaux onglets — vérifie chaque format d'URL à la main
+avant de le garder ; pour un fichier local, explique comment l'envoyer soi-même ; SunCalc : date,
+heure, latitude, longitude → azimut, hauteur du soleil, longueur relative des ombres ; liens
+InVID-WeVerify, Forensically, FotoForensics, RevEye.
+```
+```text
+Étape 11b : module Exposition (ta propre trace). Mot de passe : SHA-1 par crypto.subtle, envoi des
+5 premiers caractères à https://api.pwnedpasswords.com/range/XXXXX, comparaison locale, explication
+du k-anonymat. Téléphone : libphonenumber-js vendorisé — pays, type, validité, formats — et un
+message clair : aucun outil ne localise un téléphone par son numéro. IP : leçon sur ce que voit un
+site, l'imprécision de la géolocalisation IP et les plages privées (10/8, 172.16/12, 192.168/16) qui
+ne sont pas sur Internet — avec la fausse capture « GhostTrack » comme exemple ; pas d'appel à un
+service tiers sans l'ajouter à la CSP et à confidentialite.html. Miroir : ce que le navigateur révèle
+(langue, fuseau, écran, user-agent, cœurs, mémoire, rendu WebGL), calculé en local, avec conseils.
+Liens : Have I Been Pwned, Mozilla Monitor, WhatsMyName pour TES pseudos, Sherlock sur Kali
+(vérifie le paquet avec apt-cache policy sherlock).
+```
+```text
+Étape 11c : Arsenal et Pièges. data/arsenal.json depuis docs/REFERENCES.md (seulement les liens
+marqués vérifiés) : id, nom, catégorie, description, lien officiel, licence, où il tourne, niveau,
+cadre légal, verdict, post d'origine. machine/arsenal.html : filtres, recherche, cartes, verdict en
+couleur. machine/pieges.html : les pièges repérés dans les commentaires, sans aucun lien vers eux.
+```
+```text
+Étape 11d : fiches Labo mobile (parcours pas à pas sur Kali, chaque commande avec sa vérification ;
+nom de l'image Docker de MobSF à vérifier dans son README officiel ; cibles OWASP MAS Crackmes et
+DIVA), Menaces (RAT, hameçonnage, vol de session, faux outils : reconnaître et se protéger), Darknet
+& Tor (réécrit depuis la doc officielle du Tor Project, v2/v3, I2P, Freenet, VPN, veille légitime,
+jamais d'annuaire ; énigme onion-v2-v3), Exposition réseau (sa propre IP sur Shodan ; caméras des
+autres = ligne rouge), Matériel, IA & OSINT (checklist d'audit d'un pack de skills avant installation).
+```
+```text
+Étape 11e : module Outils, tout en local : Base64, hex, URL ; SHA-1 et SHA-256 par Web Crypto ;
+décodeur JWT (lecture seule, sans vérification de signature, avertissement) ; générateur de mots de
+passe (crypto.getRandomValues) et testeur ; testeur de regex ; lien CyberChef.
+```
+
+## Étape 12 — Finitions et ouverture
+
+```text
+Étape 12 de docs/PROMPTS.md : finitions.
+- Terminal caché (appui long sur le logo ou taper `wake` au clavier) : help, whoami, level, pill,
+  goto <monde>, matrix, clear, about — et quelques secrets menant à des énigmes.
+- PWA : site.webmanifest, icônes depuis le logo, service worker (statique en cache, HTML réseau
+  d'abord, jamais de cache des réponses Supabase).
+- Audit accessibilité et performance (Lighthouse), corrections.
+- Emails : brancher un SMTP dans Supabase, réactiver « Confirm email », tester inscription et mot de
+  passe oublié.
+- Sécurité : relire toutes les politiques RLS ; si Postgres est installé en local, lancer
+  supabase/tests (voir son README).
+- README, CONTRIBUTING, LICENSE confirmée, SECURITY.md ; version 1.0.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+
+---
+
+## Si ça bloque
+- **Erreur « permission denied » ou données vides** : c'est le RLS qui fait son travail. Vérifie que
+  le compte est connecté, actif, a accepté les règles, et a la bonne pilule et le bon niveau.
+- **Inscription qui échoue avec « Database error saving new user »** : relance `0001_init.sql` ;
+  vérifie dans Supabase → Logs → Postgres.
+- **Emails qui n'arrivent pas** : normal sans SMTP ; garde « Confirm email » désactivé pour les tests.
+- **Erreurs CSP dans la console** : ajoute l'adresse manquante dans la balise meta de la page
+  concernée, uniquement si elle est légitime et documentée dans confidentialite.html.

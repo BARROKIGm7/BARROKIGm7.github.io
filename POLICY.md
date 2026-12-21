@@ -1,0 +1,86 @@
+# Règles d'utilisation de WAPPπY
+
+**Version 2026-12-21 — brouillon à faire relire par une personne compétente en droit avant
+l'ouverture au public.** En t'inscrivant, tu acceptes ces règles. Si elles changent, une nouvelle
+acceptation te sera demandée.
+
+## 1. Ce qu'est WAPPπY
+WAPPπY est un projet open source d'apprentissage. Il réunit :
+- **WAKE_UP**, des contenus d'éveil (alchimie, psychologie, mystères, initiation) révélés par couches
+  et accompagnés d'un **Décodage** qui distingue le documenté, le symbolique et le faux ;
+- **La Machine**, des outils et des fiches de recherche en sources ouvertes (OSINT) et de
+  cybersécurité **défensive** ;
+- **le Labyrinthe**, des énigmes.
+
+WAPPπY sert à **comprendre**, pas à nuire.
+
+## 2. Qui peut s'inscrire
+- Tu dois avoir **18 ans ou plus**.
+- Un compte par personne. Tu es responsable de ce qui est fait avec ton compte ; garde ton mot de passe pour toi.
+
+## 3. Ce que tu t'engages à faire
+- Utiliser les outils **sur tes propres données, tes propres comptes, tes propres systèmes**, ou sur
+  des cibles pour lesquelles tu as une **autorisation écrite** (programme de bug bounty, mission,
+  environnement d'entraînement prévu pour ça).
+- Respecter la loi du pays où tu te trouves et celle des pays concernés par tes recherches.
+  Exemples : au Burkina Faso, la loi sur la protection des données personnelles (autorité : la CIL) ;
+  en Suisse, la loi sur la protection des données (LPD) et le Code pénal, qui punit entre autres
+  l'accès indu à un système informatique ; dans l'Union européenne, le RGPD et les lois nationales.
+- Respecter les conditions d'utilisation des services externes vers lesquels WAPPπY te renvoie.
+
+## 4. Ce qui est interdit
+- Rechercher, compiler ou publier des informations sur une **personne privée** : son adresse, son lieu
+  de travail, ses comptes, son numéro, ses proches, ses photos. Les outils de l'espace « Exposition »
+  servent à vérifier **ta propre** trace.
+- Harceler, traquer, menacer, intimider, faire du chantage ou exposer quelqu'un (« doxxing »).
+- Tenter d'accéder à un compte, un appareil, une caméra ou un système qui n'est pas à toi sans autorisation.
+- Utiliser WAPPπY pour acheter, vendre ou trouver des produits ou services illégaux.
+- Contourner les protections de WAPPπY (tentatives d'accès aux comptes des autres, attaques contre
+  la plateforme, automatisation abusive). Si tu trouves une faille, signale-la (section 10).
+- Déposer ou partager des œuvres protégées complètes, ou des données personnelles d'autrui.
+
+## 5. Contenus et droits d'auteur
+- Les extraits de WAKE_UP sont des **résumés rédigés pour WAPPπY** et de **courtes citations** avec leur
+  source, au titre du droit de citation. Les œuvres originales restent la propriété de leurs auteurs.
+- Certains livres présentés contiennent des **théories non prouvées ou fausses**. Ils sont étudiés
+  pour être décodés, pas pour être crus : chaque passage de ce type est accompagné de son verdict et
+  de ses sources.
+- Aucun contenu de WAPPπY n'est un conseil médical, juridique ou financier. Les recettes anciennes
+  d'alchimie sont présentées comme de l'histoire : **ne les reproduis pas**, plusieurs utilisent des
+  produits toxiques.
+- Le code de WAPPπY est libre (licence indiquée dans le dépôt).
+
+## 6. Données que WAPPπY enregistre
+| Donnée | Pourquoi |
+|---|---|
+| Pseudo, adresse email | ton compte |
+| Mot de passe | **jamais lisible** : il est stocké sous forme chiffrée (hachée) par notre hébergeur de comptes, Supabase |
+| Pilule, niveau, XP, privilèges | ta progression |
+| Journal : inscription, connexions, choix de pilule, extraits lus, énigmes tentées et résolues, outils ouverts — avec la date et l'heure | sécurité, lutte contre les abus, progression |
+| Date et version des règles acceptées | preuve de ton accord |
+
+- WAPPπY n'enregistre **pas ton adresse IP** dans sa base. Les hébergeurs techniques (GitHub Pages
+  pour le site, Supabase pour les comptes et la base, en région Europe) peuvent tenir leurs propres
+  journaux techniques, selon leurs politiques de confidentialité.
+- Les outils de La Machine qui travaillent sur tes fichiers (images, mots de passe, textes) le font
+  **dans ton navigateur** : rien n'est envoyé. Seule exception documentée : la vérification de mot de
+  passe envoie les 5 premiers caractères d'une empreinte à Have I Been Pwned (méthode du k-anonymat :
+  ton mot de passe ne quitte jamais ton appareil).
+- Conservation : le journal est gardé 12 mois ; le compte, jusqu'à sa suppression.
+- Tes droits : accès, rectification, suppression de ton compte et de tes données — écris au contact de
+  la section 10.
+
+## 7. Sanctions
+En cas de non-respect de ces règles, ton compte peut être **suspendu ou supprimé**, sans préavis si
+l'abus est grave. Les abus qui relèvent du droit pénal peuvent être signalés aux autorités.
+
+## 8. Pas de garantie
+WAPPπY est fourni tel quel, par un projet personnel et communautaire. Les outils et les liens externes
+peuvent changer ou cesser de fonctionner. Vérifie toujours une information importante à sa source.
+
+## 9. Changements
+Les règles peuvent évoluer. Chaque nouvelle version porte une date ; tu devras l'accepter pour continuer.
+
+## 10. Contact
+Contact et signalement de faille : *(à compléter par Eykem — adresse dédiée au projet)*.
+Voir aussi `/.well-known/security.txt`.
