@@ -82,5 +82,6 @@ peuvent changer ou cesser de fonctionner. Vérifie toujours une information impo
 Les règles peuvent évoluer. Chaque nouvelle version porte une date ; tu devras l'accepter pour continuer.
 
 ## 10. Contact
-Contact et signalement de faille : *(à compléter par Eykem — adresse dédiée au projet)*.
+Contact et signalement de faille : [signalement privé GitHub](https://github.com/BARROKIGm7/BARROKIGm7.github.io/security/advisories/new).
+Adresse email dédiée au projet : bientôt.
 Voir aussi `/.well-known/security.txt`.

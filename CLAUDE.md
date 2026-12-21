@@ -112,6 +112,8 @@ Pour chaque étape : plan court → changements ciblés → vérification réell
 contrôle dans le navigateur) → résumé en quatre lignes : **modifié / exécuté / testé / reste à vérifier**.
 Ne jamais annoncer que quelque chose fonctionne sans preuve. En cas de doute sur une API,
 une option ou un nom de paquet : vérifier dans la documentation officielle, ne pas inventer.
+À la fin de chaque étape, mettre à jour docs/TRACABILITE.md (colonne État) ; toute nouvelle demande
+d'Eykem y reçoit une ligne.
 
 ## Décisions prises (21 décembre 2026)
 - Supabase (offre gratuite, région Europe) plutôt que FastAPI pour aller vite ; tout reste open source.

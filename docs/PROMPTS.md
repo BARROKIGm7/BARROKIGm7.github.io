@@ -73,6 +73,11 @@ n'affiche aucune erreur CSP ; `git status` ne montre aucun `node_modules`.
 
 ## Étape 2 — Inscription et connexion
 
+**Avant**, dans Supabase :
+- Authentication → Sign In / Providers → Email : « Confirm email » désactivé.
+- Authentication → URL Configuration : Site URL `http://localhost:8080` ; Redirect URLs
+  `http://localhost:8080/**` et `https://barrokigm7.github.io/**`.
+
 **Prompt**
 ```text
 Étape 2 de docs/PROMPTS.md : authentification.
@@ -175,6 +180,9 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 **Vérification** : admin ouvert dans un navigateur, compte de test connecté dans un autre :
 la ligne `login` apparaît en direct. Un compte non admin sur admin/ ne voit aucune donnée.
 
+**Limite connue** : sans SMTP, Supabase envoie très peu d'emails, parfois seulement aux membres de
+l'équipe du projet. Teste la réinitialisation du mot de passe avec ton propre email.
+
 ---
 
 ## Étape 5 — La Machine et le Dork Builder
@@ -207,12 +215,14 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 
 **Avant** : dépôt `BARROKIGm7.github.io` vide sur GitHub. Si git demande de te connecter :
 `gh auth login` (GitHub CLI) — c'est toi qui tapes tes identifiants, jamais Claude.
+Si `gh` manque : `sudo apt install gh`, puis lance toi-même `gh auth login`.
 
 **Prompt**
 ```text
 Étape 6 de docs/PROMPTS.md : mise en ligne. Ne pousse rien sans mon OK final.
 - Vérifie .gitignore (private/, PRIVE-*, .env, node_modules/, *.pdf) puis montre-moi `git status`
   et la liste exacte des fichiers qui partiront.
+- Vérifie que .nojekyll est présent à la racine (sans lui, GitHub Pages ne publie pas .well-known/).
 - Cherche dans tout le dépôt des secrets (service_role, sb_secret_, "PRIVATE KEY", mots de passe,
   réponses d'énigmes) et montre-moi le résultat.
 - Ajoute le remote https://github.com/BARROKIGm7/BARROKIGm7.github.io.git, fais le commit,
@@ -224,6 +234,8 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 **Vérification** : https://barrokigm7.github.io/ s'affiche ; inscription, connexion, pilule et admin
 marchent en ligne ; aucune erreur CSP dans la console. Dans Supabase, passe la Site URL sur
 `https://barrokigm7.github.io`.
+Dans GitHub, active Settings → Security → **Private vulnerability reporting** : le lien de contact de
+`security.txt`, `regles.html` et `confidentialite.html` en dépend.
 
 **Fin de la version de cette nuit.**
 
