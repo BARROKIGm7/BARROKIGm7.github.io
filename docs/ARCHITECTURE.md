@@ -53,11 +53,20 @@ avant d'affirmer, documenter avant d'oublier.*
 
 ## 3. Parcours utilisateur
 
-1. **Accueil** (`index.html`) : écran terminal, logo WAPPπY, pluie Matrix discrète, bouton `[ entrer ]`.
+1. **Accueil** (`index.html`) : écran terminal, logo WAPPπY, pluie Matrix discrète, et le **portail**
+   `[ entrer ]` : anneaux de lumière concentriques qui respirent et tournent en sens contraires,
+   glyphes de la pluie en orbite. Au clic, il s'ouvre en ~1,5 s sur la galaxie (mode `portail`), puis
+   mène à la connexion, ou directement à wake/hub si une session existe. Second clic ou Échap : on
+   passe ; mouvement réduit : fondu de 300 ms (`assets/js/portal.js`).
 2. **Inscription** (`auth.html`) : pseudo (vérifié en direct avec `username_available`), email,
    mot de passe, case obligatoire « J'ai lu et j'accepte les règles d'utilisation » + « J'ai 18 ans
    ou plus ». La version des règles est envoyée dans les métadonnées (`policy_version`).
-3. **WAKE_UP** (`wake.html`) : juste après l'inscription, la scène des deux pilules.
+3. **WAKE_UP** (`wake.html`) : juste après l'inscription, la scène des deux pilules, dans le néant
+   (fond en mode `neant`, pilules en 3D dessinées en canvas 2D par `assets/js/pills.js`, texte tapé
+   lettre par lettre, parallaxe à la souris sur ordinateur). Deux vrais boutons ; la rouge passe par
+   un `<dialog>` « Pas de retour en arrière ». Après le choix : plongée (mode `plongee`) puis hub.
+   Routage (`requireAccount({ route })` dans `guard.js`) : sans pilule → wake ; avec pilule → hub ;
+   un compte bleu qui suit `wake.html#rouge` ne voit que le chemin rouge.
    - **Bleue** : tu restes à la surface — accroches, outils de base.
    - **Rouge** : tu vois tout — couches profondes, Décodage, superpositions. **Définitive.**
    - Bleue → rouge reste possible plus tard ; rouge → bleue est refusé par la base.
@@ -328,8 +337,35 @@ d'un portable sans carte graphique dédiée c'est lent, donc à lancer la nuit.
 ## 16. Ambiance : son, mouvement, énigme
 
 ### 16.1 Le moteur sonore
-Le son est généré par la **Web Audio API**, sans bibliothèque ni fichier tiers. La spatialisation
-utilise `PannerNode` en mode `HRTF` : au casque, un son se place à gauche, à droite ou derrière.
+Le son est généré par la **Web Audio API**, sans bibliothèque ni fichier tiers
+(`assets/js/ambiance.js`). La spatialisation utilise `PannerNode` en mode `HRTF` : au casque, un son
+se place à gauche, à droite ou derrière. Un seul `AudioContext` par page, créé au premier geste de
+l'utilisateur et seulement si le son est activé. Le gain général ne dépasse jamais 0,5 (curseur à
+100 %) ; le volume par défaut est 40 %. Clés de stockage : `wappity-son` (`on` / `off`) et
+`wappity-volume` (0 à 1). Si la Web Audio API manque ou échoue, le site reste muet, sans erreur.
+
+**Les ondes célestes** (la nappe de fond), inspirées des vraies ondes radio de la magnétosphère
+qu'on écoute avec un récepteur VLF :
+- **nappe lente** : oscillateurs sur 55 Hz et ses quintes et octaves (jusqu'à 660 Hz, pour rester
+  audible sur un haut-parleur de téléphone), désaccord et filtre modulés par des LFO très lents ;
+- **souffle cosmique** : bruit filtré en bande dont la fréquence balaie lentement ;
+- **réverbération longue** : `ConvolverNode` avec une réponse impulsionnelle générée de 5 s ;
+- **sifflements** (« whistlers ») : de temps en temps (10 à 26 s), une onde qui glisse de l'aigu vers
+  le grave, parfois suivie d'un écho plus étalé ;
+- **chœurs** (« chorus ») : de temps en temps (16 à 34 s), une grappe de courts gazouillis montants ;
+- la nappe et le souffle **tournent autour de l'auditeur** (un tour par minute environ).
+
+**Carte des sons d'évènements**
+
+| Évènement | Nom dans `ambiance.play()` | Son | Place |
+|---|---|---|---|
+| Ouverture du portail | `portal` | onde grave qui gonfle + souffle qui s'ouvre | devant |
+| Tic du terminal (accueil, texte tapé de wake) | `tick` | bruit très bref filtré dans l'aigu | devant |
+| Pilule rouge ciblée (survol, focus) | `pill-red` | note triangle douce | à gauche |
+| Pilule bleue ciblée (survol, focus) | `pill-blue` | note triangle douce, plus aiguë | à droite |
+| Confirmation de la rouge | `glitch` | rafale de carrés brefs + bruit | devant |
+| Choix rouge | `red` | onde grave qui monte, longue | autour |
+| Choix bleu | `blue` | carillon calme (partiels de cloche) | à droite |
 
 ### 16.2 La palette
 Cybernétique, fluide, discrète.
@@ -358,6 +394,17 @@ Cybernétique, fluide, discrète.
 - `prefers-reduced-motion` coupe la pluie, les glitchs et la parallaxe.
 
 ### 16.5 Le fond infini et les échos
+
+**Modes du fond** (`setMode` dans `galaxy-core.js`, transition douce ; instantanée en mouvement
+réduit). La page choisit le mode de départ par `<canvas id="galaxy" data-mode="…">`.
+
+| Mode | Où | Caméra | Grille temporelle | Étoiles | Galaxie |
+|---|---|---|---|---|---|
+| `voyage` | auth, hub | vitesse normale | allumée | normales | proche |
+| `neant` | wake (scène des pilules) | presque à l'arrêt (×0,04) | éteinte | rares, qui s'éloignent | lointaine |
+| `plongee` | après le choix d'une pilule | fonce (×30), étoiles en traits | faible | nombreuses | proche |
+| `portail` | intérieur du portail de l'accueil | accélère (×16) | faible | nombreuses | proche |
+
 Le fond de `auth.html`, `wake.html` et `hub.html` n'est jamais figé ni fini.
 - **Un monde par visite** : graine tirée avec `crypto.getRandomValues`, générateur `mulberry32`.
   La caméra avance sans fin, avec une dérive lente (roulis, lacet, tangage). Tout objet dépassé

@@ -40,7 +40,7 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 ## Pilules, niveaux, privilèges
 | # | Demande | Décision | Où | Étape | Vérification | État |
 |---|---|---|---|---|---|---|
-| 20 | Après l'inscription : choisir la pilule, écran très soigné façon Matrix | wake.html + sons | §3, §16 | 3, 3b | rendu + son au casque | ⏳ |
+| 20 | Après l'inscription : choisir la pilule, écran très soigné façon Matrix | wake.html + sons | §3, §16 | 3, 3b | rendu + son au casque | 🔄 (scène, sons et parcours réel vérifiés le 22/12 dans le Chromium de test ; reste la validation par Eykem au casque) |
 | 21 | Rouge = éveil complet, bleue = surface | filtrage des couches par la base ; rouge définitive | §3, §5 | 3, 7 | compte bleu ≠ compte rouge | ⏳ |
 | 22 | Niveaux selon le temps, l'usage et les actions, comme un labyrinthe | XP (connexion, lecture, outils, énigmes), paliers, couches « temps », prérequis d'énigmes | §4, §6 | 7, 10 | XP qui monte | ⏳ |
 | 23 | Privilèges par utilisateur | étiquettes modifiables dans l'admin | §4, §8 | 4 | — | ⏳ |
@@ -78,7 +78,7 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 ## Ambiance
 | # | Demande | Décision | Où | Étape | Vérification | État |
 |---|---|---|---|---|---|---|
-| 46 | Sons, mouvements, audio spatial cybernétique, fluide, subtil ; énigmes | Web Audio + HRTF, son coupé par défaut, énigmes sonores avec version visuelle | §16 | 3b + chaque module | test au casque | 🔄 (plan ✅, code à l'étape 3b) |
+| 46 | Sons, mouvements, audio spatial cybernétique, fluide, subtil ; énigmes | Web Audio + HRTF, son coupé par défaut, énigmes sonores avec version visuelle | §16 | 3b + chaque module | test au casque | 🔄 (moteur fait à l'étape 3 ; les sons des autres mondes viendront avec eux) |
 
 ## Tous les écrans
 | # | Demande | Décision | Où | Étape | Vérification | État |
@@ -97,8 +97,9 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 | 60 | Échos intégrés au programme et renouvelés sans fin | table echos + fonction echos_flottants, relues toutes les 3 min ; l'admin (étape 4) et l'ingestion (étape 9) les nourrissent | supabase/migrations/0004_echos.sql | 2b, 4, 9 | 38 tests SQL (20_echos.sql) | 🔄 base lancée dans Supabase le 21/12 ; écran admin à l'étape 4 |
 | 61 | Les utilisateurs sont des pirates : des missions, des jetons à trouver ; plus de jetons, plus de niveau | jetons de jeu (sans valeur, pas une cryptomonnaie) cachés dans l'interface et les mondes ; vérifiés côté serveur, jamais en clair dans le dépôt public ; chaque jeton donne de l'XP | ARCHITECTURE §4, §6 | 7, 10 | un jeton ne compte qu'une fois et ne peut pas être forgé depuis le navigateur | ⏳ |
 | 62 | Énigmes et quiz pas standard : ancrés dans l'univers pirate et le système, avec du suspense dans l'interface | épreuves mises en scène comme des événements du système (transmission interceptée, faux terminal, alerte, fichier caché) ; toujours jouables au clavier et sans animation | ARCHITECTURE §6, §16 | 10, 3b | rendu validé par Eykem | ⏳ |
-| 63 | Le bouton « Entrer » de l'accueil devient un portail illuminé qui s'ouvre sur une galaxie, puis mène vite à la connexion | cadre de portail original ; ouverture d'environ 1,5 s qu'on peut passer (clic ou Échap) ; fondu simple en mouvement réduit ; même moteur que le fond | ARCHITECTURE §3, §16 | 3 | rendu validé par Eykem | ⏳ |
-| 64 | Se connecter aussi avec Discord (pas Google) | fournisseur Discord de Supabase, gratuit ; appli Discord créée par Eykem, Client Secret saisi seulement dans Supabase ; au premier passage : pseudo, règles et 18 ans avant d'entrer | CLAUDE.md « Décisions », ARCHITECTURE §3 | 3 | compte Discord de test bloqué tant que les règles ne sont pas acceptées | ⏳ |
+| 63 | Le bouton « Entrer » de l'accueil devient un portail illuminé qui s'ouvre sur une galaxie, puis mène vite à la connexion | cadre de portail original ; ouverture d'environ 1,5 s qu'on peut passer (clic ou Échap) ; fondu simple en mouvement réduit ; même moteur que le fond | ARCHITECTURE §3, §16 | 3 | rendu validé par Eykem | 🔄 (portail vérifié le 22/12 dans le Chromium de test ; reste la validation par Eykem) |
+| 64 | Se connecter aussi avec Discord (pas Google) | fournisseur Discord de Supabase, gratuit ; appli Discord créée par Eykem, Client Secret saisi seulement dans Supabase ; au premier passage : pseudo, règles et 18 ans avant d'entrer | CLAUDE.md « Décisions », ARCHITECTURE §3 | 3c | compte Discord de test bloqué tant que les règles ne sont pas acceptées | ⏳ |
+| 65 | Le choix des pilules a une vraie dimension, dans le néant, avec des sons qui sont des ondes célestes | scène en profondeur (fond en mode néant, pilules 3D éclairées, parallaxe) ; nappe d'ondes célestes synthétisées (sifflements et chœurs inspirés des vraies ondes radio), spatialisée en HRTF ; son coupé par défaut | ARCHITECTURE §3, §16 | 3 | rendu et écoute au casque validés par Eykem | ⏳ |
 
 ## Méthode
 | # | Demande | Décision | Où | Étape | Vérification | État |

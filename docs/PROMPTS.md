@@ -136,59 +136,88 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
 
 ---
 
-## Étape 3 — WAKE_UP : les pilules, puis le hub
+## Étape 3 — Le portail, le son, la scène des pilules et le hub (avec la 3b)
 
 **Prompt**
 ```text
-Étape 3 de docs/PROMPTS.md : l'écran des pilules et le hub.
-- wake.html : scène plein écran façon Matrix — pluie de caractères en canvas (coupée si
-  prefers-reduced-motion), texte qui s'écrit lettre par lettre, deux pilules en CSS (rouge à gauche,
-  bleue à droite) avec reflet et légère lévitation. Bleue = tu restes à la surface. Rouge = tu vois
-  jusqu'où va le terrier, et c'est définitif. Rouge → fenêtre de confirmation « pas de retour en
-  arrière » → rpc('choose_pill', { p_pill: 'red' }). Bleue → rpc('choose_pill', { p_pill: 'blue' }).
-  Transition animée vers hub.html. Affiche proprement le refus rouge → bleu.
-- hub.html : logo, carte profil via rpc('me') (pseudo, pilule, niveau, titre, XP, barre vers
-  next_level_xp), trois portes : WAKE_UP (eveil/), La Machine (machine/), Labyrinthe (labyrinthe/).
-  Les pages pas encore faites affichent « bientôt ». Un compte bleu voit un lien discret
-  « prendre la pilule rouge ».
-- Accueil : le bouton « Entrer » devient un portail illuminé (cadre original) qui s'ouvre sur une
-  galaxie en environ 1,5 s, puis mène vite à la connexion ; on peut passer (clic ou Échap) ; fondu
-  simple en mouvement réduit ; même moteur que le fond (galaxy-core.js). (demande 63)
-- Connexion avec Discord (pas Google) : fournisseur Discord de Supabase, appli Discord créée par
-  Eykem, Client Secret saisi seulement dans Supabase. Au premier passage par Discord : pseudo, règles
-  et 18 ans avant d'entrer ; le compte reste bloqué tant que les règles ne sont pas acceptées.
-  (demande 64)
-- Utilisable au clavier et sur mobile.
+Étape 3 de docs/PROMPTS.md (avec la 3b). Ne pousse rien. Captures et mesures dans le Chromium de
+test, jamais dans le navigateur d'Eykem. Ne choisis JAMAIS de pilule avec le compte d'Eykem : pour le
+parcours réel, un seul compte de test (pseudo test_pilule, mot de passe gardé hors du dépôt), noté
+dans le bilan pour qu'Eykem le supprime. Réutilise le fond de l'étape 2b (galaxy-core.js, galaxy.js,
+echos.js, fond.js). Ne touche pas à la pluie Matrix de l'accueil.
+A. Portail (index.html, demande 63) : le bouton « Entrer » devient un portail illuminé au cadre
+   original (anneaux de lumière fins et concentriques qui respirent et tournent en sens contraires,
+   glyphes de la pluie qui gravitent). Vrai <button> « Entrer — ouvrir le portail », clavier et
+   toucher, au moins 44 px, plus lumineux au survol et au focus. Au clic, ouverture en ~1,5 s : le
+   cadre s'élargit, l'intérieur révèle la galaxie (la caméra accélère). Destination : la connexion,
+   ou la suite si une session existe (même logique que guard.js). Second clic ou Échap : on passe.
+   Mouvement réduit : fondu de 300 ms.
+B. Moteur de son (assets/js/ambiance.js, 3b) : un seul AudioContext créé au premier geste ; son
+   COUPÉ par défaut ; bouton son + volume sur toutes les pages, en haut à droite, 44 px ; choix
+   mémorisés (localStorage dans un try/catch) ; pause quand l'onglet est caché ; volume général bas ;
+   tout synthétisé. Ondes célestes : nappe lente (quintes et octaves, LFO lents sur désaccord et
+   filtre), souffle cosmique (bruit filtré qui balaie), réverbération longue (ConvolverNode, réponse
+   générée de 4 à 6 s), sifflements descendants (« whistlers ») et chœurs montants (« chorus »), le
+   tout tournant autour de l'auditeur (PannerNode HRTF), audible aussi sur haut-parleurs.
+   Évènements : ouverture du portail, tic du terminal, pilule rouge à gauche / bleue à droite au
+   survol ou au focus, glitch à la confirmation, onde grave (rouge) ou carillon calme (bleue) au
+   choix. Aucune information uniquement par le son. Tests node : coupé par défaut, choix mémorisé,
+   aucun AudioContext avant un geste (faux AudioContext), volume borné.
+C. Scène des pilules (wake.html, demandes 20 et 65) : fond en mode « néant » (caméra presque à
+   l'arrêt, grille temporelle éteinte, étoiles qui s'éloignent, galaxie lointaine). Deux pilules en
+   vraie 3D, rendu maison en canvas 2D (capsules éclairées, reflet spéculaire, ombre douce, rotation
+   lente, lévitation, reflet sur un sol invisible, parallaxe à la souris sur ordinateur). Texte tapé :
+   « Tu peux encore choisir. » / « Bleue : tu restes à la surface. » / « Rouge : tu vois jusqu'où va le
+   terrier. C'est définitif. » Deux vrais <button> « Pilule bleue — rester à la surface » et
+   « Pilule rouge — aller au fond, définitif » ; la pilule ciblée s'illumine. Rouge : <dialog> « Pas de
+   retour en arrière » (focus piégé, « Je prends la rouge » / « Revenir »), puis
+   rpc('choose_pill',{p_pill:'red'}). Bleue : rpc('choose_pill',{p_pill:'blue'}). Refus rouge → bleue
+   affiché proprement. Après le choix : plongée puis hub.html (fondu en mouvement réduit). Routage :
+   sans pilule → wake ; avec pilule → hub ; un compte bleu qui suit « prendre la pilule rouge »
+   arrive sur wake.html avec seulement le chemin rouge.
+D. Hub (hub.html) : fond.js avec les échos, logo, carte profil via rpc('me') (pseudo, pilule,
+   niveau, titre, XP, barre vers next_level_xp), trois portes (WAKE_UP, La Machine, Labyrinthe) qui
+   affichent « bientôt » tant que leur page n'existe pas ; un compte bleu voit un lien discret
+   « prendre la pilule rouge ». Clavier et mobile.
+E. Documentation : PROMPTS (étape 3, 3b, 3c), ARCHITECTURE §16, TRACABILITE (ligne 65).
+F. Vérification : node --test ; parcours test_pilule (bleue, rouge, bleue refusée) et lignes
+   pill_blue / pill_red du journal ; captures de index (fermé, en train de s'ouvrir), wake et hub à
+   360×740, 768×1024 et 1280×800, portrait et paysage ; aucun son avant un clic ; mouvement réduit ;
+   console sans erreur ni violation de CSP ; temps par image sur wake.html à 1280 px puis en
+   simulation téléphone (processeur ralenti 4 fois).
+Commits : « feat: portail d'entrée », « feat: moteur de son et ondes célestes »,
+« feat: scène des pilules et hub », « docs: étape 3 ».
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : bleu puis rouge accepté, rouge puis bleu refusé ; `activity_log` montre
-`pill_blue` et `pill_red`.
+`pill_blue` et `pill_red`. Aucun AudioContext avant un geste ; son et volume mémorisés.
 Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---
 
 ## Étape 3b — Le moteur d'ambiance
 
+**Faite avec l'étape 3** (partie B du prompt ci-dessus) : `assets/js/ambiance.js` et
+`tests/ambiance.test.mjs`. Les sons propres aux autres mondes viendront avec eux (demande 46).
+
+---
+
+## Étape 3c — Connexion avec Discord
+
 **Prompt**
 ```text
-Étape 3b de docs/PROMPTS.md : le moteur d'ambiance (docs/ARCHITECTURE.md §16).
-- assets/js/ambiance.js : un seul AudioContext pour la page, créé ou repris seulement après un geste
-  de l'utilisateur ; sons synthétisés par la Web Audio API, sans bibliothèque ni fichier audio ;
-  spatialisation par PannerNode en mode HRTF ; volume bas ; pause quand l'onglet est caché.
-- Bouton son et réglage du volume toujours visibles, utilisables au clavier, avec un libellé clair.
-  Son coupé par défaut ; choix mémorisés en localStorage dans un try/catch. Si le son était activé à
-  la visite précédente, attendre quand même un premier geste avant de jouer.
-- Branche le tic de terminal sur l'accueil (index.html) et les pilules de wake.html : la rouge
-  s'entend à gauche, la bleue à droite.
-- Si la Web Audio API est absente ou échoue, le site fonctionne normalement, en silence.
-- Aucune information uniquement par le son.
-Vérifie qu'aucun son ne joue avant un clic, puis dis-moi quoi écouter au casque.
+Étape 3c de docs/PROMPTS.md : se connecter aussi avec Discord (pas Google). (demande 64)
+- Fournisseur Discord de Supabase, gratuit ; appli Discord créée par Eykem, Client Secret saisi
+  seulement dans Supabase (jamais dans le dépôt).
+- Bouton « Continuer avec Discord » sur auth.html (supabase.auth.signInWithOAuth, retour sur
+  auth.html).
+- Au premier passage par Discord : pseudo, règles et 18 ans avant d'entrer ; le compte reste bloqué
+  tant que les règles ne sont pas acceptées (la base le vérifie).
+- Utilisable au clavier et sur mobile.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
-**Vérification** : à la première visite, silence complet, même après un clic, tant que le son n'est pas
-activé ; après rechargement avec le son activé, rien ne joue avant un premier clic. Au casque, la pilule
-rouge s'entend à gauche et la bleue à droite. Le volume et le choix du son sont conservés ; changer
-d'onglet met le son en pause ; aucune erreur dans la console.
+**Vérification** : un compte Discord de test reste bloqué tant que les règles ne sont pas acceptées ;
+ensuite il suit le même routage (wake sans pilule, hub avec).
 Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---
