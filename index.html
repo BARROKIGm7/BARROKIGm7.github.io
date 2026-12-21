@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jakbuofbentosgkwjmgf.supabase.co wss://jakbuofbentosgkwjmgf.supabase.co https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WAPPπY — éveil et cybersécurité défensive</title>
+  <meta name="description" content="WAPPπY, plateforme open source d'éveil et de cybersécurité défensive : comprendre, vérifier, décoder.">
+  <link rel="icon" href="/assets/logo/wappity-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <script type="module" src="/assets/js/home.js"></script>
+</head>
+<body>
+  <canvas class="rain" id="rain" aria-hidden="true"></canvas>
+  <main class="home">
+    <h1>
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 716 220" role="img" aria-labelledby="t">
+        <title id="t">WAPPITY</title>
+        <defs>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g font-family="'JetBrains Mono','DejaVu Sans Mono',ui-monospace,monospace" font-weight="800"
+           font-size="120" fill="var(--logo-ink, #e8f5ee)">
+          <text x="30" y="172" textLength="289" lengthAdjust="spacingAndGlyphs">WAPP</text>
+          <text x="602" y="172">Y</text>
+        </g>
+        <g fill="var(--logo-accent, #39ff88)" filter="url(#glow)">
+          <path d="M324 12 L360 30 L548 30 L584 12 L584 66 L324 66 Z"/>
+          <rect x="376" y="66" width="30" height="106"/>
+          <path d="M488 66 L518 66 L518 136 Q518 149 533 149 L558 149 L558 172 L526 172 Q488 172 488 136 Z"/>
+        </g>
+      </svg>
+    </h1>
+    <div class="terminal">
+      <p><span class="prompt" aria-hidden="true">&gt; </span>Éveil et cybersécurité défensive, open source.</p>
+      <p><span class="prompt" aria-hidden="true">&gt; </span>Ici, on ne croit pas : on vérifie, on décode.</p>
+      <p><span class="prompt" aria-hidden="true">&gt; </span>Prêt à entrer ? <span class="cursor" aria-hidden="true"></span></p>
+    </div>
+    <a class="button" href="/auth.html">[ entrer ]</a>
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Informations">
+      <a href="/">Accueil</a>
+      <a href="/regles.html">Règles d'utilisation</a>
+      <a href="/confidentialite.html">Confidentialité</a>
+    </nav>
+  </footer>
+</body>
+</html>

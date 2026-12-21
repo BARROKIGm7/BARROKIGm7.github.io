@@ -1,0 +1,4 @@
+Contact: https://github.com/BARROKIGm7/BARROKIGm7.github.io/security/advisories/new
+Expires: 2027-12-20T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://barrokigm7.github.io/.well-known/security.txt
