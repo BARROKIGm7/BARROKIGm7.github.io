@@ -2,6 +2,7 @@
 // puis mène à la connexion, ou directement à la suite si une session existe déjà.
 // Un second clic ou Échap passe l'animation. Mouvement réduit : simple fondu de 300 ms.
 import { startGalaxy } from './galaxy.js';
+import { ambiance } from './ambiance.js';
 
 const OPEN_MS = 1500;
 const FADE_MS = 300;
@@ -35,6 +36,7 @@ function go() {
 function open() {
   if (opening) { go(); return; }                     // second clic : on passe l'animation
   opening = { target: destination(), leaving: false };
+  ambiance?.play('portal');
   portal.setAttribute('aria-busy', 'true');
 
   if (reduced.matches) {
@@ -66,6 +68,12 @@ if (portal) {
   portal.hidden = false;
   portal.addEventListener('click', open);
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && opening) go(); });
+
+  // Tic discret du terminal : quand le son s'active sur l'accueil, et au focus du portail.
+  const ticks = () => [0, 140, 280].forEach((delay) => setTimeout(() => ambiance?.play('tick'), delay));
+  ambiance?.onChange((state) => { if (state.enabled) ticks(); });
+  portal.addEventListener('focus', () => ambiance?.play('tick'));
+  portal.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') ambiance?.play('tick'); });
 
   // Retour arrière depuis la page suivante : le portail se referme.
   window.addEventListener('pageshow', (event) => { if (event.persisted) window.location.reload(); });
