@@ -215,10 +215,25 @@ Premier admin : après ton inscription, dans le SQL Editor de Supabase :
 | `fragments`, `fragment_layers` | extraits et leurs quatre couches |
 | `enigmes`, `enigme_secrets`, `enigme_attempts` | énigmes, réponses hachées (illisibles), tentatives |
 | `progress` | ce que chacun a lu, résolu, ouvert (base des gains d'XP) |
+| `echos` | mots et phrases qui flottent dans le fond (migration 0004) |
 
 Fonctions appelables depuis le site : `username_available`, `me`, `accept_policy`,
 `choose_pill`, `log_event`, `mark_fragment_read`, `submit_answer`, et pour l'admin
 `admin_list_users`, `admin_update_user`, `admin_set_enigme_answers`, `admin_enigme_status`.
+
+**Les échos** (`supabase/migrations/0004_echos.sql`, 38 vérifications dans `20_echos.sql`) :
+- `echos` : `texte` (2 à 90 caractères, unique sans tenir compte de la casse), `partie`
+  (`eveil` ou `wappity`), `fragment_id` + `couche` (la couche d'extrait dont vient la phrase,
+  obligatoire pour `eveil`, interdite pour `wappity`), `public`, `actif`.
+- Règles vérifiées par la base : une phrase ne vient que d'une source WAKE_UP (type `eveil`) ;
+  une source `theorie` ne flotte que par son Décodage (couche 2 ou 3) ; un écho qui contient une
+  réponse d'énigme est refusé, et ceux qui en contiendraient une nouvelle sont éteints quand l'admin
+  enregistre des réponses. Une couche supprimée emporte ses échos.
+- Table réservée à l'admin (RLS). Tout le monde passe par `echos_flottants(p_limit)` : au plus 40
+  échos tirés au hasard à chaque appel (environ 60 % WAKE_UP, 25 % personnage, 15 % wappity), sans
+  doublon. Avant la connexion : nos mots, les titres des niveaux et les phrases marquées publiques.
+  Après : les phrases des couches que la personne peut voir (pilule, niveau, ancienneté), les
+  concepts et les titres des épreuves visibles — jamais un énoncé ni une réponse.
 Détail complet et commenté : `supabase/migrations/0001_init.sql` (testé sur Postgres 16 :
 38 vérifications dans `supabase/tests/`).
 
@@ -342,7 +357,33 @@ Cybernétique, fluide, discrète.
 - Pause quand l'onglet est caché.
 - `prefers-reduced-motion` coupe la pluie, les glitchs et la parallaxe.
 
-### 16.5 Les énigmes sonores
+### 16.5 Le fond infini et les échos
+Le fond de `auth.html`, `wake.html` et `hub.html` n'est jamais figé ni fini.
+- **Un monde par visite** : graine tirée avec `crypto.getRandomValues`, générateur `mulberry32`.
+  La caméra avance sans fin, avec une dérive lente (roulis, lacet, tangage). Tout objet dépassé
+  renaît au loin avec de nouveaux paramètres : aucune boucle, aucune répétition.
+- **Quatre couches**, du plus loin au plus proche : une galaxie à bras en spirale logarithmique
+  (2 à 4 bras) qui tourne et renaît ailleurs après quelques minutes, et des courants d'étoiles qui
+  s'enroulent autour de l'axe du voyage ; des grilles en fil de fer (sphères, cubes en treillis,
+  anneaux, plans) qui tournent et dérivent ; une grille temporelle infinie qui ondule et bat comme
+  une horloge ; les échos.
+- **Les échos** : mots et phrases venus de la base (`echos_flottants`, relue toutes les 3 minutes,
+  au plus un appel par minute, réserve de 60). Petits (11 à 20 px), opacité 0,5 au plus, 6 à la fois
+  sur ordinateur et 3 sur téléphone. Chacun apparaît en se décodant : les caractères de la pluie se
+  stabilisent lettre par lettre en une seconde. S'éveiller, c'est décoder. Teinte selon la partie :
+  WAKE_UP vert, personnage cyan, wappity blanc cassé. Dessinés avec `fillText`, jamais en HTML. Si la
+  base ne répond pas, nos mots de secours prennent le relais.
+- **Subtil et lisible** : brume exponentielle, traits plus fins au loin, parallaxe à la souris
+  (ordinateur seulement) ; formulaire en verre, contraste du texte d'au moins 4,5:1 par-dessus le fond.
+- **Léger** : canvas 2D sans bibliothèque ; densité de pixels plafonnée (1,5 ordinateur, 1 téléphone) ;
+  environ 1 200 étoiles et 8 grilles sur ordinateur, 400 et 4 sur téléphone ; si une image prend plus
+  de 20 ms en moyenne sur 2 s, on allège ; pause quand l'onglet est caché.
+- **Accessible** : canvas `aria-hidden` ; bouton « Mettre le fond en pause » mémorisé ; avec
+  `prefers-reduced-motion`, une seule image fixe, échos immobiles, aucun brouillage.
+- Code : `assets/js/galaxy-core.js` (logique pure, testée), `galaxy.js` (dessin), `echos.js`
+  (réserve), `fond.js` (branchement). Le moteur de son de l'étape 3b s'appellera `ambiance.js`.
+
+### 16.6 Les énigmes sonores
 - Un secret caché, qu'on trouve à l'oreille ; des énigmes en Morse ou en tonalités.
 - L'audio d'une énigme est un **fichier pré-enregistré**, jamais généré depuis la réponse en clair
   dans le code. Le nom du fichier et ses métadonnées ne révèlent pas la réponse.

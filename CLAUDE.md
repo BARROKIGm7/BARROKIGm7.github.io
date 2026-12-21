@@ -130,3 +130,10 @@ d'Eykem y reçoit une ligne.
 - Extraits révélés par couches (clic, survol, temps, superposition) selon pilule et niveau.
 - Livres de théories (ex. Jan van Helsing) : Décodage obligatoire ; passages dangereux exclus.
 - Recherche sur des personnes : version « exposition personnelle » uniquement.
+- Échos : ils viennent de la base, jamais d'une liste figée. Phrases de la partie WAKE_UP seulement ;
+  côté personnage, des titres seulement. Une théorie ne flotte que par son Décodage. Jamais une
+  réponse d'énigme.
+- Connexion : email et mot de passe, plus Discord (pas Google). Au premier passage par Discord :
+  pseudo, règles et 18 ans avant d'entrer.
+- Les utilisateurs sont des pirates : missions et jetons de jeu, sans valeur et sans cryptomonnaie,
+  toujours dans le cadre des règles.

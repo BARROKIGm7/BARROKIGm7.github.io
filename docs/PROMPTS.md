@@ -107,6 +107,35 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
 
 ---
 
+## Étape 2b — Le fond galactique et les échos (deux parties)
+
+**Partie 1 — la base des échos**
+```text
+Crée supabase/migrations/0004_echos.sql (table echos, fonction echos_flottants, règles : phrases de
+la partie WAKE_UP seulement, Décodage obligatoire pour une théorie, jamais une réponse d'énigme) et
+ses tests supabase/tests/20_echos.sql (38 règles). Eykem lance 0004 dans le SQL Editor.
+```
+
+**Partie 2 — le fond infini, les échos et le formulaire**
+```text
+- assets/js/galaxy-core.js (logique pure) + galaxy.js (dessin canvas 2D) + fond.js (branchement) :
+  un monde différent à chaque visite, qui se régénère sans fin — galaxie spirale et courants d'étoiles,
+  grilles en fil de fer, grille temporelle qui bat comme une horloge, échos qui se décodent.
+  Même fond sur auth.html, wake.html et hub.html ; qualité adaptative ; bouton pause mémorisé ;
+  image fixe en mouvement réduit.
+- assets/js/echos.js : rpc('echos_flottants') au chargement puis toutes les 3 minutes (au plus un
+  appel par minute), réserve de 60 échos, mots de secours si la base ne répond pas.
+- Formulaire en verre, champs et boutons discrets (36 px à la souris, 44 px au toucher), cases à
+  cocher sur mesure, l'œil dans chaque champ mot de passe.
+- Tests : tests/galaxy-core.test.mjs et tests/echos.test.mjs (node --test).
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : fluide à 360 px et 1280 px, au moins 30 images par seconde avec le processeur
+ralenti 4 fois ; contraste du formulaire d'au moins 4,5:1 par-dessus le fond ; échos de 11 à 20 px.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+
+---
+
 ## Étape 3 — WAKE_UP : les pilules, puis le hub
 
 **Prompt**
@@ -122,6 +151,13 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
   next_level_xp), trois portes : WAKE_UP (eveil/), La Machine (machine/), Labyrinthe (labyrinthe/).
   Les pages pas encore faites affichent « bientôt ». Un compte bleu voit un lien discret
   « prendre la pilule rouge ».
+- Accueil : le bouton « Entrer » devient un portail illuminé (cadre original) qui s'ouvre sur une
+  galaxie en environ 1,5 s, puis mène vite à la connexion ; on peut passer (clic ou Échap) ; fondu
+  simple en mouvement réduit ; même moteur que le fond (galaxy-core.js). (demande 63)
+- Connexion avec Discord (pas Google) : fournisseur Discord de Supabase, appli Discord créée par
+  Eykem, Client Secret saisi seulement dans Supabase. Au premier passage par Discord : pseudo, règles
+  et 18 ans avant d'entrer ; le compte reste bloqué tant que les règles ne sont pas acceptées.
+  (demande 64)
 - Utilisable au clavier et sur mobile.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
@@ -179,6 +215,9 @@ update public.profiles set role = 'admin' where username = 'TON_PSEUDO';
 - Journal : 100 derniers événements depuis la vue activity_feed, puis temps réel avec un channel
   postgres_changes sur les INSERT de public.activity_log ; pseudos via un cache ; filtres.
 - Tableau de bord : comptes, actifs aujourd'hui, pilules rouges / bleues, énigmes résolues.
+- Échos (table echos, migration 0004) : liste avec recherche, ajout (nos mots, ou une phrase liée à
+  la couche d'un extrait WAKE_UP), éteindre ou rallumer, rendre public ou non. Les refus de la base
+  (théorie sans Décodage, réponse d'énigme, doublon, plus de 90 caractères) sont expliqués en clair.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : admin ouvert dans un navigateur, compte de test connecté dans un autre :
@@ -264,6 +303,12 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
   translucides, légèrement décalés et flous ; cliquer une lentille la « mesure » : elle passe devant,
   les autres s'effacent.
 - rpc('mark_fragment_read') à la première lecture complète ; mise à jour de l'XP affichée.
+- Jetons de pirate (demande 61) : jetons de jeu, sans valeur et sans cryptomonnaie, cachés dans les
+  extraits et l'interface ; vérifiés côté serveur, jamais en clair dans le dépôt ; chaque jeton donne
+  de l'XP et ne compte qu'une fois ; impossible à forger depuis le navigateur.
+- Épreuves mises en scène (demande 62) : certaines révélations arrivent comme des événements du
+  système (transmission interceptée, faux terminal, alerte, fichier caché), toujours jouables au
+  clavier et sans animation.
 Vérifie avec les 3 extraits de démo : compte bleu, compte rouge niveau 0, compte rouge niveau 4.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
@@ -305,6 +350,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
   qui tient sur CPU (vérifie lequel et dis-moi la RAM nécessaire) ; sinon l'option s'ignore proprement.
 - Aucun accès réseau (sauf Ollama local), rien écrit hors de private/.
 - Dans l'admin, écran Import : « charger un brouillon JSON ».
+- L'outil propose 3 à 5 phrases-échos courtes par extrait WAKE_UP ; l'admin les valide.
 Lance-le sur mes 5 PDF (je les mets dans private/pdfs/) et montre le nombre d'extraits et les alertes.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
@@ -323,6 +369,11 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 - Admin → Énigmes : éditeur (énoncé, indices, prérequis, pilule, niveau, XP, date de test), réponses
   acceptées envoyées par rpc('admin_set_enigme_answers') puis effacées du formulaire, statut par
   rpc('admin_enigme_status'), publication.
+- Jetons de pirate (demande 61) : missions qui demandent de trouver des jetons cachés dans le
+  Labyrinthe ; plus de jetons, plus de niveau ; vérification côté serveur, réponse jamais en clair.
+- Épreuves mises en scène (demande 62) : énigmes et quiz ancrés dans l'univers pirate et le système,
+  avec du suspense dans l'interface (transmission interceptée, faux terminal, alerte, fichier caché) ;
+  toujours jouables au clavier et sans animation.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Ensuite** : saisis toi-même les réponses de `PRIVE-reponses-enigmes.md` dans l'admin, puis publie.
