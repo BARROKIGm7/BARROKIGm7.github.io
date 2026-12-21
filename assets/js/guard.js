@@ -37,7 +37,7 @@ function button(label, action) {
 
 function showPanel(root, title, ...children) {
   const heading = element('h1', { textContent: title, tabIndex: -1 });
-  root.replaceChildren(element('section', { className: 'page' }, heading, ...children));
+  root.replaceChildren(element('section', { className: 'page glass' }, heading, ...children));
   heading.focus();
 }
 
@@ -47,7 +47,7 @@ function askPolicy(root) {
     const adult = element('input', { type: 'checkbox', required: true });
     const link = element('a', { href: '/regles.html', target: '_blank', rel: 'noopener noreferrer', textContent: 'règles d’utilisation (nouvel onglet)' });
     const status = element('p', { hidden: true });
-    const submit = element('button', { className: 'button', textContent: 'Accepter et continuer' });
+    const submit = element('button', { className: 'button primary', textContent: 'Accepter et continuer' });
     const form = element('form', { method: 'post', noValidate: true },
       element('label', { className: 'check' }, rules, element('span', {}, 'J’ai lu et j’accepte les ', link)),
       element('label', { className: 'check' }, adult, element('span', { textContent: 'J’ai 18 ans ou plus' })),

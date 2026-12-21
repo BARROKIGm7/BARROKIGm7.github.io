@@ -11,12 +11,14 @@
   <link rel="stylesheet" href="/assets/css/base.css">
   <script src="/assets/vendor/supabase/supabase.js" defer></script>
   <script type="module" src="/assets/js/soon.js"></script>
+  <script type="module" src="/assets/js/fond.js"></script>
 </head>
 <body>
+  <canvas class="galaxy" id="galaxy" aria-hidden="true"></canvas>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
   <div id="guard"></div>
-  <main class="page" id="contenu" hidden>
+  <main class="page glass" id="contenu" hidden>
     <h1>WAKE_UP</h1>
     <p class="state" data-state="success">Connexion réussie. Bienvenue, <strong id="username"></strong>.</p>
     <p>Le choix des pilules arrive bientôt : cette page est provisoire. Tu peux la fermer, tu resteras connecté.</p>

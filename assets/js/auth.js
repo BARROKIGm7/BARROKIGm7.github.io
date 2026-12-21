@@ -19,8 +19,32 @@ const STORAGE_BLOCKED = 'Ton navigateur bloque le stockage de ce site : la conne
   + 'Autorise les cookies et données de site pour cette adresse, puis recharge la page.';
 let recovering = urlParams.get('type') === 'recovery';
 
+// --- L'œil : afficher ou masquer le mot de passe -------------------------
+function setRevealed(toggle, revealed) {
+  const input = document.getElementById(toggle.getAttribute('aria-controls'));
+  const hadFocus = document.activeElement === input;
+  const { selectionStart: start, selectionEnd: end } = input;
+  input.type = revealed ? 'text' : 'password';
+  if (hadFocus && start !== null) input.setSelectionRange(start, end);   // le curseur ne bouge pas
+  toggle.setAttribute('aria-pressed', String(revealed));
+  toggle.setAttribute('aria-label', revealed ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+}
+
+const hidePasswords = (root = document) => {
+  for (const toggle of root.querySelectorAll('.reveal[aria-pressed="true"]')) setRevealed(toggle, false);
+};
+
+for (const toggle of document.querySelectorAll('.reveal')) {
+  // Souris ou toucher : le champ garde le focus et la position du curseur.
+  toggle.addEventListener('pointerdown', (event) => {
+    if (document.activeElement === document.getElementById(toggle.getAttribute('aria-controls'))) event.preventDefault();
+  });
+  toggle.addEventListener('click', () => setRevealed(toggle, toggle.getAttribute('aria-pressed') !== 'true'));
+}
+
 // --- Vues et onglets -------------------------------------------------
 function show(name) {
+  hidePasswords();
   for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
   $('#tabs').hidden = name === 'recovery';
   const active = name === 'signup' ? 'signup' : 'login';
@@ -77,6 +101,7 @@ function watchStrength(input, meter, personal = () => []) {
 function onSubmit(form, handler) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    hidePasswords(form);                 // le mot de passe repasse en masqué à l'envoi
     const submit = form.querySelector('[type="submit"]');
     if (submit.disabled) return;
     if (!canStoreSession()) {
@@ -84,6 +109,7 @@ function onSubmit(form, handler) {
       return;
     }
     submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
     clearState(status);
     try {
       await handler();
@@ -91,6 +117,7 @@ function onSubmit(form, handler) {
       showError(status, translateError(error));
     } finally {
       submit.disabled = false;
+      submit.removeAttribute('aria-busy');
     }
   });
 }

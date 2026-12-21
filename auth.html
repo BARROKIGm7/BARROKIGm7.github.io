@@ -11,11 +11,13 @@
   <link rel="stylesheet" href="/assets/css/base.css">
   <script src="/assets/vendor/supabase/supabase.js" defer></script>
   <script type="module" src="/assets/js/auth.js"></script>
+  <script type="module" src="/assets/js/fond.js"></script>
 </head>
 <body>
+  <canvas class="galaxy" id="galaxy" aria-hidden="true"></canvas>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
-  <main class="page auth" id="contenu">
+  <main class="page auth glass" id="contenu">
     <h1>Entrer dans WAPPπY</h1>
     <noscript><p class="state" data-state="error">JavaScript est nécessaire pour se connecter.</p></noscript>
     <div class="tabs" id="tabs" role="tablist" aria-label="Connexion ou inscription">
@@ -31,10 +33,16 @@
       </div>
       <div class="field">
         <label for="login-password">Mot de passe</label>
-        <input id="login-password" name="login-password" type="password" autocomplete="current-password" required aria-describedby="login-password-error">
+        <div class="password-field">
+          <input id="login-password" name="login-password" type="password" autocomplete="current-password" required aria-describedby="login-password-error" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button class="reveal" type="button" aria-controls="login-password" aria-pressed="false" aria-label="Afficher le mot de passe">
+            <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+          </button>
+        </div>
         <p class="field-error" id="login-password-error"></p>
       </div>
-      <button class="button" type="submit">Se connecter</button>
+      <button class="button primary" type="submit">Se connecter</button>
       <button class="link-button" type="button" id="to-forgot">Mot de passe oublié ?</button>
     </form>
 
@@ -52,7 +60,13 @@
       </div>
       <div class="field">
         <label for="signup-password">Mot de passe (12 caractères minimum)</label>
-        <input id="signup-password" name="signup-password" type="password" autocomplete="new-password" required aria-describedby="signup-strength-label signup-password-error" minlength="12" maxlength="72">
+        <div class="password-field">
+          <input id="signup-password" name="signup-password" type="password" autocomplete="new-password" required aria-describedby="signup-strength-label signup-password-error" minlength="12" maxlength="72" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button class="reveal" type="button" aria-controls="signup-password" aria-pressed="false" aria-label="Afficher le mot de passe">
+            <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+          </button>
+        </div>
         <div class="strength" id="signup-strength" data-score="0"><span></span><span></span><span></span><p class="hint" id="signup-strength-label" aria-live="polite"></p></div>
         <p class="field-error" id="signup-password-error"></p>
       </div>
@@ -60,7 +74,7 @@
       <p class="field-error" id="signup-rules-error"></p>
       <label class="check"><input id="signup-adult" type="checkbox" required aria-describedby="signup-adult-error"><span>J'ai 18 ans ou plus</span></label>
       <p class="field-error" id="signup-adult-error"></p>
-      <button class="button" type="submit">Créer mon compte</button>
+      <button class="button primary" type="submit">Créer mon compte</button>
     </form>
 
     <form id="forgot" method="post" novalidate aria-label="Mot de passe oublié" hidden>
@@ -70,7 +84,7 @@
         <input id="forgot-email" name="forgot-email" type="email" autocomplete="username" required aria-describedby="forgot-email-error">
         <p class="field-error" id="forgot-email-error"></p>
       </div>
-      <button class="button" type="submit">Envoyer le lien</button>
+      <button class="button primary" type="submit">Envoyer le lien</button>
       <button class="link-button" type="button" id="to-login">Retour à la connexion</button>
     </form>
 
@@ -78,11 +92,17 @@
       <p>Choisis ton nouveau mot de passe.</p>
       <div class="field">
         <label for="recovery-password">Nouveau mot de passe (12 caractères minimum)</label>
-        <input id="recovery-password" name="recovery-password" type="password" autocomplete="new-password" required aria-describedby="recovery-strength-label recovery-password-error" minlength="12" maxlength="72">
+        <div class="password-field">
+          <input id="recovery-password" name="recovery-password" type="password" autocomplete="new-password" required aria-describedby="recovery-strength-label recovery-password-error" minlength="12" maxlength="72" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button class="reveal" type="button" aria-controls="recovery-password" aria-pressed="false" aria-label="Afficher le mot de passe">
+            <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+          </button>
+        </div>
         <div class="strength" id="recovery-strength" data-score="0"><span></span><span></span><span></span><p class="hint" id="recovery-strength-label" aria-live="polite"></p></div>
         <p class="field-error" id="recovery-password-error"></p>
       </div>
-      <button class="button" type="submit">Enregistrer</button>
+      <button class="button primary" type="submit">Enregistrer</button>
     </form>
 
     <p id="status" hidden></p>
