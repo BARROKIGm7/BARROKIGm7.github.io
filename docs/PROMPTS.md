@@ -123,6 +123,31 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 
 ---
 
+## Étape 3b — Le moteur d'ambiance
+
+**Prompt**
+```text
+Étape 3b de docs/PROMPTS.md : le moteur d'ambiance (docs/ARCHITECTURE.md §16).
+- assets/js/ambiance.js : un seul AudioContext pour la page, créé ou repris seulement après un geste
+  de l'utilisateur ; sons synthétisés par la Web Audio API, sans bibliothèque ni fichier audio ;
+  spatialisation par PannerNode en mode HRTF ; volume bas ; pause quand l'onglet est caché.
+- Bouton son et réglage du volume toujours visibles, utilisables au clavier, avec un libellé clair.
+  Son coupé par défaut ; choix mémorisés en localStorage dans un try/catch. Si le son était activé à
+  la visite précédente, attendre quand même un premier geste avant de jouer.
+- Branche le tic de terminal sur l'accueil (index.html) et les pilules de wake.html : la rouge
+  s'entend à gauche, la bleue à droite.
+- Si la Web Audio API est absente ou échoue, le site fonctionne normalement, en silence.
+- Aucune information uniquement par le son.
+Vérifie qu'aucun son ne joue avant un clic, puis dis-moi quoi écouter au casque.
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : à la première visite, silence complet, même après un clic, tant que le son n'est pas
+activé ; après rechargement avec le son activé, rien ne joue avant un premier clic. Au casque, la pilule
+rouge s'entend à gauche et la bleue à droite. Le volume et le choix du son sont conservés ; changer
+d'onglet met le son en pause ; aucune erreur dans la console.
+
+---
+
 ## Étape 4 — L'admin, version 1
 
 **Avant** : inscris-toi sur le site local, puis dans le SQL Editor de Supabase :

@@ -101,6 +101,8 @@ docs/                 ARCHITECTURE, PROMPTS, REFERENCES
 - Deux identités visuelles : **terminal / Matrix** pour le site, **sobre façon Apple** pour l'admin.
 - Accessibilité : contrastes suffisants, focus visible, navigation clavier,
   `prefers-reduced-motion` respecté (pluie Matrix et glitchs désactivés).
+- Son et mouvement : voir docs/ARCHITECTURE.md §16 — son coupé par défaut, discret, spatialisé,
+  jamais indispensable pour comprendre.
 - Chaque bouton fait quelque chose de réel. Les données de démonstration sont marquées « démo ».
 - Toujours trois états visibles : chargement, succès, erreur (message compréhensible).
 - Commits petits et explicites : `feat:`, `fix:`, `docs:`, `sec:`, `chore:`.

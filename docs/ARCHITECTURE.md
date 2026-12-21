@@ -307,3 +307,44 @@ d'un portable sans carte graphique dédiée c'est lent, donc à lancer la nuit.
 - Fournisseur SMTP pour les emails (inscription, mot de passe oublié).
 - Classement public des joueurs (oui / non).
 - Relecture des règles d'utilisation par une personne compétente en droit avant l'ouverture.
+
+---
+
+## 16. Ambiance : son, mouvement, énigme
+
+### 16.1 Le moteur sonore
+Le son est généré par la **Web Audio API**, sans bibliothèque ni fichier tiers. La spatialisation
+utilise `PannerNode` en mode `HRTF` : au casque, un son se place à gauche, à droite ou derrière.
+
+### 16.2 La palette
+Cybernétique, fluide, discrète.
+
+| Moment | Son |
+|---|---|
+| WAKE_UP | nappe grave filtrée |
+| Une couche se déchiffre | clics et glitchs |
+| Frappe dans le terminal | tic de terminal |
+| Pilules | la rouge à gauche, la bleue à droite |
+| Superposition | un accord qui s'effondre sur une seule note au clic |
+| Labyrinthe | un écho qui suit la position |
+| Bonne réponse | arpège montant |
+| Erreur | petit buzz désaccordé |
+| Montée de niveau | scintillement |
+
+### 16.3 Les règles du son
+- **Coupé par défaut** ; bouton son et volume toujours visibles.
+- Démarrage seulement **après un geste de l'utilisateur**.
+- Volume bas ; pause quand l'onglet est caché.
+- **Aucune information uniquement par le son** : chaque signal a son équivalent à l'écran.
+
+### 16.4 Le mouvement
+- Animer `transform` et `opacity` seulement, avec `requestAnimationFrame`.
+- Pause quand l'onglet est caché.
+- `prefers-reduced-motion` coupe la pluie, les glitchs et la parallaxe.
+
+### 16.5 Les énigmes sonores
+- Un secret caché, qu'on trouve à l'oreille ; des énigmes en Morse ou en tonalités.
+- L'audio d'une énigme est un **fichier pré-enregistré**, jamais généré depuis la réponse en clair
+  dans le code. Le nom du fichier et ses métadonnées ne révèlent pas la réponse.
+- Chaque énigme sonore a une version visuelle (ex. signal lumineux ou tracé du son), pour rester
+  jouable sans le son.
