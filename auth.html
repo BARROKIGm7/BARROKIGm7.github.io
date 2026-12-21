@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jakbuofbentosgkwjmgf.supabase.co wss://jakbuofbentosgkwjmgf.supabase.co https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion et inscription — WAPPπY</title>
+  <meta name="description" content="Connexion et inscription à WAPPπY.">
+  <link rel="icon" href="/assets/logo/wappity-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <script src="/assets/vendor/supabase/supabase.js" defer></script>
+  <script type="module" src="/assets/js/auth.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
+  <main class="page auth" id="contenu">
+    <h1>Entrer dans WAPPπY</h1>
+    <noscript><p class="state" data-state="error">JavaScript est nécessaire pour se connecter.</p></noscript>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Connexion ou inscription">
+      <button type="button" role="tab" id="tab-login" aria-controls="login" aria-selected="true">Connexion</button>
+      <button type="button" role="tab" id="tab-signup" aria-controls="signup" aria-selected="false" tabindex="-1">Inscription</button>
+    </div>
+
+    <form id="login" method="post" novalidate role="tabpanel" aria-labelledby="tab-login">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" name="login-email" type="email" autocomplete="username" required aria-describedby="login-email-error">
+        <p class="field-error" id="login-email-error"></p>
+      </div>
+      <div class="field">
+        <label for="login-password">Mot de passe</label>
+        <input id="login-password" name="login-password" type="password" autocomplete="current-password" required aria-describedby="login-password-error">
+        <p class="field-error" id="login-password-error"></p>
+      </div>
+      <button class="button" type="submit">Se connecter</button>
+      <button class="link-button" type="button" id="to-forgot">Mot de passe oublié ?</button>
+    </form>
+
+    <form id="signup" method="post" novalidate role="tabpanel" aria-labelledby="tab-signup" hidden>
+      <div class="field">
+        <label for="signup-username">Pseudo</label>
+        <input id="signup-username" name="signup-username" type="text" autocomplete="nickname" required aria-describedby="signup-username-status signup-username-error" maxlength="24" autocapitalize="none" spellcheck="false">
+        <p class="hint" id="signup-username-status" aria-live="polite"></p>
+        <p class="field-error" id="signup-username-error"></p>
+      </div>
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input id="signup-email" name="signup-email" type="email" autocomplete="email" required aria-describedby="signup-email-error">
+        <p class="field-error" id="signup-email-error"></p>
+      </div>
+      <div class="field">
+        <label for="signup-password">Mot de passe (12 caractères minimum)</label>
+        <input id="signup-password" name="signup-password" type="password" autocomplete="new-password" required aria-describedby="signup-strength-label signup-password-error" minlength="12" maxlength="72">
+        <div class="strength" id="signup-strength" data-score="0"><span></span><span></span><span></span><p class="hint" id="signup-strength-label" aria-live="polite"></p></div>
+        <p class="field-error" id="signup-password-error"></p>
+      </div>
+      <label class="check"><input id="signup-rules" type="checkbox" required aria-describedby="signup-rules-error"><span>J'ai lu et j'accepte les <a href="/regles.html" target="_blank" rel="noopener noreferrer">règles d'utilisation (nouvel onglet)</a></span></label>
+      <p class="field-error" id="signup-rules-error"></p>
+      <label class="check"><input id="signup-adult" type="checkbox" required aria-describedby="signup-adult-error"><span>J'ai 18 ans ou plus</span></label>
+      <p class="field-error" id="signup-adult-error"></p>
+      <button class="button" type="submit">Créer mon compte</button>
+    </form>
+
+    <form id="forgot" method="post" novalidate aria-label="Mot de passe oublié" hidden>
+      <p>Entre ton email : tu recevras un lien pour choisir un nouveau mot de passe.</p>
+      <div class="field">
+        <label for="forgot-email">Email</label>
+        <input id="forgot-email" name="forgot-email" type="email" autocomplete="username" required aria-describedby="forgot-email-error">
+        <p class="field-error" id="forgot-email-error"></p>
+      </div>
+      <button class="button" type="submit">Envoyer le lien</button>
+      <button class="link-button" type="button" id="to-login">Retour à la connexion</button>
+    </form>
+
+    <form id="recovery" method="post" novalidate aria-label="Nouveau mot de passe" hidden>
+      <p>Choisis ton nouveau mot de passe.</p>
+      <div class="field">
+        <label for="recovery-password">Nouveau mot de passe (12 caractères minimum)</label>
+        <input id="recovery-password" name="recovery-password" type="password" autocomplete="new-password" required aria-describedby="recovery-strength-label recovery-password-error" minlength="12" maxlength="72">
+        <div class="strength" id="recovery-strength" data-score="0"><span></span><span></span><span></span><p class="hint" id="recovery-strength-label" aria-live="polite"></p></div>
+        <p class="field-error" id="recovery-password-error"></p>
+      </div>
+      <button class="button" type="submit">Enregistrer</button>
+    </form>
+
+    <p id="status" hidden></p>
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Informations">
+      <a href="/">Accueil</a>
+      <a href="/regles.html">Règles d'utilisation</a>
+      <a href="/confidentialite.html">Confidentialité</a>
+    </nav>
+  </footer>
+</body>
+</html>

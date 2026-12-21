@@ -1,0 +1,126 @@
+// Garde des pages protégées : confort d'interface, la vraie protection est dans la base (RLS).
+// La page contient <div id="guard"></div> et <main id="contenu" hidden>.
+//   const me = await requireAccount();   // ne rend la main que si l'accès est accordé
+import { supabase } from './supabase-client.js';
+import { POLICY_VERSION } from './config.js';
+import { dropSession, fetchMe, logout } from './account.js';
+import { translateError } from './lib/auth-errors.js';
+import { showError, showLoading } from './ui.js';
+
+const never = () => new Promise(() => {});
+
+// Retour arrière après déconnexion : le navigateur peut réafficher la page depuis son cache.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) window.location.reload();
+});
+
+function element(tag, properties = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+function button(label, action) {
+  const status = element('p', { hidden: true });
+  const control = element('button', { type: 'button', className: 'button', textContent: label });
+  control.addEventListener('click', async () => {
+    control.disabled = true;
+    try {
+      await action();
+    } catch (error) {
+      showError(status, translateError(error));
+      control.disabled = false;
+    }
+  });
+  return element('div', {}, control, status);
+}
+
+function showPanel(root, title, ...children) {
+  const heading = element('h1', { textContent: title, tabIndex: -1 });
+  root.replaceChildren(element('section', { className: 'page' }, heading, ...children));
+  heading.focus();
+}
+
+function askPolicy(root) {
+  return new Promise((resolve) => {
+    const rules = element('input', { type: 'checkbox', required: true });
+    const adult = element('input', { type: 'checkbox', required: true });
+    const link = element('a', { href: '/regles.html', target: '_blank', rel: 'noopener noreferrer', textContent: 'règles d’utilisation (nouvel onglet)' });
+    const status = element('p', { hidden: true });
+    const submit = element('button', { className: 'button', textContent: 'Accepter et continuer' });
+    const form = element('form', { method: 'post', noValidate: true },
+      element('label', { className: 'check' }, rules, element('span', {}, 'J’ai lu et j’accepte les ', link)),
+      element('label', { className: 'check' }, adult, element('span', { textContent: 'J’ai 18 ans ou plus' })),
+      submit, status);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!rules.checked || !adult.checked) {
+        showError(status, 'Coche les deux cases pour continuer.');
+        return;
+      }
+      submit.disabled = true;
+      showLoading(status);
+      const { error } = await supabase.rpc('accept_policy', { p_version: POLICY_VERSION });
+      if (error) {
+        showError(status, translateError(error));
+        submit.disabled = false;
+        return;
+      }
+      resolve();
+    });
+
+    showPanel(root, 'Les règles d’utilisation',
+      element('p', { textContent: `Pour continuer, lis et accepte la version ${POLICY_VERSION} des règles.` }),
+      form, button('Se déconnecter', logout));
+  });
+}
+
+async function toLogin() {
+  window.location.replace('/auth.html');
+  return never();
+}
+
+export async function requireAccount() {
+  const root = document.querySelector('#guard');
+  const status = element('p');
+  root.replaceChildren(status);
+  showLoading(status, 'Vérification de ton accès…');
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return toLogin();
+
+  let me;
+  try {
+    me = await fetchMe();
+  } catch (error) {
+    if (error.code?.startsWith('PGRST3')) { // jeton expiré ou refusé
+      await dropSession();
+      return toLogin();
+    }
+    showPanel(root, 'Accès non vérifié',
+      element('p', { textContent: translateError(error) }),
+      button('Réessayer', () => window.location.reload()));
+    return never();
+  }
+
+  if (!me) {
+    await dropSession();
+    return toLogin();
+  }
+  if (me.status === 'suspended') {
+    showPanel(root, 'Compte suspendu',
+      element('p', { textContent: 'Ton compte est suspendu. Pour en savoir plus, utilise le contact indiqué dans les règles, section 10.' }),
+      element('p', {}, element('a', { href: '/regles.html', textContent: 'Lire les règles d’utilisation' })),
+      button('Se déconnecter', logout));
+    return never();
+  }
+  if (!me.policy_accepted_at || me.policy_version !== POLICY_VERSION) {
+    await askPolicy(root);
+    return requireAccount();
+  }
+
+  root.replaceChildren();
+  document.querySelector('#contenu').hidden = false;
+  return me;
+}
