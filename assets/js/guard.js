@@ -1,6 +1,9 @@
 // Garde des pages protégées : confort d'interface, la vraie protection est dans la base (RLS).
 // La page contient <div id="guard"></div> et <main id="contenu" hidden>.
 //   const me = await requireAccount();   // ne rend la main que si l'accès est accordé
+//   requireAccount({ route: 'wake' })   // sans pilule : ici ; avec une pilule : hub.html
+//   requireAccount({ route: 'hub' })    // avec une pilule : ici ; sans pilule : wake.html
+// Seule exception : un compte bleu qui suit le lien « prendre la pilule rouge » (wake.html#rouge).
 import { supabase } from './supabase-client.js';
 import { POLICY_VERSION } from './config.js';
 import { fetchMe, logout } from './account.js';
@@ -104,7 +107,16 @@ async function fetchMeWithRefresh() {
   }
 }
 
-export async function requireAccount() {
+export const wantsRed = () => window.location.hash === '#rouge';
+
+// Rend l'adresse où ce compte doit aller, ou null s'il est déjà au bon endroit.
+export function routeFor(me, route, red = false) {
+  if (route === 'wake' && me.pill !== 'none' && !(me.pill === 'blue' && red)) return '/hub.html';
+  if (route === 'hub' && me.pill === 'none') return '/wake.html';
+  return null;
+}
+
+export async function requireAccount({ route } = {}) {
   const root = document.querySelector('#guard');
   const status = element('p');
   root.replaceChildren(status);
@@ -141,7 +153,13 @@ export async function requireAccount() {
   }
   if (!me.policy_accepted_at || me.policy_version !== POLICY_VERSION) {
     await askPolicy(root);
-    return requireAccount();
+    return requireAccount({ route });
+  }
+
+  const elsewhere = routeFor(me, route, wantsRed());
+  if (elsewhere) {
+    window.location.replace(elsewhere);
+    return never();
   }
 
   root.replaceChildren();

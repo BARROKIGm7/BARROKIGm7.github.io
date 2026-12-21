@@ -29,6 +29,9 @@ test('erreurs traduites, sans détail technique', () => {
   assert.match(translateError({ name: 'AuthRetryableFetchError', status: 0 }), /serveur impossible/);
   assert.match(translateError(new TypeError('Failed to fetch')), /serveur impossible/);
   assert.match(translateError({ status: 429 }), /Trop de tentatives/);
+  assert.equal(translateError({ code: 'P0001', message: 'Pas de retour en arrière : la pilule rouge est définitive.' }),
+    'Pas de retour en arrière : la pilule rouge est définitive.');
+  assert.match(translateError({ code: 'P0001', message: 'détail interne' }), /inattendue/);
   assert.doesNotMatch(translateError({ message: 'relation "x" does not exist' }), /relation/);
   assert.ok(translateError(null));
 });

@@ -17,8 +17,13 @@ const MESSAGES = {
   session_not_found: 'Ta session a expiré. Reconnecte-toi.',
 };
 
+// Messages de la base déjà rédigés en français pour l'utilisateur (raise exception, code P0001).
+// Seuls ceux-ci sont repris tels quels : les autres restent génériques.
+const DATABASE_MESSAGES = [/^Pas de retour en arrière : la pilule rouge est définitive\.$/];
+
 export function translateError(error) {
   if (MESSAGES[error?.code]) return MESSAGES[error.code];
+  if (error?.code === 'P0001' && DATABASE_MESSAGES.some((pattern) => pattern.test(error.message ?? ''))) return error.message;
   if (error?.name === 'AuthSessionMissingError') return MESSAGES.session_expired;
   if (error?.name === 'AuthRetryableFetchError' || /failed to fetch|networkerror|load failed/i.test(error?.message ?? '')) {
     return 'Connexion au serveur impossible. Vérifie ta connexion internet et réessaie.';

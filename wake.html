@@ -6,25 +6,38 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>WAKE_UP — WAPPπY</title>
-  <meta name="description" content="Le choix des pilules arrive bientôt.">
+  <meta name="description" content="WAKE_UP : le choix des pilules.">
   <link rel="icon" href="/assets/logo/wappity-logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/base.css">
   <script src="/assets/vendor/supabase/supabase.js" defer></script>
-  <script type="module" src="/assets/js/soon.js"></script>
-  <script type="module" src="/assets/js/fond.js"></script>
+  <script type="module" src="/assets/js/ambiance.js"></script>
+  <script type="module" src="/assets/js/wake.js"></script>
 </head>
-<body>
-  <canvas class="galaxy" id="galaxy" aria-hidden="true"></canvas>
+<body class="wake-page">
+  <canvas class="galaxy" id="galaxy" data-mode="neant" aria-hidden="true"></canvas>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
   <div id="guard"></div>
-  <main class="page glass" id="contenu" hidden>
-    <h1>WAKE_UP</h1>
-    <p class="state" data-state="success">Connexion réussie. Bienvenue, <strong id="username"></strong>.</p>
-    <p>Le choix des pilules arrive bientôt : cette page est provisoire. Tu peux la fermer, tu resteras connecté.</p>
-    <button class="button" type="button" id="logout">Se déconnecter</button>
+  <main class="wake" id="contenu" hidden>
+    <h1 class="sr-only">WAKE_UP : le choix des pilules</h1>
+    <div class="wake-text" id="wake-text" aria-hidden="true"></div>
+    <div class="sr-only" id="wake-sr"></div>
+    <div class="pills">
+      <canvas class="pills-canvas" id="pills" aria-hidden="true"></canvas>
+      <button class="pill-choice" type="button" data-pill="red">Pilule rouge — aller au fond, définitif</button>
+      <button class="pill-choice" type="button" data-pill="blue">Pilule bleue — rester à la surface</button>
+    </div>
     <p id="status" hidden></p>
+    <p class="wake-actions"><span>Connecté : <strong id="username"></strong></span> <button class="link-button" type="button" id="logout">Se déconnecter</button></p>
   </main>
+  <dialog class="glass confirm" id="confirm-red" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title">Pas de retour en arrière</h2>
+    <p id="confirm-text">La pilule rouge est définitive : tu ne pourras plus revenir à la bleue.</p>
+    <div class="confirm-actions">
+      <button class="button" type="button" id="confirm-back">Revenir</button>
+      <button class="button primary danger" type="button" id="confirm-go">Je prends la rouge</button>
+    </div>
+  </dialog>
   <footer class="site-footer">
     <nav aria-label="Informations">
       <a href="/">Accueil</a>
