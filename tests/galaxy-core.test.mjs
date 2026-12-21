@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ECHO_ALPHA_MAX, ECHO_PX_MAX, ECHO_PX_MIN, GLYPHS, NEAR, createWorld, echoAppearance,
-  mulberry32, step, wrapText,
+  MODES, mulberry32, setMode, step, wrapText,
 } from '../assets/js/galaxy-core.js';
 
 const RESERVE = Array.from({ length: 30 }, (_, i) => ({
@@ -142,4 +142,39 @@ test('les phrases sont coupées en lignes courtes', () => {
 test('les caractères brouillés sont ceux de la pluie (rain.js)', () => {
   const rain = readFileSync(new URL('../assets/js/rain.js', import.meta.url), 'utf8');
   assert.ok(rain.includes(`const GLYPHS = '${GLYPHS}';`));
+});
+
+test('mode néant : la caméra ralentit presque jusqu’à l’arrêt et la grille temporelle s’éteint', () => {
+  const world = createWorld({ seed: 31 });
+  setMode(world, 'neant');
+  run(world, 15);
+  assert.ok(world.look.speed < 0.06, `vitesse ${world.look.speed}`);
+  assert.ok(world.look.grid < 0.01, `grille ${world.look.grid}`);
+  const z = world.camZ;
+  run(world, 10);
+  assert.ok(world.camZ - z < 2, 'presque immobile');
+  assert.ok(world.camZ - z > 0, 'jamais tout à fait figé');
+});
+
+test('plongée : la caméra fonce, sans fuite d’objets ni objet derrière elle', () => {
+  const world = createWorld({ seed: 33, stars: 800, grids: 6 });
+  setMode(world, 'plongee');
+  run(world, 20, RESERVE, (w) => {
+    assert.equal(w.stars.length, 800);
+    assert.equal(w.grids.length, 6);
+    for (const star of w.stars) assert.ok(star.z - w.camZ >= NEAR);
+    for (const echo of w.echoes) assert.ok(echo.z - w.camZ > NEAR);
+  });
+  assert.ok(world.look.speed > MODES.plongee.speed * 0.9);
+});
+
+test('mouvement réduit : un changement de mode s’applique d’un coup, sans mouvement', () => {
+  const world = createWorld({ seed: 35, reduced: true });
+  setMode(world, 'neant');
+  assert.deepEqual(world.look, { ...MODES.neant });
+  step(world, DT, RESERVE);                         // pose les échos fixes, une fois
+  const before = snapshot(world);
+  run(world, 5);
+  assert.equal(snapshot(world), before);
+  assert.throws(() => setMode(world, 'inconnu'));
 });

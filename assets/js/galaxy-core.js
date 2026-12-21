@@ -15,6 +15,15 @@ export const ECHO_ALPHA_MAX = 0.5;
 export const DECODE_SECONDS = 1;
 export const GRID_KINDS = ['sphere', 'cube', 'ring', 'plane'];
 
+// Modes du fond : facteurs appliqués en douceur (vitesse de la caméra, grille temporelle,
+// étoiles, galaxie, grilles en fil de fer). rate : vitesse de la transition.
+export const MODES = {
+  voyage: { speed: 1, grid: 1, stars: 1, galaxy: 1, shapes: 1, rate: 1.2 },
+  neant: { speed: 0.04, grid: 0, stars: 0.35, galaxy: 0.55, shapes: 0.2, rate: 0.8 },
+  plongee: { speed: 30, grid: 0.4, stars: 1.3, galaxy: 1, shapes: 1, rate: 2.5 },
+  portail: { speed: 16, grid: 0.6, stars: 1.2, galaxy: 1, shapes: 1, rate: 3 },
+};
+
 const TAU = Math.PI * 2;
 const MAX_STEP = 0.1;           // un onglet qui revient ne fait pas sauter le monde
 const ECHO_RECENT = 8;          // un écho vu récemment attend son tour
@@ -38,7 +47,7 @@ const smooth = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 
 // --- Monde -------------------------------------------------------------
 export function createWorld({ seed, width = 1280, height = 800, stars = 1200, grids = 8,
-  galaxyPoints = 420, echoMax = 6, reduced = false }) {
+  galaxyPoints = 420, echoMax = 6, reduced = false, mode = 'voyage' }) {
   const rng = mulberry32(seed);
   const world = {
     seed, rng, reduced, echoMax, galaxyPoints,
@@ -56,11 +65,20 @@ export function createWorld({ seed, width = 1280, height = 800, stars = 1200, gr
     },
     stars: [], grids: [], echoes: [], recent: [], still: false,
     nextEchoAt: 0.8,
+    mode, look: { ...MODES[mode] }, target: MODES[mode],
   };
   setView(world, width, height);
   setDensity(world, { stars, grids });
   world.galaxy = makeGalaxy(world, true);
   return world;
+}
+
+// Change de mode. Mouvement réduit : le nouveau mode s'applique d'un coup (rien ne bouge).
+export function setMode(world, mode, instant = false) {
+  if (!MODES[mode]) throw new Error(`Mode inconnu : ${mode}`);
+  world.mode = mode;
+  world.target = MODES[mode];
+  if (instant || world.reduced) world.look = { ...MODES[mode] };
 }
 
 export function setView(world, width, height) {
@@ -316,7 +334,7 @@ function makeEcho(world, item, settled) {
     y: range(rng, -0.75, 0.75) * (depth * height) / (2 * focal),
     z: world.camZ + depth,
     size: (px * depth) / focal,                       // hauteur du texte en unités du monde
-    vx: range(rng, -0.12, 0.12), vy: range(rng, -0.08, 0.08), vz: SPEED * range(rng, 0.82, 0.9),
+    vx: range(rng, -0.12, 0.12), vy: range(rng, -0.08, 0.08), follow: range(rng, 0.82, 0.9),
     born: settled ? world.time - 60 : world.time, life: settled ? Infinity : range(rng, 13, 19),
     yaw: range(rng, -0.35, 0.35), yawSpeed: range(rng, -0.04, 0.04), tilt: range(rng, -0.06, 0.06),
     noise: Math.floor(rng() * 2 ** 31),
@@ -383,7 +401,12 @@ export function step(world, dt, reserve = []) {
 
   const delta = clamp(Number.isFinite(dt) ? dt : 0, 0, MAX_STEP);
   world.time += delta;
-  world.camZ += SPEED * delta;
+  const ease = 1 - Math.exp(-delta * world.target.rate);
+  for (const key of ['speed', 'grid', 'stars', 'galaxy', 'shapes']) {
+    world.look[key] += (world.target[key] - world.look[key]) * ease;
+  }
+  const travel = SPEED * world.look.speed * delta;
+  world.camZ += travel;
   const { camZ, time } = world;
 
   for (const star of world.stars) {
@@ -409,7 +432,7 @@ export function step(world, dt, reserve = []) {
   for (const echo of world.echoes) {
     echo.x += echo.vx * delta;
     echo.y += echo.vy * delta;
-    echo.z += echo.vz * delta;
+    echo.z += travel * echo.follow;   // l'écho suit la caméra : il n'approche que lentement
     echo.yaw += echo.yawSpeed * delta;
   }
   world.echoes = world.echoes.filter((echo) => time - echo.born < echo.life && echo.z - camZ > NEAR);

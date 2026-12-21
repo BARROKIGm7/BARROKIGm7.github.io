@@ -224,9 +224,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.6rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { background: var(--surface); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+
 
 /* Formulaires */
 .tabs { display: flex; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
@@ -309,3 +307,56 @@ form .button { margin-top: 1.25rem; }
 #guard > .state { margin: 2rem auto; width: min(100% - 3rem, 50rem); }
 #guard h1:focus { outline: none; }
 #guard .button { margin-top: 1.25rem; }
+
+/* Texte réservé aux lecteurs d'écran */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Le portail de l'accueil (assets/js/portal.js) */
+.portal {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: clamp(9rem, 30vmin, 13rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+.portal:focus-visible { outline-offset: 8px; }
+.portal-rings { position: absolute; inset: -14%; width: 128%; height: 128%; overflow: visible; transition: transform 1.3s cubic-bezier(0.6, 0, 0.4, 1), opacity 1.2s; }
+.portal .ring { fill: none; stroke: var(--accent); stroke-width: 0.8; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; opacity: 0.5; transition: opacity 0.3s; }
+.portal .ring-1 { stroke-dasharray: 1 5; animation: spin 70s linear infinite; }
+.portal .ring-2 { stroke-dasharray: 90 30 20 40; animation: spin-back 46s linear infinite; }
+.portal .ring-3 { animation: breathe 7s ease-in-out infinite; }
+.portal .ring-4 { stroke-dasharray: 40 14; animation: spin 32s linear infinite; }
+.portal .ring-5 { stroke-dasharray: 2 3; opacity: 0.35; animation: spin-back 24s linear infinite; }
+.portal-core { fill: url(#portal-core); transform-box: fill-box; transform-origin: center; animation: breathe-core 7s ease-in-out infinite; }
+.portal-glyphs { fill: var(--accent); font: 400 11px var(--font); text-anchor: middle; dominant-baseline: central; opacity: 0.45; transform-box: view-box; transform-origin: center; animation: spin-back 90s linear infinite; }
+.portal-label { position: relative; font: 700 0.95rem/1 var(--font); letter-spacing: 0.04em; text-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.45); }
+.portal:focus-visible .ring, .portal:active .ring { opacity: 0.95; filter: drop-shadow(0 0 3px rgb(var(--accent-rgb) / 0.8)); }
+@media (hover: hover) { .portal:hover .ring { opacity: 0.95; filter: drop-shadow(0 0 3px rgb(var(--accent-rgb) / 0.8)); } }
+.portal.opening .portal-rings { transform: scale(2.8); opacity: 0; }
+.portal-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  clip-path: circle(var(--r0) at var(--cx) var(--cy));
+  transition: clip-path 1.25s cubic-bezier(0.7, 0, 0.3, 1);
+}
+.portal-veil.open { clip-path: circle(150vmax at var(--cx) var(--cy)); }
+.portal-galaxy { display: block; width: 100%; height: 100%; }
+body.portal-fade, body.scene-fade { opacity: 0; transition: opacity 0.3s linear; }
+@keyframes spin-back { to { transform: rotate(-360deg); } }
+@keyframes breathe { 50% { opacity: 0.85; } }
+@keyframes breathe-core { 50% { opacity: 0.6; transform: scale(1.06); } }
+
+
+/* Mouvement réduit : ni animation ni transition, sauf les fondus simples de 300 ms. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  body.portal-fade, body.scene-fade { transition: opacity 0.3s linear !important; }
+}

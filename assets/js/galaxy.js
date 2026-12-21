@@ -4,7 +4,7 @@
 // Toutes les mesures sont en pixels CSS ; la densité de pixels est appliquée par setTransform.
 import {
   HORIZON, NEAR, cameraAngles, cameraMatrix, createWorld, echoAppearance, fog, galaxyFade,
-  gridRotation, gridShape, groundHeight, setDensity, setView, step, timeGridPulse,
+  gridRotation, gridShape, groundHeight, setDensity, setMode, setView, step, timeGridPulse,
 } from './galaxy-core.js';
 
 const MOBILE = '(max-width: 767px), (pointer: coarse)';
@@ -68,7 +68,8 @@ function makeToggle() {
   return button;
 }
 
-export function startGalaxy(canvas, { reserve = () => [] } = {}) {
+// mode : 'voyage' (2b), 'neant' (pilules), 'portail' (accueil) ; toggle : bouton pause ou non.
+export function startGalaxy(canvas, { reserve = () => [], mode = 'voyage', toggle: withToggle = true } = {}) {
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) return null;
 
@@ -83,7 +84,7 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
   const world = createWorld({
     seed, width: window.innerWidth, height: window.innerHeight,
     stars: base.stars, grids: base.grids, galaxyPoints: base.galaxyPoints,
-    echoMax: base.echoMax, reduced: reducedQuery.matches,
+    echoMax: base.echoMax, reduced: reducedQuery.matches, mode,
   });
 
   let dpr = 1;
@@ -96,7 +97,7 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
   let measureSum = 0;
   let measureCount = 0;
   const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
-  const toggle = makeToggle();
+  const toggle = withToggle ? makeToggle() : document.createElement('button');
 
   // --- Taille et qualité ------------------------------------------------
   function applyDensity() {
@@ -148,7 +149,7 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
   const galaxyBuckets = [[], [], []];
   function drawGalaxy(matrix) {
     const g = world.galaxy;
-    const alpha = galaxyFade(g);
+    const alpha = galaxyFade(g) * (0.45 + 0.55 * world.look.galaxy);
     if (alpha < 0.01) return;
     const { width, height, focal } = world.view;
     const dx = g.x * 2.2;
@@ -157,7 +158,7 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
     if (cz <= 0.1) return;
     const cx = width / 2 + (focal * (matrix[0] * dx + matrix[1] * dy + matrix[2])) / cz;
     const cy = height / 2 - (focal * (matrix[3] * dx + matrix[4] * dy + matrix[5])) / cz;
-    const radius = g.radius * Math.min(width, height);
+    const radius = g.radius * Math.min(width, height) * world.look.galaxy;
     const turn = g.angle - cameraAngles(world).roll;
     const cosT = Math.cos(turn);
     const sinT = Math.sin(turn);
@@ -178,26 +179,40 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
   }
 
   // Courants d'étoiles : regroupés par couleur et par éclat pour peu de changements d'état.
+  // Quand la caméra fonce (portail, plongée), les étoiles s'étirent en traits.
   const starBuckets = Array.from({ length: 10 }, () => []);
+  const tail = [0, 0, 0];
   function drawStars(matrix) {
     const { width, height } = world.view;
+    const { speed, stars: shine } = world.look;
+    const streak = speed > 3 ? Math.min(28, speed * 0.6) : 0;
     for (const bucket of starBuckets) bucket.length = 0;
     for (const s of world.stars) {
-      if (!toScreen(matrix, s.r * Math.cos(s.a), s.r * Math.sin(s.a), s.z - world.camZ, point)) continue;
+      const x = s.r * Math.cos(s.a);
+      const y = s.r * Math.sin(s.a);
+      if (!toScreen(matrix, x, y, s.z - world.camZ, point)) continue;
       const [sx, sy, cz] = point;
       if (sx < -4 || sy < -4 || sx > width + 4 || sy > height + 4) continue;
-      const light = fog(cz, 0.018) * s.lum;
+      const light = Math.min(1, fog(cz, 0.018) * s.lum * shine);
       if (light < 0.04) continue;
-      const size = Math.min(2.2, Math.max(0.6, s.size * (0.55 + 12 / cz)));
-      starBuckets[s.tint * 5 + Math.min(4, Math.floor(light * 5))].push(sx, sy, size);
+      const bucket = starBuckets[s.tint * 5 + Math.min(4, Math.floor(light * 5))];
+      if (streak && toScreen(matrix, x, y, s.z - world.camZ + streak, tail)) bucket.push(sx, sy, tail[0], tail[1]);
+      else if (!streak) bucket.push(sx, sy, Math.min(2.2, Math.max(0.6, s.size * (0.55 + 12 / cz))));
     }
     starBuckets.forEach((bucket, index) => {
       if (!bucket.length) return;
-      context.fillStyle = index >= 5 ? colors.accent : colors.star;
       context.globalAlpha = 0.14 + (index % 5) * 0.14;
       context.beginPath();
-      for (let i = 0; i < bucket.length; i += 3) context.rect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
-      context.fill();
+      if (streak) {
+        context.strokeStyle = index >= 5 ? colors.accent : colors.star;
+        context.lineWidth = 1;
+        for (let i = 0; i < bucket.length; i += 4) { context.moveTo(bucket[i], bucket[i + 1]); context.lineTo(bucket[i + 2], bucket[i + 3]); }
+        context.stroke();
+      } else {
+        context.fillStyle = index >= 5 ? colors.accent : colors.star;
+        for (let i = 0; i < bucket.length; i += 3) context.rect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
+        context.fill();
+      }
     });
   }
 
@@ -207,7 +222,7 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
   function drawGrids(matrix) {
     for (const g of world.grids) {
       const depth = g.z - world.camZ;
-      const light = fog(depth, 0.022);
+      const light = fog(depth, 0.022) * world.look.shapes;
       if (light < 0.03) continue;
       const r = gridRotation(g);
       const shape = gridShape(g.kind);
@@ -235,6 +250,8 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
 
   // Grille temporelle : plan infini qui avance, ondule, et bat comme une horloge.
   function drawTimeGrid(matrix) {
+    const fade = world.look.grid;
+    if (fade < 0.01) return;
     const spacing = world.ground.spacing * (mobile ? 1.25 : 1);
     const half = level >= 2 ? Math.min(base.half, 8) : base.half;
     const first = Math.ceil((world.camZ + NEAR + 1) / spacing) * spacing;
@@ -270,7 +287,7 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
     paths.forEach((path, index) => {
       if (!path.length) return;
       const depth = NEAR + ((index + 0.5) / BANDS) * (HORIZON - NEAR);
-      context.globalAlpha = 0.2 * Math.exp(-depth * 0.03) + 0.02;
+      context.globalAlpha = (0.2 * Math.exp(-depth * 0.03) + 0.02) * fade;
       context.lineWidth = Math.max(0.5, 1.1 - index * 0.12);
       context.beginPath();
       for (let i = 0; i < path.length; i += 4) { context.moveTo(path[i], path[i + 1]); context.lineTo(path[i + 2], path[i + 3]); }
@@ -283,7 +300,7 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
     for (let k = 0; k < rows; k += 1) {
       const glow = Math.exp(-((((zs[k] - world.camZ) - pulse) / 4) ** 2));
       if (glow < 0.05) continue;
-      context.globalAlpha = 0.22 * glow * Math.exp(-pulse * 0.025);
+      context.globalAlpha = 0.22 * glow * Math.exp(-pulse * 0.025) * fade;
       context.beginPath();
       let open = false;
       for (let c = 0; c < columns; c += 1) {
@@ -408,6 +425,11 @@ export function startGalaxy(canvas, { reserve = () => [] } = {}) {
   return {
     // Nouveaux échos arrivés : l'image fixe (mouvement réduit) les reçoit une fois.
     refresh() { if (world.reduced && !world.still) update(); },
+    // Néant, plongée, portail… Le mode s'installe en douceur (d'un coup en mouvement réduit).
+    setMode(name) {
+      setMode(world, name);
+      if (!isRunning()) draw();
+    },
     world,
   };
 }

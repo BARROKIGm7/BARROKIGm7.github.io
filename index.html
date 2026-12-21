@@ -9,7 +9,9 @@
   <meta name="description" content="WAPPπY, plateforme open source d'éveil et de cybersécurité défensive : comprendre, vérifier, décoder.">
   <link rel="icon" href="/assets/logo/wappity-logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/base.css">
+  <script src="/assets/vendor/supabase/supabase.js" defer></script>
   <script type="module" src="/assets/js/home.js"></script>
+  <script type="module" src="/assets/js/portal.js"></script>
 </head>
 <body>
   <canvas class="rain" id="rain" aria-hidden="true"></canvas>
@@ -40,7 +42,22 @@
       <p><span class="prompt" aria-hidden="true">&gt; </span>Ici, on ne croit pas : on vérifie, on décode.</p>
       <p><span class="prompt" aria-hidden="true">&gt; </span>Prêt à entrer ? <span class="cursor" aria-hidden="true"></span></p>
     </div>
-    <a class="button primary" href="/auth.html">[ entrer ]</a>
+    <button class="portal" id="portal" type="button" aria-label="Entrer — ouvrir le portail" hidden>
+      <svg class="portal-rings" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="portal-core"><stop offset="0" stop-color="#39ff88" stop-opacity="0.22"/><stop offset="1" stop-color="#39ff88" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="portal-core" r="70"/>
+        <circle class="ring ring-1" r="94"/>
+        <circle class="ring ring-2" r="82"/>
+        <circle class="ring ring-3" r="70"/>
+        <circle class="ring ring-4" r="58"/>
+        <circle class="ring ring-5" r="46"/>
+        <g class="portal-glyphs"><text x="0.0" y="-104.0">ア</text><text x="73.5" y="-73.5">π</text><text x="104.0" y="-0.0">0</text><text x="73.5" y="73.5">1</text><text x="0.0" y="104.0">カ</text><text x="-73.5" y="73.5"><</text><text x="-104.0" y="0.0">></text><text x="-73.5" y="-73.5">ス</text></g>
+      </svg>
+      <span class="portal-label" aria-hidden="true">[ entrer ]</span>
+    </button>
+    <noscript><a class="button primary" href="/auth.html">[ entrer ]</a></noscript>
   </main>
   <footer class="site-footer">
     <nav aria-label="Informations">

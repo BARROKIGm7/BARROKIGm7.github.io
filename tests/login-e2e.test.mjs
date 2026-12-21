@@ -78,8 +78,8 @@ const connected = (name) =>
 
 async function enterAndLogin(page, site, account) {
   await page.goto(site);
-  await page.waitFor('Boolean(document.querySelector("a.button")) && location.pathname === "/"', 'accueil');
-  await page.evaluate('document.querySelector("a.button").click()');
+  await page.waitFor('location.pathname === "/" && !document.querySelector("#portal").hidden', 'accueil');
+  await page.evaluate('document.querySelector("#portal").click()');
   await page.waitFor(onAuth, 'page de connexion');
   await page.evaluate(`document.querySelector("#login-email").value = ${JSON.stringify(account.email)};
     document.querySelector("#login-password").value = ${JSON.stringify(account.password)};
