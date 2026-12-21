@@ -1,0 +1,110 @@
+# Traçabilité — chaque demande d'Eykem a sa place
+
+Ce tableau relie **chaque demande** faite depuis le début à **sa décision**, **l'endroit du plan**,
+**l'étape** de `docs/PROMPTS.md` et **la vérification**. Règle : à la fin de chaque étape, Claude Code
+met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Rien ne se perd.
+
+État : ✅ fait et vérifié · 🔄 en cours · ⏳ à faire · ❓ décision ouverte
+
+## Identité et vision
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 1 | Nom WAPPITY écrit WAPPπY, π plus grand, barre évasée en haut (T) + jambe (I) | logo SVG v2 | CLAUDE.md « Nom », assets/logo | 1 | logo visible sur l'accueil | ✅ (logo sur l'accueil) |
+| 2 | S'inspirer de cod3xdecode : structure, fonctionnement, outils — pas le code | inspiration seulement (pas de licence) | ARCHITECTURE §1-3, REFERENCES A1 | 1-3, 12 | aucun fichier copié | 🔄 |
+| 3 | Être « meilleur » que cod3xdecode | vrais comptes, niveaux, base protégée, outils réels, énigmes vérifiées côté serveur | ARCHITECTURE | toutes | — | 🔄 |
+| 4 | Notre philosophie | écrite en tête de CLAUDE.md | CLAUDE.md | toutes | relue à chaque séance | ✅ |
+| 5 | Tout open source, rien de payant | MIT, Supabase gratuit, aucune API payante intégrée | CLAUDE.md, README | 12 | licence confirmée | ✅ / ❓ licence |
+| 6 | Univers : WAKE_UP, L'Alchimiste du Système, Wapiti Studio, initiation/éveil | mondes, titres de niveaux, crédits | ARCHITECTURE §1, §4 | 3, 7 | — | 🔄 |
+| 7 | Montrer l'expérience des outils à la communauté | chaque outil explique ce qu'il fait vraiment, ses limites, son cadre | CLAUDE.md, §7 | 5, 11 | — | ⏳ |
+
+## Hébergement
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 8 | Déployer sur GitHub comme cod3xdecode | GitHub Pages, dépôt BARROKIGm7.github.io, `.nojekyll` | §13 | 6 | site en ligne | ⏳ (.nojekyll déjà présent) |
+| 9 | Une base de données | Supabase (région Europe), schéma testé | supabase/migrations | 0 | SQL « Success », 5 sources | ✅ |
+| 10 | Pas forcément notre propre serveur | Supabase + outils dans le navigateur / services externes | §2, §7 | — | — | ✅ |
+| 11 | Que GitHub « récupère » les PDF structurés | inutile : le site lit Supabase en direct, sans redéployer | §2, §8 | 8 | extrait validé visible tout de suite | ⏳ |
+
+## Comptes, journal, règles
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 12 | Authentification utilisateur + mot de passe | email + mot de passe, pseudo affiché partout (connexion par pseudo possible plus tard via une fonction serveur) | CLAUDE.md « Décisions » | 2 | 2 comptes de test | ✅ (testé par Eykem, 21/12) |
+| 13 | Voir qui se connecte et quand, en temps réel | journal `activity_log` + Realtime dans l'admin | §8, SQL | 2, 4 | ligne « login » en direct | 🔄 (journal écrit ; affichage admin à l'étape 4) |
+| 14 | Voir les utilisateurs, mots de passe, pseudos | pseudos, emails, niveaux, privilèges oui ; mots de passe jamais (hachés) → bouton de réinitialisation | §8 | 4 | aucun champ mot de passe | ⏳ |
+| 15 | Politique d'utilisation précise | POLICY.md + page + case à cocher + date et version enregistrées | POLICY.md, §3 | 1, 2 | `policy_accepted_at` rempli | 🔄 (page + case + version enregistrées) / ❓ relecture juridique |
+| 16 | Pays : Burkina Faso (données en Europe) | règles valables quel que soit le pays | POLICY.md §3, §11 | 1 | — | ✅ |
+| 17 | Âge minimum | 18 ans proposé | §15 | 2 | case « 18 ans ou plus » | ❓ |
+| 18 | Contact | signalement privé GitHub ; plus tard un email du projet (suppression de compte) | §10 | 1, 6 | security.txt | 🔄 (à activer sur GitHub à l'étape 6) |
+| 19 | Rien de sensible sur GitHub | .env, private/, PRIVE-*, *.pdf ignorés | .gitignore | 0 | `git check-ignore` | ✅ |
+
+## Pilules, niveaux, privilèges
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 20 | Après l'inscription : choisir la pilule, écran très soigné façon Matrix | wake.html + sons | §3, §16 | 3, 3b | rendu + son au casque | ⏳ |
+| 21 | Rouge = éveil complet, bleue = surface | filtrage des couches par la base ; rouge définitive | §3, §5 | 3, 7 | compte bleu ≠ compte rouge | ⏳ |
+| 22 | Niveaux selon le temps, l'usage et les actions, comme un labyrinthe | XP (connexion, lecture, outils, énigmes), paliers, couches « temps », prérequis d'énigmes | §4, §6 | 7, 10 | XP qui monte | ⏳ |
+| 23 | Privilèges par utilisateur | étiquettes modifiables dans l'admin | §4, §8 | 4 | — | ⏳ |
+
+## WAKE_UP et PDF
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 24 | PDF visibles seulement après connexion | stockage privé, jamais dans le dépôt | §5, §10 | 8 | lien temporaire admin seulement | ⏳ |
+| 25 | Ne pas montrer le PDF : des extraits logiques, en suspense, clics, superpositions « quantiques » | 4 couches, révélations clic/survol/temps/superposition | §5 | 7 | 3 extraits de démo | ⏳ |
+| 26 | Une intelligence précise, autonome, non connectée, qui structure les PDF | script local tools/ingest + option Ollama ; validation humaine | §12 | 9 | 5 PDF découpés | ⏳ |
+| 27 | Ajouter des PDF depuis l'admin | import pdf.js dans le navigateur | §8 | 8 | PDF Phaneg importé | ⏳ |
+| 28 | PDF de code = énigme, PDF d'éveil = information ; type proposé puis confirmé | type suggéré, un clic pour confirmer | §5.1 | 8, 10 | — | ⏳ |
+| 29 | Les 5 PDF envoyés | triés, sources en base, passages dangereux exclus | §5.4, seed | 0 | table `sources` = 5 | ✅ |
+| 30 | Livres de théories (van Helsing) | Décodage obligatoire (accepté « à moitié ») | §5.2, SQL | 7 | publication refusée sans couche 2 | ✅ base / ⏳ écran |
+
+## La Machine : OSINT, web, deep, liens
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 31 | OSINT « sur n'importe quoi » | outils dans le navigateur ou liens externes ; recherche sur des personnes = sa propre trace | §7, POLICY §4 | 5, 11 | — | ⏳ |
+| 32 | Web : Google dorking (cyber_mind_space) | Dork Builder | §7 | 5 | `node --test` + 3 recettes | ⏳ |
+| 33 | Mail, téléphone, pseudo (termuxcommands, anastasis_king img 5, GhostTrack) | module Exposition (mot de passe k-anonymat, téléphone, IP, miroir, liens HIBP / WhatsMyName / Sherlock) | §7 | 11b | — | ⏳ |
+| 34 | Vérification d'images (anastasis_king img 6) | module Images (EXIF, ELA, recherche inversée, SunCalc) | §7 | 11a | — | ⏳ |
+| 35 | Tous les outils des posts, liens exploitables à fond | Arsenal : liens officiels vérifiés, verdict, cadre légal | REFERENCES B, §7 | 11c | 34/35 dépôts vérifiés | 🔄 |
+| 36 | Outils Android (pro_linux20) | Labo mobile guidé + OWASP MAS | §7 | 11d | — | ⏳ |
+| 37 | Menaces (RAT — cyber_mafia01) | fiches défensives | §7 | 11d | — | ⏳ |
+| 38 | Le deep / dark web (PDF Darknet Master) | fiche Tor, I2P, Freenet, VPN, Tor Browser en sécurité, deep web ≠ dark web, énigme v2/v3 ; jamais d'annuaire | §7 | 11d | — | ⏳ |
+| 39 | Shodan, « Palantir » (cyberv1k1ng) | son propre réseau ; caméras des autres = ligne rouge ; tableaux de bord non vérifiés | §7, REFERENCES | 11d | — | ⏳ |
+| 40 | Matériel (alphinux7) | fiche | §7 | 11d | — | ⏳ |
+| 41 | Pack « Claude OSINT » (the_cyber_bite) | checklist d'audit avant installation | §7 | 11d | — | ⏳ |
+| 42 | Pièges dans les commentaires | page Pièges, sans liens | REFERENCES C | 11c | — | ⏳ |
+| 43 | Boîte à outils | encodage, empreintes, JWT, regex, mots de passe, CyberChef | §7 | 11e | — | ⏳ |
+| 44 | Inspiration cyberpunk (drewherzog_) | direction visuelle | REFERENCES A5 | 1, 3, 12 | — | 🔄 |
+| 45 | Flexibilité | modules pilotés par des fichiers JSON (`data/`) et par l'admin ; privilèges | §7, §8 | 5, 8, 11 | — | ⏳ |
+
+## Ambiance
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 46 | Sons, mouvements, audio spatial cybernétique, fluide, subtil ; énigmes | Web Audio + HRTF, son coupé par défaut, énigmes sonores avec version visuelle | §16 | 3b + chaque module | test au casque | 🔄 (plan ✅, code à l'étape 3b) |
+
+## Tous les écrans
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 49 | Format téléphone et tous les modes | responsive dès 320 px, toucher = survol, portrait/paysage, admin en onglets sur mobile | ARCHITECTURE §17 | toutes | 360 / 768 / 1280 px | 🔄 |
+| 50 | Fond de l'inscription : grilles galactiques qui tournent et flottent, grilles temporelles qui avancent, flux galactiques | canvas 2D, projection 3D maison, léger sur mobile, fixe si reduced-motion | ARCHITECTURE §16-17 | 2b | fluidité à 360 / 1280 px | ⏳ |
+| 51 | Afficher le mot de passe (l'œil) | bouton accessible dans chaque champ mot de passe | — | 2b | au toucher et au clavier | ⏳ |
+| 52 | Formulaire d'inscription plus transparent, avec bordures ; cases à cocher plus petites et plus jolies | panneau en verre (fond translucide, flou, bordure néon fine) ; cases sur mesure, zone tactile conservée | ARCHITECTURE §17 | 2b | rendu validé par Eykem | ⏳ |
+| 53 | Boutons plus esthétiques : arrondis, transparents, un peu plus petits | style « verre + néon » pour tous les boutons du site (base.css) | ARCHITECTURE §17 | 2b | rendu validé par Eykem | ⏳ |
+| 54 | Pas de fond vide après l'inscription | même fond galactique sur la page d'accueil du compte en attendant les pilules | — | 2b | — | ⏳ |
+| 55 | Journal gardé 12 mois, comme promis dans les règles | purge automatique à chaque connexion (migration 0003) | supabase/migrations/0003_retention.sql | 1 | testé en local + lancé dans Supabase | ✅ |
+| 56 | Mot de passe d'au moins 12 caractères, aussi côté serveur | réglage Supabase : Authentication → Sign In / Providers → Email → longueur minimale 12 | — | 2 | inscription refusée sous 12 caractères même hors du site | ⏳ |
+| 57 | Mot de passe oublié | tester une fois avec son propre email (sans SMTP, envoi limité) | PROMPTS étape 2 | 2 | lien reçu et nouveau mot de passe accepté | ⏳ |
+
+## Méthode
+| # | Demande | Décision | Où | Étape | Vérification | État |
+|---|---|---|---|---|---|---|
+| 47 | Avancer étape par étape dans Claude Code, prompts à copier | docs/PROMPTS.md | PROMPTS | toutes | résumé « modifié / exécuté / testé / reste » | 🔄 |
+| 48 | Rien ne doit être oublié | ce fichier, mis à jour à chaque étape | TRACABILITE | toutes | — | ✅ |
+
+## Pièges anticipés
+| Piège | Parade | Étape |
+|---|---|---|
+| Inscription qui attend un email qui n'arrive jamais | désactiver « Confirm email » + régler les URL dans Supabase | avant 2 |
+| Emails de réinitialisation bloqués | sans SMTP, envoi au compte-gouttes, parfois réservé aux membres de l'équipe : tester avec son propre email ; brancher un SMTP avant l'ouverture | 4, 12 |
+| `.well-known/security.txt` absent en ligne | fichier `.nojekyll` à la racine | 6 |
+| `git push` qui demande un mot de passe | `sudo apt install gh` puis `gh auth login` (par Eykem) | 6 |
+| Projet Supabase en pause | l'offre gratuite se met en pause après une semaine d'inactivité : le relancer d'un clic | — |
+| Fichiers audio d'énigme analysables | énigmes sonores à faible XP, noms et métadonnées neutres | 3b, 10 |
