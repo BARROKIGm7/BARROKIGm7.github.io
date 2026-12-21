@@ -92,6 +92,7 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 | 55 | Journal gardé 12 mois, comme promis dans les règles | purge automatique à chaque connexion (migration 0003) | supabase/migrations/0003_retention.sql | 1 | testé en local + lancé dans Supabase | ✅ |
 | 56 | Mot de passe d'au moins 12 caractères, aussi côté serveur | réglage Supabase : Authentication → Sign In / Providers → Email → longueur minimale 12 | — | 2 | inscription refusée sous 12 caractères même hors du site | ⏳ |
 | 57 | Mot de passe oublié | tester une fois avec son propre email (sans SMTP, envoi limité) | PROMPTS étape 2 | 2 | lien reçu et nouveau mot de passe accepté | ⏳ |
+| 58 | Mots et phrases des PDF qui flottent dans le fond, renouvelés sans fin (WAKE_UP + personnage + nos mots) | table `echos` + RPC `echos_flottants` : tirage aléatoire selon pilule/niveau, Décodage obligatoire pour une théorie, jamais une réponse d'énigme | supabase/migrations/0004_echos.sql, tests/20_echos.sql | 2b (partie 1 : base) | 38 tests SQL (chez Eykem) ; 0004 à lancer dans Supabase ; affichage dans le fond (partie 2) | 🔄 |
 
 ## Méthode
 | # | Demande | Décision | Où | Étape | Vérification | État |
