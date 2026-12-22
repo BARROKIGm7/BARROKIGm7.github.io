@@ -19,12 +19,23 @@ Site statique (HTML, CSS, JavaScript natif) servi par GitHub Pages, et Supabase 
 les niveaux, les contenus protégés et le journal. Aucun outil ne fouille personne depuis nos serveurs.
 Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+État du projet et prochaine action : [`docs/ETAT-DU-PROJET.md`](docs/ETAT-DU-PROJET.md).
+
 ## Lancer en local
-1. Créer un projet Supabase, exécuter `supabase/migrations/0001_init.sql` puis `0002_seed.sql`
-   dans le SQL Editor.
-2. Copier `assets/js/config.example.js` en `assets/js/config.js` avec l'URL du projet et la clé
+1. Copier `assets/js/config.example.js` en `assets/js/config.js`, avec l'URL du projet Supabase et la clé
    publishable (jamais la clé secrète).
-3. `python3 tools/serve.py 8080` puis http://localhost:8080
+2. `python3 tools/serve.py 8080` puis http://localhost:8080
+   (ce serveur refuse `private/`, les fichiers cachés et les réponses d'énigmes ; pas de `http.server`).
+
+## La base
+Dans Supabase → SQL Editor, lancer **une seule fois chacun, dans l'ordre**, les fichiers de
+`supabase/migrations/`, de `0001_init.sql` à `0011_outils_connus.sql`. Ne jamais relancer une ancienne migration
+après une plus récente. Ensuite, `supabase/checks/sante.sql` (lecture seule) dit si tout est en place.
+
+## Lancer les tests
+- Site : `node --test` (Node 22 ou plus). Les tests `*-e2e` ouvrent Chromium, certains Firefox, avec un Supabase
+  simulé : aucun vrai compte n'est touché. Un seul fichier : `node --test tests/nav-e2e.test.mjs`.
+- Base : sur un Postgres local, voir [`supabase/tests/README.md`](supabase/tests/README.md).
 
 ## Règles
 L'utilisation est encadrée par [`POLICY.md`](POLICY.md) : on s'entraîne sur soi, sur ses systèmes

@@ -407,6 +407,9 @@ d'un portable sans carte graphique dédiée c'est lent, donc à lancer la nuit.
 
 ## 14. Feuille de route
 
+Plan de départ, gardé pour mémoire. L'ordre à suivre est celui de `PROMPTS.md`, l'état réel celui de
+`ETAT-DU-PROJET.md`.
+
 | Phase | Contenu | Quand |
 |---|---|---|
 | **MVP** | socle du site, logo, règles, inscription/connexion, écran des pilules, hub, admin utilisateurs + journal en direct, Dork Builder, mise en ligne | cette nuit |
