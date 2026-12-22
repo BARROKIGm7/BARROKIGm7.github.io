@@ -85,6 +85,11 @@ avant d'affirmer, documenter avant d'oublier.*
    et nulle part ailleurs, pour choisir son pseudo, accepter les règles et confirmer ses 18 ans
    (`accept_policy`). Ensuite, le routage habituel. Aucun avatar ni jeton Discord n'est gardé ou
    affiché ; le routage est dans `assets/js/lib/route.js`.
+   Retour en **PKCE** : l'adresse ne porte qu'un code à usage unique, inutilisable sans le secret gardé
+   dans ce navigateur. Toutes les pages chargent `return.js`, qui envoie à `auth.html` un retour arrivé
+   ailleurs ; `auth.js` échange le code, efface l'adresse, puis applique le routage
+   (`assets/js/lib/oauth-return.js`). Un lien reçu par email s'ouvre donc dans le navigateur où il a été
+   demandé ; à l'étape 4, le lien envoyé par l'admin devra passer par un autre chemin (`token_hash`).
 6. **Connexion suivante** : `auth.html` → `log_event('login')` → hub. Si les règles ont changé
    (nouvelle version), écran d'acceptation avant tout le reste (`accept_policy`).
 

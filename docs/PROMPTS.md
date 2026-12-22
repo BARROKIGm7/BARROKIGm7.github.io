@@ -238,10 +238,16 @@ Supabase : si Discord n'y est pas activé, il l'explique au lieu d'envoyer vers 
 **Vérification** : un compte Discord de test reste sur « Finaliser ton entrée » tant que les règles ne
 sont pas acceptées (wake et hub y renvoient) ; ensuite il suit le même routage (wake sans pilule, hub
 avec). Refus sur Discord : retour sur la connexion avec un message clair.
-Pour vérifier les adresses de retour sans se connecter à Discord :
-`curl -s -o /dev/null -w '%{redirect_url}' "https://<projet>.supabase.co/auth/v1/authorize?provider=discord&redirect_to=http%3A%2F%2Flocalhost%3A8080%2Fauth.html"`
-puis lire le champ `referrer` du paramètre `state` (un JWT) : s'il vaut l'adresse demandée, elle est
-autorisée ; sinon Supabase retombe sur son Site URL.
+Pour vérifier une adresse de retour sans se connecter à Discord, simuler une annulation : la seconde
+commande affiche où Supabase renvoie. Si ce n'est pas l'adresse demandée, elle manque dans les
+Redirect URLs et Supabase est retombé sur sa Site URL.
+```bash
+U=https://<projet>.supabase.co
+S=$(curl -s -o /dev/null -w '%{redirect_url}' -G "$U/auth/v1/authorize" -d provider=discord \
+  --data-urlencode redirect_to=http://localhost:8080/auth.html | sed -E 's/.*[?&]state=([^&]*).*/\1/')
+curl -s -o /dev/null -w '%{redirect_url}\n' -G "$U/auth/v1/callback" -d error=access_denied --data-urlencode "state=$S"
+```
+Ouvrir le site par `http://localhost:8080`, pas par `http://0.0.0.0:8080` (auth.html corrige l'adresse).
 Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---

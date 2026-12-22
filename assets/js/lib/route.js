@@ -38,6 +38,15 @@ export function oauthRedirect(siteUrl, currentOrigin) {
   return `${base}/auth.html`;
 }
 
+// `python3 -m http.server` affiche http://0.0.0.0:8080/ : même serveur que localhost, mais Supabase
+// n'autorise pas cette adresse et le retour se ferait ailleurs. Rend l'adresse localhost, ou null.
+export function localhostFor(href) {
+  const url = new URL(href);
+  if (url.hostname !== '0.0.0.0') return null;
+  url.hostname = 'localhost';
+  return url.href;
+}
+
 // Proposition de pseudo à partir du nom Discord (jamais imposée) : seuls les caractères permis
 // par la base sont gardés ; vide si le résultat est trop court.
 export function suggestUsername(raw) {
