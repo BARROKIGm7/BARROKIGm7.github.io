@@ -185,11 +185,66 @@ function drawCapsule(context, { x, y, radius, length, axis, color, glow, alpha =
   context.restore();
 }
 
+function pillColors() {
+  const css = getComputedStyle(document.documentElement);
+  return { red: rgb(css.getPropertyValue('--pill-red') || '#ff4d5e'), blue: rgb(css.getPropertyValue('--pill-blue') || '#4da3ff') };
+}
+
+// Axe de la capsule, incliné, qui tourne lentement autour de la verticale.
+const axisFor = (tilt, spin) => [Math.sin(tilt) * Math.cos(spin), Math.cos(tilt), Math.sin(tilt) * Math.sin(spin)];
+
+// Une seule pilule de cristal, décorative (carte de profil) : même matière que la scène.
+// Mouvement réduit : une image fixe. Onglet caché : arrêt.
+export function startCrystal(canvas, pill, { reduced }) {
+  const context = canvas.getContext('2d');
+  const color = pillColors()[pill];
+  if (!context || !color) return;
+  let frame = 0;
+  let last = 0;
+  let time = 0;
+
+  function draw() {
+    const size = canvas.clientWidth;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pixels = Math.round(size * dpr);
+    if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.clearRect(0, 0, size, size);
+    const still = reduced.matches;
+    const length = size * 0.7;   // le reste laisse la place au halo
+    drawCapsule(context, {
+      x: size / 2, y: size / 2, radius: length / 4.6, length, color, glow: 0.2,
+      axis: still ? axisFor(1.05, 0.5) : axisFor(1.05 + 0.08 * Math.sin(time * 0.3), 0.5 + time * 0.35),
+      pulse: still ? 0.5 : 0.5 + 0.5 * Math.sin(time * 1.3), time: still ? 0.6 : time,
+    });
+  }
+  function tick(now) {
+    frame = 0;
+    time += last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
+    draw();
+    schedule();
+  }
+  function schedule() {
+    if (!frame && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
+  }
+  function restart() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+    draw();
+    schedule();
+  }
+  document.addEventListener('visibilitychange', restart);
+  reduced.addEventListener('change', restart);
+  window.addEventListener('resize', draw);
+  restart();
+}
+
 export function startPills(canvas, buttons, { reduced }) {
   const context = canvas.getContext('2d');
   if (!context) return null;
-  const css = getComputedStyle(document.documentElement);
-  const colors = { red: rgb(css.getPropertyValue('--pill-red') || '#ff4d5e'), blue: rgb(css.getPropertyValue('--pill-blue') || '#4da3ff') };
+  const colors = pillColors();
   const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const state = new Map(buttons.map((button, index) => [button, { glow: 0, target: 0, phase: index * 2.1, spin: index * 1.3 }]));
   const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -224,7 +279,7 @@ export function startPills(canvas, buttons, { reduced }) {
       // Axe incliné qui tourne lentement autour de la verticale.
       const spin = reduced.matches ? s.spin : s.spin + time * 0.35;
       const tilt = 1.05 + (reduced.matches ? 0 : 0.08 * Math.sin(time * 0.3 + s.phase)) + parallax.x * 0.08;
-      const axis = [Math.sin(tilt) * Math.cos(spin), Math.cos(tilt), Math.sin(tilt) * Math.sin(spin)];
+      const axis = axisFor(tilt, spin);
       const color = colors[button.dataset.pill];
       const scale = 1 + s.glow * 0.06;
 

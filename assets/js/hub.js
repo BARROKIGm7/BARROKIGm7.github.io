@@ -7,6 +7,7 @@ import { showError } from './ui.js';
 import './fond.js';
 import { typeOver } from './lib/typewriter.js';
 import { pathStates } from './lib/path.js';
+import { startCrystal } from './pills.js';
 
 const $ = (selector) => document.querySelector(selector);
 const PILLS = { red: 'Pilule rouge', blue: 'Pilule bleue' };
@@ -15,9 +16,12 @@ const PATH_SEEN = 'wappity-chemin';   // le chemin s'écrit une seule fois, à l
 const me = await requireAccount({ route: 'hub' });
 
 $('#username').textContent = me.username;
-const pill = $('#pill');
-pill.textContent = PILLS[me.pill] ?? 'Aucune pilule';
-pill.dataset.pill = me.pill;
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (PILLS[me.pill]) {
+  $('#pill').hidden = false;
+  $('#pill-text').textContent = PILLS[me.pill];
+  startCrystal($('#pill-canvas'), me.pill, { reduced });
+}
 $('#level').textContent = `Niveau ${me.level}`;
 $('#title').textContent = me.title ?? '';
 
@@ -61,8 +65,7 @@ function firstVisit() {
     return false;   // stockage bloqué : affichage direct, sans rejouer à chaque visite
   }
 }
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!reduced && firstVisit()) {
+if (!reduced.matches && firstVisit()) {
   typeOver($('#path-steps'), { host: $('.path-wrap'), duration: 4000, linePause: 3 });
 }
 
