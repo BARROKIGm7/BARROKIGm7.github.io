@@ -289,27 +289,56 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 ## Étape 4 — L'admin, version 1
 
-**Avant** : inscris-toi sur le site local, puis dans le SQL Editor de Supabase :
+L'esprit, les objets et la sécurité de l'admin sont décrits dans ARCHITECTURE §8. Trois temps :
+**4a** la maquette, **4b** la sécurité, **4c** les écrans. On ne passe pas au suivant sans l'accord d'Eykem.
+
+**Avant** (par Eykem) : au début de l'étape, dans le SQL Editor de Supabase, avec ton pseudo :
 ```sql
 update public.profiles set role = 'admin' where username = 'TON_PSEUDO';
 ```
+Le résultat doit indiquer une seule ligne modifiée. Prépare aussi une application de codes (TOTP) sur ton
+téléphone : elle sera demandée en 4b.
 
 **Prompt**
 ```text
-Étape 4 de docs/PROMPTS.md : admin v1, style Apple.
-- admin/index.html et assets/css/admin.css : police système, barre latérale (Tableau de bord,
-  Utilisateurs, Journal, puis Sources, Extraits, Énigmes, Niveaux en « bientôt »), cartes arrondies,
-  légère transparence (backdrop-filter si disponible), mode clair et sombre automatique.
+Étape 4 de docs/PROMPTS.md : admin v1, l'observatoire de l'Alchimiste du Système (ARCHITECTURE §8).
+
+4a. MAQUETTE D'ABORD, puis arrêt.
+- L'accueil de l'admin seulement, avec des données marquées « démo », sans connexion à la base :
+  panneaux en verre sur l'univers vivant, astrolabe, menu des neuf sections avec leurs objets.
+- Captures à 360, 768, 1280 et 1920 px. Attends la validation d'Eykem avant 4b et 4c.
+
+4b. SÉCURITÉ, avant tout écran qui montre une donnée.
+- Nouvelle migration : is_admin() exige aussi une session de niveau aal2 (auth.jwt() ->> 'aal').
+  Les règles RLS et _require_admin() passent déjà par elle. Montre le SQL à Eykem, qui le lance.
+- Écran TOTP avec supabase.auth.mfa : enroll (QR code et code à recopier), challenge, verify ;
+  getAuthenticatorAssuranceLevel() dit s'il faut inscrire l'appareil ou demander le code.
+  Le QR code et le secret ne sont jamais journalisés ni enregistrés par WAPPπY.
+- Proposer un second appareil de secours et écrire dans le README quoi faire si le téléphone est perdu.
+- Chaque action d'administration laisse une ligne admin_action, écrite par la base. Repérer les tables que
+  l'admin peut encore modifier directement (sources, extraits, énigmes, niveaux, échos…) et les faire passer
+  par des fonctions ou des déclencheurs qui journalisent.
+- <meta name="robots" content="noindex, nofollow"> sur les pages admin. Ne pas les citer dans robots.txt :
+  une page interdite de lecture ne montre pas son noindex.
+- Tests SQL : visiteur, membre et admin en aal1 refusés partout ; admin en aal2 accepté ; admin suspendu
+  refusé ; chaque action journalisée.
+
+4c. ÉCRANS, après validation de la maquette.
+- admin/index.html, assets/css/admin.css et des SVG originaux (aria-hidden="true") : Tableau de bord,
+  Membres, Journal, Échos, Signalements actifs ; Sources, Fragments et énigmes, Règles et versions, Réglages
+  annoncés « bientôt », avec l'étape où ils arrivent. Chaque objet a toujours son nom écrit à côté.
 - Si me().role n'est pas 'admin' : « accès réservé » (la vraie protection est dans la base).
-- Utilisateurs : tableau rempli par rpc('admin_list_users') — pseudo, email, pilule, niveau, XP, rôle,
+- Membres (clé) : tableau rempli par rpc('admin_list_users') — pseudo, email, pilule, niveau, XP, rôle,
   privilèges, statut, inscription, dernière connexion, règles acceptées — avec recherche et tri.
   Panneau d'édition → rpc('admin_update_user', { p_id, p_level, p_role, p_privileges, p_status, p_pill }).
   Bouton « Envoyer un lien de réinitialisation » → supabase.auth.resetPasswordForEmail(email,
   { redirectTo }). Aucun champ mot de passe nulle part.
-- Journal : 100 derniers événements depuis la vue activity_feed, puis temps réel avec un channel
-  postgres_changes sur les INSERT de public.activity_log ; pseudos via un cache ; filtres.
-- Tableau de bord : comptes, actifs aujourd'hui, pilules rouges / bleues, énigmes résolues.
-- Écran « Échos » (table echos, migrations 0004 et 0009) : c'est ici qu'Eykem valide, plus dans un fichier.
+- Journal (sablier) : 100 derniers événements depuis la vue activity_feed, puis temps réel avec un channel
+  postgres_changes sur les INSERT de public.activity_log, ouvert seulement une fois la session en aal2 ;
+  pseudos via un cache ; filtres.
+- Tableau de bord (astrolabe) : membres, inscriptions, connexions, totaux du sondage
+  (admin_platform_totals), actifs aujourd'hui, pilules rouges / bleues, énigmes résolues.
+- Échos (alambic ; table echos, migrations 0004 et 0009) : c'est ici qu'Eykem valide, plus dans un fichier.
   Liste des propositions : la phrase, sa mention « inspiré de », le livre et la page. Boutons Valider,
   Refuser et Modifier le texte ; filtres par livre et par statut (propose, valide, refuse), recherche ;
   cases pour valider ou refuser plusieurs lignes à la fois, avec le nombre de lignes avant de confirmer.
@@ -321,12 +350,14 @@ update public.profiles set role = 'admin' where username = 'TON_PSEUDO';
   (admin_action : action et numéros, jamais le texte) ; retirer ensuite à authenticated l'écriture directe
   dans echos, pour que rien ne se fasse sans journal. Tests SQL : membre et visiteur refusés, chaque action
   journalisée, réponse d'énigme refusée à la modification, écho refusé jamais reproposé par l'outil.
-- Images de profil signalées (demande 89) : file des signalements, retrait de l'image du bucket « avatars ».
+- Signalements (œil ; images de profil, demande 89) : file des signalements, retrait de l'image du bucket « avatars ».
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : admin ouvert dans un navigateur, compte de test connecté dans un autre :
-la ligne `login` apparaît en direct. Un compte non admin sur admin/ ne voit aucune donnée.
-Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+la ligne `login` apparaît en direct. Un compte non admin sur admin/ ne voit aucune donnée, et le compte
+admin non plus tant que le code TOTP n'est pas saisi, même en appelant la base depuis la console.
+Tous les écrans : testé à 360, 768, 1280 et 1920 px, en portrait et en paysage ; clavier seul, cibles de
+44 px, contraste d'au moins 4,5:1 au pire pixel du fond, mouvement réduit, fluidité avec l'univers en fond.
 Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 **Limite connue** : sans SMTP, Supabase envoie très peu d'emails, parfois seulement aux membres de

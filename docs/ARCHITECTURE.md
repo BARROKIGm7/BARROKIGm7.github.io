@@ -218,17 +218,62 @@ de `docs/REFERENCES.md`.
 
 ---
 
-## 8. L'interface admin (style Apple)
+## 8. L'interface admin : l'observatoire de l'Alchimiste du Système
 
-Police système (`-apple-system, BlinkMacSystemFont, "Segoe UI", …`), barre latérale, cartes
-aux coins arrondis, fond légèrement translucide, beaucoup d'espace, mode clair et sombre.
-Protégée par le rôle `admin` **dans la base** : la page elle-même est publique, mais ses
-données ne répondent qu'à un admin.
+Décision d'Eykem du 22 décembre 2026 ; elle remplace le « style Apple » prévu au départ. **Plan seulement :
+rien n'est construit**, et une maquette de l'accueil doit être validée avant le reste (PROMPTS, étape 4).
 
+### 8.1 L'esprit
+Une interface sur mesure, transparente et galactique : des panneaux en verre sur l'univers vivant (§16.5),
+et des objets discrets qui évoquent l'idée, l'alchimie, le WAKE_UP et les références des sources : athanor,
+alambic, astrolabe, sablier, cristal, clé, parchemin, œil, constellations, symboles des éléments, touches de
+terminal WAKE_UP. Tous les dessins sont des **SVG originaux** faits pour WAPPπY, sans œuvre ni personnage
+connus, décoratifs et cachés aux lecteurs d'écran.
+
+### 8.2 Les sections et leurs objets
+| Section | Objet | Contenu | Étape |
+|---|---|---|---|
+| **Tableau de bord** | astrolabe | membres, inscriptions, connexions, totaux du sondage | 4 |
+| **Membres** | clé | rôles, statut, suspension | 4 |
+| **Journal** | sablier | événements en temps réel | 4 |
+| **Échos** | alambic | Valider, Refuser, Modifier | 4 |
+| **Signalements** | œil | images de profil signalées, retrait | 4 |
+| **Sources** | athanor | dépôt et traitement des PDF | 8 |
+| **Fragments, couches et énigmes** | cristal | éditeurs et publication | 8, 10 |
+| **Règles et versions** | parchemin | version en vigueur, acceptations | à fixer |
+| **Réglages** | engrenage céleste | niveaux, appareils TOTP | à fixer |
+
+### 8.3 Les quatre œuvres : l'état d'un travail
+| Œuvre | État | Pour un écho |
+|---|---|---|
+| au noir | déposé | — |
+| au blanc | en cours | — |
+| au jaune | à valider | `propose` |
+| au rouge | validé | `valide` |
+
+Un travail refusé sort des quatre œuvres et s'affiche « Refusé ». L'état est toujours **écrit** : la couleur
+seule ne suffit jamais.
+
+### 8.4 Lisibilité d'abord
+Chaque objet a son texte à côté ; contraste d'au moins 4,5:1 même sur le pire pixel du fond ; tout au
+clavier ; cibles d'au moins 44 px ; mouvement réduit respecté ; rapide même avec l'univers en fond (qualité
+adaptative du §16.5) ; utilisable de 360 à 1920 px, et sans débordement dès 320 px (§17).
+
+### 8.5 Sécurité
+- La page est publique, **ses données non** : chaque lecture et chaque action est vérifiée par la base.
+- **Double authentification TOTP** exigée pour l'admin : `is_admin()` demandera le rôle `admin`, un compte
+  actif **et** une session `aal2` (`auth.jwt() ->> 'aal'`). Sans code, le compte admin n'est qu'un membre
+  ordinaire. Le TOTP est gratuit et activé par défaut dans Supabase
+  ([documentation](https://supabase.com/docs/guides/auth/auth-mfa/totp)).
+- **Chaque action est journalisée** par la base (`admin_action`), sans secret ni texte privé.
+- Page non indexée (`noindex`), ce qui évite les moteurs de recherche mais ne protège rien.
+- Le rôle admin d'Eykem se donne depuis le SQL Editor au début de l'étape 4.
+
+### 8.6 Le détail des écrans
 | Écran | Contenu |
 |---|---|
-| **Tableau de bord** | comptes, actifs du jour, pilules rouges/bleues, énigmes résolues |
-| **Utilisateurs** | pseudo, email, pilule, niveau, XP, rôle, privilèges, statut, inscription, dernière connexion, règles acceptées ; modifier niveau / rôle / privilèges / statut ; bouton « envoyer un lien de réinitialisation du mot de passe » (le mot de passe lui-même n'est jamais visible) |
+| **Tableau de bord** | membres, inscriptions, connexions, totaux du sondage, actifs du jour, pilules rouges/bleues, énigmes résolues |
+| **Membres** | pseudo, email, pilule, niveau, XP, rôle, privilèges, statut, inscription, dernière connexion, règles acceptées ; modifier niveau / rôle / privilèges / statut ; bouton « envoyer un lien de réinitialisation du mot de passe » (le mot de passe lui-même n'est jamais visible) |
 | **Journal** | fil en direct (Realtime) : qui, quoi, quand ; filtres par pseudo et par événement |
 | **Sources & PDF** | fiche de chaque source (nature, droits, lien légal) ; envoi du PDF dans le stockage privé |
 | **Import PDF** | lecture du PDF dans le navigateur (pdf.js), proposition de découpage par chapitres/sections, type proposé (éveil / énigme / fiche) à confirmer d'un clic, édition des couches, choix de pilule et de niveau, publication |
@@ -284,6 +329,7 @@ Détail complet et commenté : `supabase/migrations/0001_init.sql` (testé sur P
 
 - **RLS partout** ; droits de colonne (un utilisateur ne peut changer que son pseudo) ;
   fonctions internes non appelables ; dernier admin impossible à rétrograder.
+- **Admin** : double authentification TOTP exigée par la base, prévue à l'étape 4 (§8.5).
 - **Mots de passe** gérés et hachés par Supabase Auth.
 - **CSP** en balise `<meta>` sur chaque page : `default-src 'self'`, connexions limitées au projet
   Supabase et à l'API Pwned Passwords, `object-src 'none'`, `base-uri 'self'`.
@@ -361,6 +407,8 @@ d'un portable sans carte graphique dédiée c'est lent, donc à lancer la nuit.
 - Durée de conservation du journal : 12 mois proposés. À confirmer.
 - Fournisseur SMTP pour les emails (inscription, mot de passe oublié).
 - Classement public des joueurs (oui / non).
+- Admin : toujours sombre (proposé, car l'univers en fond est sombre), ou aussi un mode clair ? À trancher
+  sur la maquette (étape 4a).
 - Relecture des règles d'utilisation par une personne compétente en droit avant l'ouverture.
 
 ---
@@ -500,7 +548,7 @@ Le fond de toutes les pages de compte (`auth`, `onboarding`, `wake`, `hub`, `ma-
   qui se révèle au survol (§5.2) s'ouvre aussi d'un toucher.
 - Écrans à encoche : marges avec `env(safe-area-inset-*)` et `viewport-fit=cover`.
 - Texte lisible sans zoom ; le zoom de l'utilisateur n'est jamais bloqué.
-- Le site reste **sombre** ; l'admin suit le mode **clair ou sombre** du système.
+- Le site reste **sombre** ; pour l'admin, à trancher sur la maquette (§15).
 
 ### 17.2 Son et mouvement sur mobile
 - Pluie Matrix **allégée** : moins de colonnes et moins d'images par seconde.
