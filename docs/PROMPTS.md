@@ -206,18 +206,42 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
 
 **Prompt**
 ```text
-Étape 3c de docs/PROMPTS.md : se connecter aussi avec Discord (pas Google). (demande 64)
-- Fournisseur Discord de Supabase, gratuit ; appli Discord créée par Eykem, Client Secret saisi
-  seulement dans Supabase (jamais dans le dépôt).
-- Bouton « Continuer avec Discord » sur auth.html (supabase.auth.signInWithOAuth, retour sur
-  auth.html).
-- Au premier passage par Discord : pseudo, règles et 18 ans avant d'entrer ; le compte reste bloqué
-  tant que les règles ne sont pas acceptées (la base le vérifie).
-- Utilisable au clavier et sur mobile.
-Termine par : modifié / exécuté / testé / reste à vérifier.
+Étape 3c : la connexion avec Discord (demande 64). Ne pousse rien. N'utilise pas le navigateur
+d'Eykem et ne te connecte jamais à Discord avec son compte : le vrai essai Discord, c'est Eykem.
+Côté Supabase et Discord, Eykem règle tout : fournisseur Discord activé avec le Client ID et le
+Client Secret (saisi seulement dans Supabase), adresse de retour de Supabase (/auth/v1/callback)
+ajoutée dans le portail Discord. Aucun secret dans le dépôt.
+A. Le bouton : sur auth.html, dans les deux onglets, « Continuer avec Discord », même style verre
+   et néon, texte seulement (aucun logo copié). supabase.auth.signInWithOAuth({ provider:
+   'discord', options: { redirectTo } }), redirectTo construit depuis SITE_URL (config.js) et qui
+   revient sur auth.html ; vérifier que l'adresse fait partie des Redirect URLs de Supabase
+   (localhost:8080 pour les essais, barrokigm7.github.io ensuite). Au retour, la session est
+   récupérée comme pour l'email ; erreurs (refus, annulation) traduites par translateError.
+B. Premier passage : tant que policy_accepted_at est vide, guard.js envoie sur « Finaliser ton
+   entrée », et nulle part ailleurs : pseudo (mêmes règles, rpc('username_available'), mise à jour
+   de profiles.username), « J'accepte les règles d'utilisation » avec lien, « J'ai 18 ans ou plus »,
+   puis rpc('accept_policy', { p_version: POLICY_VERSION }) ; ensuite le routage habituel. Ni
+   avatar Discord (la CSP bloque les images externes) ni jeton Discord gardé.
+C. Vie privée : confidentialite.html et le tableau des données de POLICY.md (et regles.html, sa
+   copie fidèle) : avec Discord, Supabase reçoit l'identifiant Discord, le nom d'utilisateur,
+   l'adresse de l'avatar et l'email ; WAPPπY n'affiche ni l'email ni l'avatar et ne publie rien.
+D. Tests node (routage, pseudo, redirectTo, erreurs OAuth) ; captures du bouton et de l'écran
+   « Finaliser ton entrée » à 360×740 et 1280×800 (session simulée, sans vrai compte Discord) ;
+   PROMPTS, ARCHITECTURE §3, TRACABILITE (64 à 🔄).
+Commits : « feat: connexion avec Discord », puis « docs: étape 3c ».
+Termine par : modifié / exécuté / testé / reste à vérifier, avec la liste de ce qu'Eykem teste.
 ```
-**Vérification** : un compte Discord de test reste bloqué tant que les règles ne sont pas acceptées ;
-ensuite il suit le même routage (wake sans pilule, hub avec).
+**Fait** : `onboarding.html` (« Finaliser ton entrée »), `assets/js/onboarding.js`, routage dans
+`assets/js/lib/route.js` (testé). Avant de partir vers Discord, le bouton lit les réglages publics de
+Supabase : si Discord n'y est pas activé, il l'explique au lieu d'envoyer vers une erreur brute.
+
+**Vérification** : un compte Discord de test reste sur « Finaliser ton entrée » tant que les règles ne
+sont pas acceptées (wake et hub y renvoient) ; ensuite il suit le même routage (wake sans pilule, hub
+avec). Refus sur Discord : retour sur la connexion avec un message clair.
+Pour vérifier les adresses de retour sans se connecter à Discord :
+`curl -s -o /dev/null -w '%{redirect_url}' "https://<projet>.supabase.co/auth/v1/authorize?provider=discord&redirect_to=http%3A%2F%2Flocalhost%3A8080%2Fauth.html"`
+puis lire le champ `referrer` du paramètre `state` (un JWT) : s'il vaut l'adresse demandée, elle est
+autorisée ; sinon Supabase retombe sur son Site URL.
 Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
 
 ---

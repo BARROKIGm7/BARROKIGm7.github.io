@@ -78,7 +78,14 @@ avant d'affirmer, documenter avant d'oublier.*
    Eykem : six étapes, une par niveau ([01] WAKE UP = niveau 0 … [06] TRANSCEND = niveau 5), l'étape
    actuelle mise en valeur (`aria-current="step"`), écrites façon terminal à la première arrivée
    (clé `wappity-chemin`), puis affichées directement.
-5. **Connexion suivante** : `auth.html` → `log_event('login')` → hub. Si les règles ont changé
+5. **Avec Discord** (`auth.html`, bouton « Continuer avec Discord ») : Supabase gère l'échange avec
+   Discord et revient sur `auth.html` (adresse construite depuis `SITE_URL`, ou l'adresse locale
+   pendant les essais). Un compte créé ainsi n'a pas encore accepté les règles
+   (`policy_accepted_at` vide) : il est envoyé sur **« Finaliser ton entrée »** (`onboarding.html`),
+   et nulle part ailleurs, pour choisir son pseudo, accepter les règles et confirmer ses 18 ans
+   (`accept_policy`). Ensuite, le routage habituel. Aucun avatar ni jeton Discord n'est gardé ou
+   affiché ; le routage est dans `assets/js/lib/route.js`.
+6. **Connexion suivante** : `auth.html` → `log_event('login')` → hub. Si les règles ont changé
    (nouvelle version), écran d'acceptation avant tout le reste (`accept_policy`).
 
 Pages publiques : accueil, connexion/inscription, règles, confidentialité, 404.
