@@ -11,6 +11,7 @@ import { supabase } from './supabase-client.js';
 import { POLICY_VERSION } from './config.js';
 import { fetchMe, logout } from './account.js';
 import { translateError } from './lib/auth-errors.js';
+import { confirmAdult } from './lib/adult.js';
 import { routeFor } from './lib/route.js';
 import { mountSurvey, saveSurvey } from './lib/survey.js';
 import { showError, showLoading } from './ui.js';
@@ -69,17 +70,53 @@ function askPolicy(root) {
       }
       submit.disabled = true;
       showLoading(status);
-      const { error } = await supabase.rpc('accept_policy', { p_version: POLICY_VERSION });
-      if (error) {
+      try {
+        await confirmAdult(supabase);
+        const { error } = await supabase.rpc('accept_policy', { p_version: POLICY_VERSION });
+        if (error) throw error;
+        resolve();
+      } catch (error) {
         showError(status, translateError(error));
         submit.disabled = false;
-        return;
       }
-      resolve();
     });
 
     showPanel(root, 'Les règles d’utilisation',
       element('p', { textContent: `Pour continuer, lis et accepte la version ${POLICY_VERSION} des règles.` }),
+      form, button('Se déconnecter', logout));
+  });
+}
+
+// Compte créé avant la migration 0010 : sa confirmation n'a jamais été enregistrée, on la demande une fois.
+function askAdult(root) {
+  return new Promise((resolve) => {
+    const adult = element('input', { type: 'checkbox', required: true, id: 'guard-adult' });
+    const status = element('p', { hidden: true });
+    const submit = element('button', { className: 'button primary', textContent: 'Confirmer et continuer' });
+    const form = element('form', { method: 'post', noValidate: true },
+      element('label', { className: 'check' }, adult, element('span', { textContent: 'J’ai 18 ans ou plus' })), submit, status);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      if (!adult.checked) {
+        showError(status, 'WAPPπY est réservé aux personnes de 18 ans ou plus.');
+        adult.focus();
+        return;
+      }
+      submit.disabled = true;
+      showLoading(status, 'Enregistrement…');
+      try {
+        await confirmAdult(supabase);
+        resolve();
+      } catch (error) {
+        showError(status, translateError(error));
+        submit.disabled = false;
+      }
+    });
+
+    showPanel(root, 'Confirme ton âge',
+      element('p', { textContent: 'WAPPπY est réservé aux adultes. La question n’est posée qu’une fois : seule la date de ta confirmation est enregistrée, ni ton âge ni ta date de naissance.' }),
       form, button('Se déconnecter', logout));
   });
 }
@@ -195,6 +232,9 @@ export async function requireAccount({ route } = {}) {
     window.location.replace(elsewhere);
     return never();
   }
+
+  // false seulement : tant que 0010 n'est pas lancée, me() ne dit rien et rien n'est demandé.
+  if (route !== 'onboarding' && me.adult_confirmed === false) await askAdult(root);
 
   // false seulement : tant que 0005 n'est pas lancée, me() ne dit rien et rien n'est demandé.
   if (route !== 'onboarding' && me.survey_answered === false) await askSurvey(root);

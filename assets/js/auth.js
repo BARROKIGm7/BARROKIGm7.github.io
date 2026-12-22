@@ -221,7 +221,7 @@ onSubmit(views.signup, async () => {
   const { data, error } = await supabase.auth.signUp({
     email: email.value.trim(),
     password: signupPassword.value,
-    options: { data: { username: name, policy_version: POLICY_VERSION }, emailRedirectTo: `${window.location.origin}/auth.html` },
+    options: { data: { username: name, policy_version: POLICY_VERSION, adult: adult.checked }, emailRedirectTo: `${window.location.origin}/auth.html` },
   });
   if (error) throw error;
   if (data.session) {

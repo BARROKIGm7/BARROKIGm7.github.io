@@ -9,6 +9,7 @@ import { POLICY_VERSION } from './config.js';
 import { translateError } from './lib/auth-errors.js';
 import { usernameError } from './lib/credentials.js';
 import { isAutomaticUsername, suggestUsername } from './lib/route.js';
+import { confirmAdult } from './lib/adult.js';
 import { mountSurvey, saveSurvey } from './lib/survey.js';
 import { clearState, showError, showLoading } from './ui.js';
 
@@ -106,6 +107,7 @@ form.addEventListener('submit', async (event) => {
       }
       if (error) throw error;
     }
+    await confirmAdult(supabase);             // avant les règles : sans elles, l'entrée reste à finir
     const { error } = await supabase.rpc('accept_policy', { p_version: POLICY_VERSION });
     if (error) throw error;
     await saveSurvey(supabase, survey.answers()).catch(() => {});   // échec : guard.js reposera la question

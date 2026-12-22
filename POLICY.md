@@ -60,6 +60,7 @@ WAPPπY sert à **comprendre**, pas à nuire.
 | Pilule, niveau, XP, privilèges | ta progression |
 | Journal : inscription, connexions, choix de pilule et de personnage, extraits lus, énigmes tentées et résolues, outils ouverts — avec la date et l'heure | sécurité, lutte contre les abus, progression |
 | Date et version des règles acceptées | preuve de ton accord |
+| Date où tu as confirmé avoir 18 ans ou plus | preuve de ta déclaration ; ni ton âge ni ta date de naissance ne sont enregistrés |
 | Si tu entres avec Discord : identifiant Discord, nom d'utilisateur, adresse de l'avatar, adresse email | reçus par Supabase pour relier ton compte Discord à ton compte WAPPπY. WAPPπY n'affiche **ni ton email ni ton avatar Discord**, ne garde aucun jeton Discord et **ne publie rien sur Discord** |
 | Réponse au sondage des plateformes (demandée une fois) : Discord, Instagram, Snapchat, TikTok, X, Telegram, WhatsApp, YouTube ou aucune | choisir où ouvrir la communauté et proposer les bons boutons de connexion ; plus tard, proposer des épreuves et personnaliser ton espace. Les autres membres ne la voient pas ; l'admin ne consulte que les totaux |
 | Personnage, bio et « À propos » (facultatifs) | te présenter. Cachés par défaut : les autres membres ne les voient que si tu choisis d'apparaître dans Pirates, avec ton pseudo, ton badge et ton niveau ; jamais ton email |

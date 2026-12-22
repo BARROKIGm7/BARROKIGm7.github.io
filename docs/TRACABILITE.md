@@ -33,7 +33,7 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 | 14 | Voir les utilisateurs, mots de passe, pseudos | pseudos, emails, niveaux, privilèges oui ; mots de passe jamais (hachés) → bouton de réinitialisation | §8 | 4 | aucun champ mot de passe | ⏳ |
 | 15 | Politique d'utilisation précise | POLICY.md + page + case à cocher + date et version enregistrées | POLICY.md, §3 | 1, 2 | `policy_accepted_at` rempli | 🔄 (page + case + version enregistrées) / ❓ relecture juridique |
 | 16 | Pays : Burkina Faso (données en Europe) | règles valables quel que soit le pays | POLICY.md §3, §11 | 1 | — | ✅ |
-| 17 | Âge minimum | 18 ans proposé | §15 | 2 | case « 18 ans ou plus » | ❓ |
+| 17 | Âge minimum | 18 ans ; la base garde la date de la confirmation, jamais un âge ni une date de naissance ; demandée une fois aux membres déjà inscrits | 0010_confirmation_18_ans.sql, guard.js, POLICY §6 | 2 | 10 tests SQL (80), parcours vérifié dans le navigateur | 🔄 (fait le 22/12, demande d'Eykem ; reste 0010 à lancer) |
 | 18 | Contact | signalement privé GitHub ; plus tard un email du projet (suppression de compte) | §10 | 1, 6 | security.txt | 🔄 (à activer sur GitHub à l'étape 6) |
 | 19 | Rien de sensible sur GitHub | .env, private/, PRIVE-*, *.pdf ignorés | .gitignore | 0 | `git check-ignore` | ✅ |
 

@@ -100,14 +100,14 @@ test('retour de Discord, où que Supabase renvoie', { skip: !CHROME && 'Chrome o
     await page.evaluate(`document.querySelector("#rules").click(); document.querySelector("#adult").click();
       document.querySelector("#onboarding [type=submit]").click()`);
     await page.waitFor('document.querySelector("#platforms-error").textContent === "Coche au moins une case."', 'réponse obligatoire');
-    assert.ok(!calls.some(({ path }) => /accept_policy/.test(path)), 'rien n’est envoyé sans réponse');
+    assert.ok(!calls.some(({ path }) => /confirm_adult|accept_policy/.test(path)), 'rien n’est envoyé sans réponse');
     member = { ...newMember, username: 'Neo_Test', policy_accepted_at: '2026-12-22T10:00:00Z', policy_version: POLICY_VERSION, survey_answered: true };
     await page.evaluate(`for (const value of ["snapchat", "aucune", "x", "youtube"]) document.querySelector("[name=platforms][value=" + value + "]").click();
       document.querySelector("#onboarding [type=submit]").click()`);
-    const sent = () => calls.filter(({ method, path }) => method === 'POST' && /accept_policy|save_platforms/.test(path));
+    const sent = () => calls.filter(({ method, path }) => method === 'POST' && /confirm_adult|accept_policy|save_platforms/.test(path));
     await page.waitFor('location.pathname === "/wake.html" && document.querySelector("#contenu")?.hidden === false', 'pilules');
-    assert.deepEqual(sent().map(({ path }) => path.split('/').pop()), ['accept_policy', 'save_platforms']);
-    assert.deepEqual(JSON.parse(sent()[1].body), { p_platforms: ['x', 'youtube'] });
+    assert.deepEqual(sent().map(({ path }) => path.split('/').pop()), ['confirm_adult', 'accept_policy', 'save_platforms']);
+    assert.deepEqual(JSON.parse(sent()[2].body), { p_platforms: ['x', 'youtube'] });
   });
 
   await t.test('compte déjà créé : la question est posée une fois, avant d’entrer', async () => {
@@ -124,6 +124,37 @@ test('retour de Discord, où que Supabase renvoie', { skip: !CHROME && 'Chrome o
     await page.evaluate('window.before = true');
     await page.reload();
     await page.waitFor('!window.before && document.querySelector("#contenu")?.hidden === false && !document.querySelector("#guard-platforms")', 'plus de question');
+  });
+
+  await t.test('18 ans jamais enregistrés : demandés une fois, avant d’entrer', async () => {
+    const sent = () => calls.filter(({ method, path }) => method === 'POST' && path.endsWith('/confirm_adult')).length;
+    const before = sent();
+    member = { ...member, adult_confirmed: false };
+    await page.goto(`${site}/hub.html`);
+    await page.waitFor('!!document.querySelector("#guard-adult")', 'question');
+    assert.equal(await page.evaluate('document.querySelector("#contenu").hidden'), true);
+    await page.evaluate('document.querySelector("#guard form button").click()');
+    await page.waitFor('document.querySelector("#guard form").textContent.includes("réservé aux personnes de 18 ans")', 'case obligatoire');
+    assert.equal(sent(), before, 'rien n’est envoyé sans la case');
+    await page.evaluate('document.querySelector("#guard-adult").click(); document.querySelector("#guard form button").click()');
+    await page.waitFor('document.querySelector("#contenu").hidden === false', 'hub');
+    assert.equal(sent(), before + 1);
+    member = { ...member, adult_confirmed: true };
+  });
+
+  await t.test('inscription par email : la case des 18 ans part avec le compte', async () => {
+    await page.evaluate('localStorage.clear()');
+    await page.goto(`${site}/auth.html`);
+    await page.waitFor('location.pathname === "/auth.html" && document.querySelectorAll("#signup [name=platforms]").length > 0', 'inscription');
+    await page.evaluate(`document.querySelector('#signup-username').value = 'Neo_Test'; document.querySelector('#signup-email').value = 'neo@test.local';
+      document.querySelector('#signup-password').value = 'Pilule-Rouge-42-Zion!'; document.querySelector('#signup-rules').click();
+      document.querySelector('#signup [value=aucune]').click(); document.querySelector('#signup [type=submit]').click()`);
+    await page.waitFor('document.querySelector("#signup-adult-error").textContent !== ""', 'case obligatoire');
+    const signups = () => calls.filter(({ method, path }) => method === 'POST' && path.endsWith('/signup'));
+    assert.equal(signups().length, 0);
+    await page.evaluate(`document.querySelector('#signup-adult').click(); document.querySelector('#signup [type=submit]').click()`);
+    for (let i = 0; i < 100 && !signups().length; i += 1) await new Promise((done) => { setTimeout(done, 100); });
+    assert.deepEqual(JSON.parse(signups()[0].body).data, { username: 'Neo_Test', policy_version: POLICY_VERSION, adult: true });
   });
 
   await t.test('ni code ni jeton dans la page ou la console', async () => {

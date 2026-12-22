@@ -14,7 +14,7 @@ export const CHARACTERS = [
 
 export const member = (changes = {}) => ({
   id: ID, username: 'Neo_Test', pill: 'red', xp: 20, level: 0, title: 'Dormeur', next_level_xp: 50, role: 'user', status: 'active',
-  policy_version: POLICY_VERSION, policy_accepted_at: '2026-12-22T10:00:00Z', survey_answered: true,
+  policy_version: POLICY_VERSION, policy_accepted_at: '2026-12-22T10:00:00Z', survey_answered: true, adult_confirmed: true,
   character: null, bio: '', about: '', listed: false, verified: false, has_image: false, ...changes });
 
 export async function mockBackend(page, me) {

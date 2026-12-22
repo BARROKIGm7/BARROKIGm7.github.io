@@ -64,7 +64,8 @@ avant d'affirmer, documenter avant d'oublier.*
    voyage ne peut pas être passé ; mouvement réduit : fondu de 7 s vers une image fixe.
 2. **Inscription** (`auth.html`) : pseudo (vérifié en direct avec `username_available`), email,
    mot de passe, case obligatoire « J'ai lu et j'accepte les règles d'utilisation » + « J'ai 18 ans
-   ou plus ». La version des règles est envoyée dans les métadonnées (`policy_version`).
+   ou plus ». La version des règles et la case des 18 ans sont envoyées dans les métadonnées
+   (`policy_version`, `adult`) ; la base garde la date de chacune (`adult_confirmed_at`, 0010), jamais un âge.
 3. **WAKE_UP** (`wake.html`) : juste après l'inscription, la scène des deux pilules, dans le néant
    (fond en mode `neant`, pilules en 3D dessinées en canvas 2D par `assets/js/pills.js`, texte tapé
    lettre par lettre, parallaxe à la souris sur ordinateur). Deux vrais boutons ; la rouge passe par
@@ -91,7 +92,7 @@ avant d'affirmer, documenter avant d'oublier.*
    pendant les essais). Un compte créé ainsi n'a pas encore accepté les règles
    (`policy_accepted_at` vide) : il est envoyé sur **« Finaliser ton entrée »** (`onboarding.html`),
    et nulle part ailleurs, pour choisir son pseudo, accepter les règles et confirmer ses 18 ans
-   (`accept_policy`). Ensuite, le routage habituel. Aucun avatar ni jeton Discord n'est gardé ou
+   (`confirm_adult`, puis `accept_policy`). Ensuite, le routage habituel. Aucun avatar ni jeton Discord n'est gardé ou
    affiché ; le routage est dans `assets/js/lib/route.js`.
    Retour en **PKCE** : l'adresse ne porte qu'un code à usage unique, inutilisable sans le secret gardé
    dans ce navigateur. Toutes les pages chargent `return.js`, qui envoie à `auth.html` un retour arrivé
@@ -100,6 +101,7 @@ avant d'affirmer, documenter avant d'oublier.*
    demandé ; à l'étape 4, le lien envoyé par l'admin devra passer par un autre chemin (`token_hash`).
 6. **Connexion suivante** : `auth.html` → `log_event('login')` → hub. Si les règles ont changé
    (nouvelle version), écran d'acceptation avant tout le reste (`accept_policy`).
+   Un compte sans confirmation des 18 ans enregistrée (`me().adult_confirmed` faux) la donne une fois, au même endroit.
 
 Pages publiques : accueil, connexion/inscription, règles, confidentialité, 404.
 Tout le reste demande un compte actif ayant accepté les règles (vérifié par la base).
@@ -253,7 +255,7 @@ Premier admin : après ton inscription, dans le SQL Editor de Supabase :
 | `echos` | mots et phrases qui flottent dans le fond (migration 0004) |
 | `platform_interests` | sondage obligatoire, une fois par compte : huit plateformes ou « aucune » (migration 0005) |
 
-Fonctions appelables depuis le site : `username_available`, `me`, `accept_policy`,
+Fonctions appelables depuis le site : `username_available`, `me`, `accept_policy`, `confirm_adult`,
 `choose_pill`, `log_event`, `mark_fragment_read`, `submit_answer`, `save_platforms`, et pour l'admin
 `admin_list_users`, `admin_update_user`, `admin_set_enigme_answers`, `admin_enigme_status`,
 `admin_platform_totals` (neuf totaux du sondage, jamais une réponse individuelle). Un compte qui n'a pas répondu
@@ -354,7 +356,6 @@ d'un portable sans carte graphique dédiée c'est lent, donc à lancer la nuit.
 
 ## 15. Points encore ouverts
 
-- Âge minimum : 18 ans proposé (sujets darknet, OSINT et théories). À confirmer.
 - Licence du code : MIT proposée. À confirmer.
 - Durée de conservation du journal : 12 mois proposés. À confirmer.
 - Fournisseur SMTP pour les emails (inscription, mot de passe oublié).
