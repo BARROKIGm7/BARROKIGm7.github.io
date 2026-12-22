@@ -43,5 +43,5 @@ export function nextStep(me) {
     if (!me.bio) return { text: 'Présente-toi en une phrase, dans ta bio.', label: 'Écrire ma bio', href: edit };
     if (!me.about) return { text: 'Raconte ce qui t’amène ici, dans « À propos ».', label: 'Compléter ma page', href: edit };
   }
-  return { text: 'Les mondes ouvrent bientôt. En attendant, relis le cadre\u00a0: ce qui est permis, et ce qui ne l’est pas.', label: 'Lire les règles', href: '/regles.html' };
+  return { text: 'Les galaxies ouvrent bientôt. En attendant, relis le cadre\u00a0: ce qui est permis, et ce qui ne l’est pas.', label: 'Lire les règles', href: '/regles.html' };
 }

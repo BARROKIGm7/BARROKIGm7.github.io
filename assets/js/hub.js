@@ -1,5 +1,5 @@
 // Le hub : carte de profil (rpc('me')), les trois portes, et pour un compte bleu un lien discret
-// vers la pilule rouge. Les mondes pas encore construits affichent « bientôt ».
+// vers la pilule rouge. Les galaxies pas encore construites affichent « bientôt ».
 import { requireAccount } from './guard.js';
 import { logout } from './account.js';
 import { translateError } from './lib/auth-errors.js';
@@ -93,12 +93,12 @@ mountGuide($('#guide'), {
     { target: '.profile', text: 'voici ta carte. Touche ton avatar ou ton pseudo pour ouvrir ton menu.' },
     { target: '#next-step', text: 'ici, une seule chose à faire à la fois : ton prochain pas.' },
     { target: '#path', text: 'ton chemin : une étape par niveau. L’XP vient de ce que tu fais, elle ne s’achète pas.' },
-    { target: '.doors', text: 'les mondes. Ils ouvrent un par un ; « bientôt » veut dire pas encore.' },
+    { target: '.doors', text: 'les galaxies. Elles ouvrent une par une ; « bientôt » veut dire pas encore.' },
   ],
   help: {
     title: 'Le hub',
-    what: 'Ton point de départ : ton profil, ton niveau, ton prochain pas et les mondes de WAPPπY.',
-    limits: 'Les mondes marqués « bientôt » ne sont pas encore ouverts. Le badge « Vérifié » dit que le compte est confirmé par Discord et a accepté les règles ; il ne contrôle pas l’identité de la personne.',
+    what: 'Ton point de départ : ton profil, ton niveau, ton prochain pas et les galaxies de WAPPπY.',
+    limits: 'Les galaxies marquées « bientôt » ne sont pas encore ouvertes. Le badge « Vérifié » dit que le compte est confirmé par Discord et a accepté les règles ; il ne contrôle pas l’identité de la personne.',
     legal: 'Tout ce que tu fais ici suit les règles d’utilisation : tu t’entraînes sur toi, sur tes systèmes, ou avec une autorisation.',
   },
 });

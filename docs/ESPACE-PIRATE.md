@@ -278,7 +278,7 @@ Chaque écran suit la règle « Guidage » de CLAUDE.md : Guide, visite de premi
 écran vide sans action, explication avant chaque étape sensible (portefeuille, publication, argent réel).
 
 ## 7. Les autres côtés
-L'espace pirate n'est qu'un côté. La Machine garde ses mondes, dont l'OSINT et les menaces (malware),
+L'espace pirate n'est qu'un côté. La Machine garde ses galaxies, dont l'OSINT et les menaces (malware),
 toujours en **défense** : comprendre, détecter, se protéger, jamais attaquer. WAKE_UP et le Labyrinthe
 gardent leur propre présentation.
 

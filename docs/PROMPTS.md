@@ -198,7 +198,7 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
 ## Étape 3b — Le moteur d'ambiance
 
 **Faite avec l'étape 3** (partie B du prompt ci-dessus) : `assets/js/ambiance.js` et
-`tests/ambiance.test.mjs`. Les sons propres aux autres mondes viendront avec eux (demande 46).
+`tests/ambiance.test.mjs`. Les sons propres aux autres galaxies viendront avec elles (demande 46).
 
 ---
 
@@ -546,7 +546,7 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 ```text
 Étape 12 de docs/PROMPTS.md : finitions.
 - Terminal caché (appui long sur le logo ou taper `wake` au clavier) : help, whoami, level, pill,
-  goto <monde>, matrix, clear, about — et quelques secrets menant à des énigmes.
+  goto <galaxie>, matrix, clear, about — et quelques secrets menant à des énigmes.
 - PWA : site.webmanifest, icônes depuis le logo, service worker (statique en cache, HTML réseau
   d'abord, jamais de cache des réponses Supabase).
 - Audit accessibilité et performance (Lighthouse), corrections.

@@ -78,7 +78,7 @@ adossé à Supabase (comptes, niveaux, contenus protégés, journal d'activité)
 index.html            accueil terminal + entrée
 auth.html             connexion / inscription (+ case « j'accepte les règles », 18 ans et +)
 wake.html             WAKE_UP : pilule rouge ou bleue (juste après l'inscription)
-hub.html              les mondes + profil (niveau, XP, titre)
+hub.html              les galaxies + profil (niveau, XP, titre)
 eveil/                WAKE_UP : sources, extraits en couches, superpositions
 labyrinthe/           énigmes reliées entre elles
 machine/              La Machine : dorks, images, exposition, arsenal, labo mobile, menaces,
@@ -108,7 +108,7 @@ docs/                 ARCHITECTURE, PROMPTS, REFERENCES
 - Son et mouvement : voir docs/ARCHITECTURE.md §16 — son coupé par défaut, discret, spatialisé,
   jamais indispensable pour comprendre.
 - Guidage : chaque écran guide l'utilisateur. Un Guide discret façon terminal (« > GUIDE : … »)
-  indique le prochain pas ; courte visite à la première entrée dans chaque monde (3 à 5 étapes,
+  indique le prochain pas ; courte visite à la première entrée dans chaque galaxie (3 à 5 étapes,
   passable, mémorisée) ; aucun écran vide sans action proposée ; bouton « ? » sur chaque page et
   chaque outil (ce que ça fait, limites, cadre légal), au clavier et au toucher ; explication claire
   avant chaque étape sensible (pilule rouge, portefeuille, publication de NFT, argent réel). Le Guide

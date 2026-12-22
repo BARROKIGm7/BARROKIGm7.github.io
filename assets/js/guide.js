@@ -2,7 +2,7 @@
 //   const guide = mountGuide(section, { world, message, tour: [{ target, text }], help: { title, what, limits, legal } });
 //   guide.say('…');
 // - il se coupe et se réactive (choix gardé dans ce navigateur) ;
-// - une courte visite à la première entrée dans chaque monde, passable, jamais rejouée seule ;
+// - une courte visite à la première entrée dans chaque galaxie, passable, jamais rejouée seule ;
 // - le bouton « ? » reste là même Guide coupé : ce que fait l'écran, ses limites, son cadre.
 const OFF = 'wappity-guide';
 const visitKey = (world) => `wappity-visite-${world}`;
