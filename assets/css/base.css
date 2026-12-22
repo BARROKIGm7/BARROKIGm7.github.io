@@ -117,7 +117,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 @media (hover: hover) { a:hover { text-decoration-thickness: 2px; } }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-.skip-link { position: absolute; left: 1rem; top: -5rem; padding: 0.5rem 1rem; background: var(--surface); }
+.skip-link { position: absolute; z-index: 40; left: 1rem; top: -5rem; display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; background: var(--surface); }
 .skip-link:focus { top: 1rem; }
 
 .button {
@@ -356,7 +356,7 @@ input[aria-invalid='true'] { border-color: var(--pill-red); outline-color: var(-
 .hint { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; }
 .field-error { margin: 0.35rem 0 0; color: var(--pill-red); font-size: 0.9rem; }
 .hint:empty, .field-error:empty { display: none; }
-.check { display: flex; gap: 0.75rem; align-items: center; min-height: 44px; margin: 0.25rem 0 0; padding: 0.35rem 0; cursor: pointer; }
+.check { display: flex; gap: 0.75rem; align-items: center; min-width: 44px; min-height: 44px; margin: 0.25rem 0 0; padding: 0.35rem 0; cursor: pointer; }
 .check input[type='checkbox'] {
   -webkit-appearance: none;
   appearance: none;
