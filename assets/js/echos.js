@@ -20,10 +20,13 @@ const keyOf = (texte) => texte.toLowerCase();
 function clean(item) {
   if (!item || typeof item.texte !== 'string' || !PARTIES.has(item.partie)) return null;
   const texte = item.texte.trim().replace(/\s+/g, ' ');
-  return texte.length >= 2 && texte.length <= 90 ? { texte, partie: item.partie } : null;
+  if (texte.length < 2 || texte.length > 90) return null;
+  // Mention du livre (migration 0009). Absente avant 0009, ou pour nos propres mots.
+  const mention = typeof item.mention === 'string' ? item.mention.trim().replace(/\s+/g, ' ') : '';
+  return { texte, partie: item.partie, ...(mention && mention.length <= 120 && { mention }) };
 }
 
-// Logique pure : fetchEchos rend un tableau [{ texte, partie }] ou lève une erreur.
+// Logique pure : fetchEchos rend un tableau [{ texte, partie, mention }] ou lève une erreur.
 export function createEchoFeed({ fetchEchos, now = Date.now, log = console.debug, onChange = () => {} }) {
   let reserve = [];
   let lastCall = null;

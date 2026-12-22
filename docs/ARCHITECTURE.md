@@ -261,7 +261,7 @@ Fonctions appelables depuis le site : `username_available`, `me`, `accept_policy
 
 **Les échos** (`supabase/migrations/0004_echos.sql`, 38 vérifications dans `20_echos.sql`) :
 - `echos` : `texte` (2 à 90 caractères, unique sans tenir compte de la casse), `partie`
-  (`eveil` ou `wappity`), `fragment_id` + `couche` (la couche d'extrait dont vient la phrase,
+  (`eveil`, `personnage` ou `wappity`), `mention` (0009 : le livre, affiché sous la phrase), `fragment_id` + `couche` (la couche d'extrait dont vient la phrase,
   obligatoire pour `eveil`, interdite pour `wappity`), `public`, `actif`.
 - Règles vérifiées par la base : une phrase ne vient que d'une source WAKE_UP (type `eveil`) ;
   une source `theorie` ne flotte que par son Décodage (couche 2 ou 3) ; un écho qui contient une
@@ -458,9 +458,15 @@ Le fond de toutes les pages de compte (`auth`, `onboarding`, `wake`, `hub`, `ma-
   WAKE_UP vert, personnage cyan, wappity blanc cassé. Dessinés sur des toiles, jamais en HTML. Si la
   base ne répond pas, nos mots de secours prennent le relais.
 - **D'où viennent les phrases** : `python3 tools/extraire_echos.py`, sur l'ordinateur d'Eykem, lit les PDF
-  du dossier (ignorés par git) et écrit `private/echos-generes.sql`. Phrases exactes de 90 caractères au
-  plus pour WAKE_UP, titres seulement côté personnage (0008), rien d'une théorie (son Décodage s'écrit dans
-  l'admin), rien d'un PDF non déclaré, 60 au plus par livre. La base refuse toute réponse d'énigme.
+  du dossier (ignorés par git) et écrit ses propositions dans `private/echos-a-valider.md`. **Rien ne flotte
+  sans la case cochée par Eykem** : seules les lignes `[x]` passent dans `private/echos-generes.sql`.
+- **Droits d'auteur** (le site est public), déclarés livre par livre dans `private/echos-sources.json` :
+  texte libre (domaine public, licence qui le permet, écrit par Eykem) → citations exactes ; livre protégé →
+  aucune phrase copiée, des idées réécrites pour WAPPπY, sans aucune suite de 5 mots du livre (vérifié par
+  l'outil), avec la mention « inspiré de <titre>, <auteur> » ; côté personnage → titres de chapitres
+  seulement ; théorie → rien, son Décodage s'écrit dans l'admin. La fiche liée d'un livre protégé contient
+  le titre, l'auteur et une présentation écrite par Eykem, jamais le texte du livre. Une phrase
+  de `private/echos-exclus.txt` n'est plus jamais proposée. La base refuse toute réponse d'énigme.
 - **Subtil et lisible** : brume exponentielle, traits plus fins au loin, parallaxe à la souris
   (ordinateur seulement) ; formulaire en verre, contraste du pire pixel d'au moins 4,5:1, vérifié par
   `tests/contrast-e2e.test.mjs`. Le verre assombrit ce qui passe derrière lui (`--glass-filter`).

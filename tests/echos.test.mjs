@@ -91,3 +91,9 @@ test('le secours reprend nos mots de 0004', () => {
   const sql = readFileSync(new URL('../supabase/migrations/0004_echos.sql', import.meta.url), 'utf8');
   for (const { texte } of FALLBACK) assert.ok(sql.includes(`('${texte.replaceAll("'", "''")}', 'wappity', true)`), texte);
 });
+
+test('mention du livre : gardée si elle est propre, absente sinon', () => {
+  const feed = createEchoFeed({ fetchEchos: async () => [] });
+  feed.merge([{ ...item('Une idée'), mention: '  inspiré de  Livre, Auteur ' }, { ...item('Sans mention'), mention: null }, { ...item('Trop longue'), mention: 'm'.repeat(121) }]);
+  assert.deepEqual(feed.reserve, [{ ...item('Une idée'), mention: 'inspiré de Livre, Auteur' }, item('Sans mention'), item('Trop longue')]);
+});

@@ -519,8 +519,13 @@ export function startGalaxy(canvas, { reserve = () => [], mode = 'voyage', toggl
     const font = `400 ${look.px}px "JetBrains Mono", monospace`;
     pen.font = font;
     const lineHeight = look.px * 1.3;
-    const width = Math.max(...look.lines.map((line) => pen.measureText(line).width)) + 4;
-    const height = lineHeight * look.lines.length + 4;
+    // Sous la phrase, en plus petit : le livre dont elle vient (« inspiré de… »).
+    const small = font.replace(`${look.px}px`, `${look.px * 0.82}px`);
+    const textWidth = Math.max(...look.lines.map((line) => pen.measureText(line).width));
+    pen.font = small;
+    const width = Math.max(textWidth, ...echo.mention.map((line) => pen.measureText(line).width)) + 4;
+    const textHeight = lineHeight * look.lines.length + 2;
+    const height = textHeight + lineHeight * 0.9 * echo.mention.length + 2;
     canvas.width = Math.ceil(width * dpr);
     canvas.height = Math.ceil(height * dpr);
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -529,6 +534,10 @@ export function startGalaxy(canvas, { reserve = () => [], mode = 'voyage', toggl
     pen.textBaseline = 'middle';
     pen.fillStyle = colors[echo.partie] || colors.wappity;
     look.lines.forEach((line, index) => pen.fillText(line, width / 2, 2 + (index + 0.5) * lineHeight));
+    pen.font = small;
+    pen.globalAlpha = 0.8;
+    echo.mention.forEach((line, index) => pen.fillText(line, width / 2, textHeight + (index + 0.5) * lineHeight * 0.9));
+    pen.globalAlpha = 1;
     const sheet = { canvas, text, dpr, px: look.px, width: canvas.width / dpr, height: canvas.height / dpr };
     echoSheets.set(echo, sheet);
     return sheet;

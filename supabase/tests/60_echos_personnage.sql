@@ -32,13 +32,13 @@ select pg_temp.expect_error($q$ insert into public.echos (texte, partie) values 
 create temp table vus (texte text, partie text); grant all on vus to anon, authenticated;
 begin;
 select pg_temp.as_user('a8000000-0000-0000-0000-00000000000a');
-do $$ begin for i in 1..30 loop insert into vus select * from public.echos_flottants(40); end loop; end $$;
+do $$ begin for i in 1..30 loop insert into vus select texte, partie from public.echos_flottants(40); end loop; end $$;
 select pg_temp.check(exists (select 1 from vus where texte = 'Titre de test très reconnaissable' and partie = 'personnage'), 'un membre voit flotter le titre');
 commit;
 truncate vus;
 begin;
 select pg_temp.as_anon();
-do $$ begin for i in 1..30 loop insert into vus select * from public.echos_flottants(40); end loop; end $$;
+do $$ begin for i in 1..30 loop insert into vus select texte, partie from public.echos_flottants(40); end loop; end $$;
 select pg_temp.check((select count(*) from vus) > 0 and not exists (select 1 from vus where texte = 'Titre de test très reconnaissable'), 'un visiteur ne le voit pas');
 commit;
 select 'TOUS LES TESTS DES TITRES PASSENT' as resultat;

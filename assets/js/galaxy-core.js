@@ -474,6 +474,7 @@ function makeEcho(world, item, settled) {
   return {
     text, partie: item.partie,
     lines: wrapText(text, maxChars),
+    mention: item.mention ? wrapText(item.mention, Math.round(maxChars * 1.2)) : [],   // plus petite : plus de lettres par ligne
     x: place[0] * (depth * width) / (2 * focal),
     y: place[1] * (depth * height) / (2 * focal),
     z: world.camZ + depth,
@@ -532,7 +533,7 @@ export function echoAppearance(world, echo) {
 }
 
 // --- Avancer le temps --------------------------------------------------
-// reserve : échos disponibles [{ texte, partie }], fournis par echos.js.
+// reserve : échos disponibles [{ texte, partie, mention }], fournis par echos.js.
 export function step(world, dt, reserve = []) {
   if (world.reduced) {
     // Mouvement réduit : une seule image fixe. Les échos sont posés une fois, déjà décodés.
