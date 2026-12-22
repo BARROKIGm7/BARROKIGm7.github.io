@@ -268,16 +268,33 @@ async function discordEnabled() {
   return settings?.external?.discord !== false;
 }
 
-for (const button of document.querySelectorAll('[data-oauth="discord"]')) {
+const discordButtons = document.querySelectorAll('[data-oauth="discord"]');
+
+function setBusy(button, busy) {
+  button.disabled = busy;
+  if (busy) button.setAttribute('aria-busy', 'true');
+  else button.removeAttribute('aria-busy');
+}
+
+// Retour arrière depuis Discord : le navigateur réaffiche la page telle qu'il l'a quittée, avec le
+// bouton occupé. Sans ceci, il resterait désactivé et les clics suivants ne feraient rien.
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  for (const button of discordButtons) setBusy(button, false);
+  clearState(status);
+});
+
+for (const button of discordButtons) {
   button.addEventListener('click', async () => {
     if (button.disabled) return;
     if (!canStoreSession()) {
       showError(status, STORAGE_BLOCKED);
+      status.scrollIntoView({ block: 'nearest' });
       return;
     }
-    button.disabled = true;
-    button.setAttribute('aria-busy', 'true');
+    setBusy(button, true);
     showLoading(status, 'Ouverture de Discord…');
+    status.scrollIntoView({ block: 'nearest' });   // le message est sous le formulaire
     try {
       const redirectTo = oauthRedirect(SITE_URL, window.location.origin);
       // Le secret PKCE reste sur cette adresse : un retour sur une autre ne pourrait pas aboutir.
@@ -291,8 +308,8 @@ for (const button of document.querySelectorAll('[data-oauth="discord"]')) {
       // Le navigateur part vers Discord : on laisse le bouton occupé.
     } catch (error) {
       showError(status, translateError(error));
-      button.disabled = false;
-      button.removeAttribute('aria-busy');
+      status.scrollIntoView({ block: 'nearest' });
+      setBusy(button, false);
     }
   });
 }

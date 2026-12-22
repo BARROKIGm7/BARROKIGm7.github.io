@@ -58,11 +58,26 @@ test('retour de Discord, où que Supabase renvoie', { skip: !CHROME && 'Chrome o
     assert.ok(!calls.some(({ path }) => path.endsWith('/token')));
   });
 
+  await t.test('retour arrière depuis Discord : le bouton marche encore', async () => {
+    returnTo = `${site}/404.html`;   // tient lieu de page Discord
+    const departures = () => calls.filter(({ path }) => path.endsWith('/authorize')).length;
+    await page.evaluate('window.before = true; document.querySelector("[data-oauth=discord]").click()');
+    await page.waitFor('location.pathname === "/404.html" && document.readyState === "complete"', 'départ');
+    await page.evaluate('history.back()');
+    await page.waitFor('location.pathname === "/auth.html" && window.before === true', 'page réaffichée depuis le cache du navigateur');
+    await page.waitFor('!document.querySelector("[data-oauth=discord]").disabled && document.querySelector("#status").hidden', 'bouton de nouveau actif');
+    await page.evaluate('document.querySelector("[data-oauth=discord]").click()');
+    await page.waitFor('location.pathname === "/404.html"', 'second départ');
+    assert.equal(departures(), 2);
+    await page.goto(`${site}/auth.html`);
+    await page.waitFor('location.pathname === "/auth.html" && document.readyState === "complete"', 'connexion');
+  });
+
   await t.test('clic sur Discord, retour sur l’accueil avec un code : « Finaliser ton entrée »', async () => {
     returnTo = `${site}/?code=${code}`;
     await page.evaluate('document.querySelector("[data-oauth=discord]").click()');
     await page.waitFor(onboarding, 'Finaliser ton entrée');
-    const { query } = calls.find(({ path }) => path.endsWith('/authorize'));
+    const { query } = calls.findLast(({ path }) => path.endsWith('/authorize'));
     assert.equal(query.get('redirect_to'), `${site}/auth.html`);
     assert.equal(query.get('code_challenge_method'), 's256');
     const exchange = calls.filter(({ method, path }) => method === 'POST' && path.endsWith('/token'));
