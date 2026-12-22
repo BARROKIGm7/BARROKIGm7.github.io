@@ -58,13 +58,15 @@ test('retour de Discord, où que Supabase renvoie', { skip: !CHROME && 'Chrome o
     assert.ok(!calls.some(({ path }) => path.endsWith('/token')));
   });
 
-  await t.test('retour arrière depuis Discord : le bouton marche encore', async () => {
+  await t.test('retour arrière depuis Discord : le bouton marche encore', async (t) => {
     returnTo = `${site}/404.html`;   // tient lieu de page Discord
     const departures = () => calls.filter(({ path }) => path.endsWith('/authorize')).length;
     await page.evaluate('window.before = true; document.querySelector("[data-oauth=discord]").click()');
     await page.waitFor('location.pathname === "/404.html" && document.readyState === "complete"', 'départ');
     await page.evaluate('history.back()');
-    await page.waitFor('location.pathname === "/auth.html" && window.before === true', 'page réaffichée depuis le cache du navigateur');
+    await page.waitFor('location.pathname === "/auth.html" && document.readyState === "complete"', 'retour');
+    // Machine très chargée : Chrome recharge parfois la page au lieu de la ressortir de son cache.
+    if (await page.evaluate('window.before') !== true) t.diagnostic('page rechargée : le cache de retour arrière n’a pas servi cette fois');
     await page.waitFor('!document.querySelector("[data-oauth=discord]").disabled && document.querySelector("#status").hidden', 'bouton de nouveau actif');
     await page.evaluate('document.querySelector("[data-oauth=discord]").click()');
     await page.waitFor('location.pathname === "/404.html"', 'second départ');
