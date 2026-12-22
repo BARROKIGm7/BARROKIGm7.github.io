@@ -7,21 +7,18 @@ import { showError } from './ui.js';
 import './fond.js';
 import { typeOver } from './lib/typewriter.js';
 import { pathStates } from './lib/path.js';
-import { startCrystal } from './pills.js';
+import { nextStep } from './lib/profile.js';
+import { showIdentity } from './identity.js';
+import { mountGuide } from './guide.js';
 
 const $ = (selector) => document.querySelector(selector);
-const PILLS = { red: 'Pilule rouge', blue: 'Pilule bleue' };
 const PATH_SEEN = 'wappity-chemin';   // le chemin s'écrit une seule fois, à la première arrivée
 
 const me = await requireAccount({ route: 'hub' });
 
-$('#username').textContent = me.username;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-if (PILLS[me.pill]) {
-  $('#pill').hidden = false;
-  $('#pill-text').textContent = PILLS[me.pill];
-  startCrystal($('#pill-canvas'), me.pill, { reduced });
-}
+showIdentity(me, { reduced });
+
 $('#level').textContent = `Niveau ${me.level}`;
 $('#title').textContent = me.title ?? '';
 
@@ -69,8 +66,44 @@ if (!reduced.matches && firstVisit()) {
   typeOver($('#path-steps'), { host: $('.path-wrap'), duration: 4000, linePause: 3 });
 }
 
-const button = $('#logout');
-button.addEventListener('click', async () => {
+// --- Menu du profil : un clic sur l'avatar ou le pseudo --------------------------
+const opener = $('#identity');
+const menu = $('#identity-menu');
+function toggleMenu(open, { focus = false } = {}) {
+  menu.hidden = !open;
+  opener.setAttribute('aria-expanded', String(open));
+  if (focus) (open ? menu.querySelector('a') : opener).focus();
+}
+opener.addEventListener('click', () => toggleMenu(menu.hidden, { focus: menu.hidden }));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !menu.hidden) toggleMenu(false, { focus: true }); });
+document.addEventListener('pointerdown', ({ target }) => { if (!menu.hidden && !menu.contains(target) && !opener.contains(target)) toggleMenu(false); });
+menu.addEventListener('focusout', ({ relatedTarget }) => {
+  if (relatedTarget && !menu.contains(relatedTarget) && relatedTarget !== opener) toggleMenu(false);
+});
+
+// --- Ton prochain pas et le Guide -----------------------------------------------
+const step = nextStep(me);
+$('#next-text').textContent = step.text;
+$('#next-link').textContent = step.label;
+$('#next-link').href = step.href;
+mountGuide($('#guide'), {
+  world: 'hub',
+  message: 'suis « Ton prochain pas », ou touche ton avatar pour ouvrir ta page.',
+  tour: [
+    { target: '.profile', text: 'voici ta carte. Touche ton avatar ou ton pseudo pour ouvrir ton menu.' },
+    { target: '#next-step', text: 'ici, une seule chose à faire à la fois : ton prochain pas.' },
+    { target: '#path', text: 'ton chemin : une étape par niveau. L’XP vient de ce que tu fais, elle ne s’achète pas.' },
+    { target: '.doors', text: 'les mondes. Ils ouvrent un par un ; « bientôt » veut dire pas encore.' },
+  ],
+  help: {
+    title: 'Le hub',
+    what: 'Ton point de départ : ton profil, ton niveau, ton prochain pas et les mondes de WAPPπY.',
+    limits: 'Les mondes marqués « bientôt » ne sont pas encore ouverts. Le badge « Vérifié » dit que le compte est confirmé par Discord et a accepté les règles ; il ne contrôle pas l’identité de la personne.',
+    legal: 'Tout ce que tu fais ici suit les règles d’utilisation : tu t’entraînes sur toi, sur tes systèmes, ou avec une autorisation.',
+  },
+});
+
+for (const button of [$('#logout'), $('#menu-logout')]) button.addEventListener('click', async () => {
   button.disabled = true;
   try {
     await logout();

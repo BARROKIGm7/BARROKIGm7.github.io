@@ -53,6 +53,7 @@ export function mountSurvey(fieldset) {
 
   return {
     answers,
+    set(platforms) { for (const box of boxes) box.checked = platforms.includes(box.value); show(''); },
     check() {
       const message = surveyError(answers());
       show(message);

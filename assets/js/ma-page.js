@@ -1,0 +1,327 @@
+// « Ma page » : voir son profil, et l'éditer (adresse ma-page.html#modifier).
+// La base vérifie tout (0006_profils.sql) : niveau du personnage, pseudo, longueurs, dossier de
+// l'image. Les textes du membre passent par textContent : jamais de HTML.
+import { requireAccount } from './guard.js';
+import { fetchMe } from './account.js';
+import { supabase } from './supabase-client.js';
+import { translateError } from './lib/auth-errors.js';
+import { usernameError } from './lib/credentials.js';
+import { ABOUT_MAX, BIO_MAX, IMAGE_SIZE, characterAvatar, cropSquare, hasProfiles, imageError } from './lib/profile.js';
+import { mountSurvey, saveSurvey } from './lib/survey.js';
+import { clearState, showError, showLoading, showSuccess } from './ui.js';
+import { avatarPath, drawVerified, loadImage, showIdentity } from './identity.js';
+import { mountGuide } from './guide.js';
+import './fond.js';
+
+const $ = (selector) => document.querySelector(selector);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const LOOT_LEVEL = 7;
+const status = $('#status');
+const form = $('#edit');
+const editStatus = $('#edit-status');
+const username = $('#edit-username');
+const bio = $('#edit-bio');
+const about = $('#edit-about');
+const listed = $('#edit-listed');
+const survey = mountSurvey($('#edit-platforms'));
+
+let me = await requireAccount({ route: 'hub' });
+const ready = hasProfiles(me);
+
+function element(tag, properties = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+const guide = mountGuide($('#guide'), {
+  world: 'ma-page',
+  message: 'cette page est à toi. « Éditer mon profil » change ton personnage, ta photo et tes textes.',
+  tour: [
+    { target: '#card', text: 'ton profil, comme les autres le verront si tu choisis d’apparaître dans Pirates.' },
+    { target: '#edit-link', text: 'ici, tu changes tout. Rien n’est enregistré avant l’aperçu et ton accord.' },
+    { target: '#badges', text: 'tes badges. La base les calcule : personne ne peut se les donner.' },
+  ],
+  help: {
+    title: 'Ma page',
+    what: 'Ton personnage ou ta photo, ton pseudo, ta bio, « À propos », tes badges et ta réponse au sondage.',
+    limits: 'Une photo est réduite à 256 pixels et ses données cachées sont effacées dans ton navigateur ; ce que l’on voit dessus, lui, reste visible. « Vérifié » veut dire compte confirmé par Discord et règles acceptées, pas identité contrôlée.',
+    legal: 'N’utilise pas la photo d’une autre personne sans son accord, ni une image protégée. Tu restes caché tant que tu ne choisis pas d’apparaître dans Pirates.',
+  },
+});
+
+// --- Voir -------------------------------------------------------------------
+function show() {
+  showIdentity(me, { reduced });
+  $('#role').textContent = [me.character?.name, `Niveau ${me.level}`, me.title].filter(Boolean).join(' — ');
+  const fill = (node, text, empty) => {
+    node.textContent = text || empty;
+    node.classList.toggle('empty', !text);
+  };
+  fill($('#bio'), me.bio, 'Pas encore de bio.');
+  fill($('#about'), me.about, 'Rien pour le moment. Raconte ce qui t’amène ici.');
+  $('#listed').textContent = me.listed ? 'Ton profil apparaîtra dans Pirates.' : 'Ton profil est caché : toi seul peux voir cette page.';
+
+  const verified = element('span', { className: 'badge' });
+  drawVerified(verified, '');
+  $('#badge-list').replaceChildren(element('li', { className: me.verified ? '' : 'missing' }, verified,
+    element('span', {}, element('strong', { textContent: me.verified ? 'Vérifié — obtenu. ' : 'Vérifié — pas encore. ' }),
+      me.verified ? 'Ton compte est confirmé par Discord et tu as accepté les règles.'
+        : 'Il s’obtient en entrant avec « Continuer avec Discord ». Un email seul ne suffit pas encore.')));
+  $('#loot-hint').textContent = `S’ouvre au niveau ${LOOT_LEVEL}. Tu es au niveau ${me.level}.`;
+}
+
+$('#create-loot').addEventListener('click', () => {
+  guide.say(`un butin est une création que tu publies et signes. Ça s’ouvrira au niveau ${LOOT_LEVEL}, dans une prochaine version ; tu es au niveau ${me.level}. D’ici là, gagne de l’XP : une connexion par jour, puis les extraits, les outils et les énigmes.`);
+});
+
+// --- Éditer : image personnelle ------------------------------------------------
+const crop = { bitmap: null, zoom: $('#crop-zoom'), x: $('#crop-x'), y: $('#crop-y'), canvas: $('#crop-canvas') };
+const fileInput = $('#image-file');
+let savedImage = null;     // adresse locale de l'image déjà enregistrée
+let characters = [];
+let platforms = null;      // réponse actuelle au sondage ; null si elle n'a pas pu être lue
+
+const photoChoice = () => form.elements.photo.value;
+const characterChoice = () => form.elements.character?.value || null;
+
+function drawCrop() {
+  if (!crop.bitmap) return;
+  const { sx, sy, side } = cropSquare(crop.bitmap.width, crop.bitmap.height,
+    { zoom: Number(crop.zoom.value), x: Number(crop.x.value), y: Number(crop.y.value) });
+  const context = crop.canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.clearRect(0, 0, IMAGE_SIZE, IMAGE_SIZE);
+  context.drawImage(crop.bitmap, sx, sy, side, side, 0, 0, IMAGE_SIZE, IMAGE_SIZE);
+}
+
+function dropFile() {
+  crop.bitmap?.close();
+  crop.bitmap = null;
+  fileInput.value = '';
+  $('#crop').hidden = true;
+}
+
+function setError(input, message) {
+  $(`#${input.id === 'image-file' ? 'image' : input.id}-error`).textContent = message;
+  if (message) input.setAttribute('aria-invalid', 'true');
+  else input.removeAttribute('aria-invalid');
+}
+
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  setError(fileInput, '');
+  let message = imageError(file.size, new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  let bitmap = null;
+  if (!message) {
+    try { bitmap = await createImageBitmap(file); } catch { message = 'Cette image est illisible. Essaie avec une autre.'; }
+  }
+  if (fileInput.files[0] !== file) { bitmap?.close(); return; }   // un autre fichier a été choisi entre-temps
+  dropFile();
+  if (message) { setError(fileInput, message); preview(); return; }
+  crop.bitmap = bitmap;
+  crop.zoom.value = 1;
+  crop.x.value = crop.y.value = 0.5;
+  $('#crop').hidden = false;
+  drawCrop();
+  preview();
+});
+for (const slider of [crop.zoom, crop.x, crop.y]) slider.addEventListener('input', () => { drawCrop(); preview(); });
+
+// Glisser l'image au doigt ou à la souris ; les curseurs font la même chose au clavier.
+let drag = null;
+crop.canvas.addEventListener('pointerdown', (event) => {
+  crop.canvas.setPointerCapture(event.pointerId);
+  drag = { left: event.clientX, top: event.clientY, x: Number(crop.x.value), y: Number(crop.y.value) };
+});
+crop.canvas.addEventListener('pointermove', (event) => {
+  if (!drag || !crop.bitmap) return;
+  const { width, height } = crop.bitmap;
+  const { side } = cropSquare(width, height, { zoom: Number(crop.zoom.value) });
+  const scale = side / crop.canvas.clientWidth;
+  if (width > side) crop.x.value = drag.x - ((event.clientX - drag.left) * scale) / (width - side);
+  if (height > side) crop.y.value = drag.y - ((event.clientY - drag.top) * scale) / (height - side);
+  drawCrop();
+  preview();
+});
+for (const name of ['pointerup', 'pointercancel']) crop.canvas.addEventListener(name, () => { drag = null; });
+
+// Le réencodage ne garde que les pixels : ni GPS, ni appareil, ni date.
+async function encodeImage() {
+  const blob = await new Promise((resolve) => crop.canvas.toBlob(resolve, 'image/webp', 0.85));
+  if (blob?.type !== 'image/webp') throw new Error('webp');
+  return blob;
+}
+
+$('#image-remove').addEventListener('click', () => {
+  dropFile();
+  form.elements.photo.value = 'character';
+  preview();
+  showLoading(editStatus, 'Ton image sera supprimée quand tu enregistreras.');
+});
+
+// --- Éditer : personnages, textes, aperçu ----------------------------------------
+function listCharacters() {
+  $('#character-list').replaceChildren(...characters.map(({ id, name, tagline, avatar, level_min: level }) => {
+    const locked = level > me.level && id !== me.character?.id;
+    const input = element('input', { type: 'radio', name: 'character', value: id, disabled: locked, checked: id === me.character?.id });
+    return element('label', { className: locked ? 'character locked' : 'character' }, input,
+      element('img', { src: avatar, alt: '', width: 72, height: 72, className: 'avatar' }),
+      element('strong', { textContent: name }), element('small', { textContent: locked ? `Verrouillé : niveau\u00a0${level}` : tagline }));
+  }));
+}
+
+function preview() {
+  const useImage = photoChoice() === 'image';
+  $('#image-fields').hidden = !useImage;
+  $('#image-remove').hidden = !me.has_image;
+  $('#edit-bio-count').textContent = `${bio.value.length} / ${BIO_MAX} caractères`;
+  $('#edit-about-count').textContent = `${about.value.length} / ${ABOUT_MAX} caractères. Texte simple.`;
+  $('#preview-username').textContent = username.value.trim() || '…';
+  $('#preview-bio').textContent = bio.value.trim();
+  $('#preview-about').textContent = about.value.trim();
+  $('#preview-listed').textContent = listed.checked ? 'Visible dans Pirates.' : 'Profil caché : toi seul peux voir ta page.';
+  const chosen = characters.find(({ id }) => id === characterChoice())?.avatar ?? characterAvatar(me);
+  $('#preview-avatar').src = (useImage && (crop.bitmap ? crop.canvas.toDataURL() : savedImage)) || chosen;
+}
+form.addEventListener('input', preview);
+form.addEventListener('change', preview);
+bio.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });   // une seule ligne
+
+async function openEditor() {
+  clearState(status);
+  if (!ready) {
+    showError(status, 'L’édition du profil n’est pas encore ouverte : la base de données attend une mise à jour.');
+    return;
+  }
+  $('#view').hidden = true;
+  form.hidden = false;
+  form.reset();
+  dropFile();
+  setError(username, '');
+  setError(fileInput, '');
+  username.value = me.username;
+  bio.value = me.bio;
+  about.value = me.about;
+  listed.checked = me.listed;
+  form.elements.photo.value = me.has_image ? 'image' : 'character';
+  preview();
+  $('#edit-title').focus();
+  window.scrollTo(0, 0);
+  showLoading(editStatus, 'Chargement des personnages…');
+  const save = $('#save');
+  save.disabled = true;
+  try {
+    const [list, answers, image] = await Promise.all([
+      supabase.from('pirate_profiles').select('id, name, tagline, avatar, level_min').order('position'),
+      supabase.from('platform_interests').select('platform'),
+      loadImage(me).catch(() => null),
+    ]);
+    if (list.error) throw list.error;
+    characters = list.data;
+    if (savedImage) URL.revokeObjectURL(savedImage);
+    savedImage = image;
+    platforms = answers.error ? null : answers.data.map(({ platform }) => platform);
+    $('#edit-platforms').hidden = !platforms;
+    survey.set(platforms ?? []);
+    listCharacters();
+    clearState(editStatus);
+    save.disabled = false;
+  } catch (error) {
+    showError(editStatus, `${translateError(error)} Ferme l’édition et rouvre-la pour réessayer.`);
+  }
+  preview();
+}
+
+function closeEditor() {
+  form.hidden = true;
+  $('#view').hidden = false;
+  dropFile();
+  show();
+}
+
+function route() {
+  if (window.location.hash === '#modifier') openEditor();
+  else if (!form.hidden) closeEditor();
+}
+function leaveEditor() {
+  window.history.replaceState(null, '', window.location.pathname);
+  closeEditor();
+  $('#edit-link').focus();
+}
+$('#cancel').addEventListener('click', leaveEditor);
+window.addEventListener('hashchange', route);
+
+// --- Enregistrer --------------------------------------------------------------
+async function saveImage(blob) {
+  const files = supabase.storage.from('avatars');
+  const { error } = blob
+    ? await files.upload(avatarPath(me), blob, { upsert: true, contentType: 'image/webp', cacheControl: '0' })
+    : await files.remove([avatarPath(me)]);
+  if (error) throw error;
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const save = $('#save');
+  if (save.disabled) return;
+  const name = username.value.trim();
+  const useImage = photoChoice() === 'image';
+  setError(username, usernameError(name));
+  setError(fileInput, useImage && !crop.bitmap && !me.has_image ? 'Choisis une image, ou reviens à ton personnage.' : '');
+  const missing = platforms && survey.check();
+  const invalid = [username, fileInput].find((input) => input.hasAttribute('aria-invalid')) ?? missing;
+  if (invalid) { invalid.focus(); return; }
+
+  save.disabled = true;
+  save.setAttribute('aria-busy', 'true');
+  showLoading(editStatus, 'Enregistrement…');
+  try {
+    let blob = null;
+    if (useImage && crop.bitmap) {
+      try { blob = await encodeImage(); } catch {
+        setError(fileInput, 'Ton navigateur ne sait pas préparer cette image en WebP. Essaie avec Chrome, Edge ou Firefox, ou garde ton personnage.');
+        clearState(editStatus);
+        fileInput.focus();
+        return;
+      }
+    }
+    const { error } = await supabase.rpc('save_my_profile', {
+      p_username: name, p_character: characterChoice(), p_bio: bio.value, p_about: about.value, p_listed: listed.checked });
+    if (error?.code === '23505') {
+      setError(username, 'Ce pseudo est déjà pris.');
+      clearState(editStatus);
+      username.focus();
+      return;
+    }
+    if (error?.code === '23514') {
+      showError(editStatus, 'Un texte contient un caractère invisible ou dépasse la limite. Corrige-le, puis réessaie.');
+      return;
+    }
+    if (error) throw error;
+
+    // Le profil est enregistré ; un échec ici se dit, sans prétendre que tout a échoué.
+    const problems = [];
+    if (blob || (!useImage && me.has_image)) await saveImage(blob).catch(() => problems.push('ta photo'));
+    const answers = survey.answers();
+    if (platforms && [...answers].sort().join() !== [...platforms].sort().join()) await saveSurvey(supabase, answers).catch(() => problems.push('ta réponse au sondage'));
+
+    me = await fetchMe();
+    if (problems.length) {
+      showError(editStatus, `Ton profil est enregistré, mais pas ${problems.join(' ni ')}. Réessaie dans un instant.`);
+      return;
+    }
+    leaveEditor();
+    showSuccess(status, 'Ton profil est enregistré.');
+    status.scrollIntoView({ block: 'nearest' });
+  } catch (error) {
+    showError(editStatus, translateError(error));
+  } finally {
+    save.disabled = false;
+    save.removeAttribute('aria-busy');
+  }
+});
+
+show();
+route();

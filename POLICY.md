@@ -38,6 +38,8 @@ WAPPπY sert à **comprendre**, pas à nuire.
 - Contourner les protections de WAPPπY (tentatives d'accès aux comptes des autres, attaques contre
   la plateforme, automatisation abusive). Si tu trouves une faille, signale-la (section 10).
 - Déposer ou partager des œuvres protégées complètes, ou des données personnelles d'autrui.
+- Utiliser comme photo de profil l'image d'une autre personne sans son accord, une image protégée, ou un
+  contenu illégal, haineux ou sexuel ; te faire passer pour quelqu'un d'autre.
 
 ## 5. Contenus et droits d'auteur
 - Les extraits de WAKE_UP sont des **résumés rédigés pour WAPPπY** et de **courtes citations** avec leur
@@ -56,10 +58,13 @@ WAPPπY sert à **comprendre**, pas à nuire.
 | Pseudo, adresse email | ton compte |
 | Mot de passe | **jamais lisible** : il est stocké sous forme chiffrée (hachée) par notre hébergeur de comptes, Supabase |
 | Pilule, niveau, XP, privilèges | ta progression |
-| Journal : inscription, connexions, choix de pilule, extraits lus, énigmes tentées et résolues, outils ouverts — avec la date et l'heure | sécurité, lutte contre les abus, progression |
+| Journal : inscription, connexions, choix de pilule et de personnage, extraits lus, énigmes tentées et résolues, outils ouverts — avec la date et l'heure | sécurité, lutte contre les abus, progression |
 | Date et version des règles acceptées | preuve de ton accord |
 | Si tu entres avec Discord : identifiant Discord, nom d'utilisateur, adresse de l'avatar, adresse email | reçus par Supabase pour relier ton compte Discord à ton compte WAPPπY. WAPPπY n'affiche **ni ton email ni ton avatar Discord**, ne garde aucun jeton Discord et **ne publie rien sur Discord** |
 | Réponse au sondage des plateformes (demandée une fois) : Discord, Instagram, Snapchat, TikTok, X, Telegram, WhatsApp, YouTube ou aucune | choisir où ouvrir la communauté et proposer les bons boutons de connexion ; plus tard, proposer des épreuves et personnaliser ton espace. Les autres membres ne la voient pas ; l'admin ne consulte que les totaux |
+| Personnage, bio et « À propos » (facultatifs) | te présenter. Cachés par défaut : les autres membres ne les voient que si tu choisis d'apparaître dans Pirates, avec ton pseudo, ton badge et ton niveau ; jamais ton email |
+| Photo de profil (facultative) | te reconnaître. Elle est découpée et réencodée **dans ton navigateur** en une image de 256 pixels, sans ses données cachées (position GPS, appareil, date) ; l'original n'est jamais envoyé. Gardée dans un espace privé de Supabase, visible des autres membres seulement si tu choisis d'apparaître dans Pirates ; tu peux la remplacer ou la supprimer à tout moment |
+| Badge « Vérifié » | dire que ton compte est confirmé par Discord et que tu as accepté les règles. Calculé à chaque affichage, il ne contrôle pas ton identité |
 
 - WAPPπY n'enregistre **pas ton adresse IP** dans sa base. Les hébergeurs techniques (GitHub Pages
   pour le site, Supabase pour les comptes et la base, en région Europe) peuvent tenir leurs propres

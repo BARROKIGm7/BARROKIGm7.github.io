@@ -32,7 +32,8 @@ const MESSAGES = {
 
 // Messages de la base déjà rédigés en français pour l'utilisateur (raise exception, code P0001).
 // Seuls ceux-ci sont repris tels quels : les autres restent génériques.
-const DATABASE_MESSAGES = [/^Pas de retour en arrière : la pilule rouge est définitive\.$/];
+const DATABASE_MESSAGES = [/^Pas de retour en arrière : la pilule rouge est définitive\.$/,
+  /^Ce personnage se débloque au niveau \d+\.$/, /^Personnage inconnu\.$/];
 
 export function translateError(error) {
   if (MESSAGES[error?.code]) return MESSAGES[error.code];
