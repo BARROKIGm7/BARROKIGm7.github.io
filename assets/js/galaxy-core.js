@@ -323,15 +323,6 @@ export function cameraMatrix(world, extraYaw = 0, extraPitch = 0) {
   ];
 }
 
-// Projette un point relatif à la caméra. Rend null derrière la caméra.
-export function project(matrix, view, x, y, z) {
-  const cx = matrix[0] * x + matrix[1] * y + matrix[2] * z;
-  const cy = matrix[3] * x + matrix[4] * y + matrix[5] * z;
-  const cz = matrix[6] * x + matrix[7] * y + matrix[8] * z;
-  if (cz < NEAR * 0.5) return null;
-  return { x: view.width / 2 + (view.focal * cx) / cz, y: view.height / 2 - (view.focal * cy) / cz, depth: cz };
-}
-
 // Brume exponentielle, avec un fondu là où naissent les objets.
 export const fog = (depth, density = 0.02) => Math.exp(-depth * density) * smooth((FAR - depth) / 12);
 
