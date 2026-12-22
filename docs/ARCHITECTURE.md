@@ -269,7 +269,23 @@ adaptative du §16.5) ; utilisable de 360 à 1920 px, et sans débordement dès 
 - Page non indexée (`noindex`), ce qui évite les moteurs de recherche mais ne protège rien.
 - Le rôle admin d'Eykem se donne depuis le SQL Editor au début de l'étape 4.
 
-### 8.6 Le détail des écrans
+### 8.6 La maquette de l'accueil et la surveillance des outils
+`admin-maquette.html` montre l'accueil proposé, avec des données inventées et marquées « DÉMO ». Sa CSP
+interdit toute connexion (`connect-src 'none'`). **Rien n'est construit en vrai avant la validation d'Eykem.**
+- **Graphiques** : SVG dessinés par le site, une seule série et un seul axe par graphique, valeur exacte au
+  survol, au toucher et au clavier, tableau équivalent sous chaque courbe.
+- **Journal des outils** : qui, quel outil, quand, type d'action, paramètres utiles. Jamais de mot de passe, de
+  fichier ni de texte traité. 90 jours, puis effacement ; seuls des totaux par jour sans nom restent, et ce
+  sont eux qui permettent la courbe sur 1 an. Une table à part du journal général (12 mois).
+- **Repérage** : les outils tournent dans le navigateur, donc c'est lui qui classe la cible et n'envoie que le
+  résultat. Un membre décidé peut fausser ce signal : les seuils de quantité sont vérifiés par la base, et une
+  alerte aide à regarder, elle ne prouve rien. Aucune sanction automatique.
+- **Présence** : Realtime Presence, visible de l'admin seulement, jamais enregistrée.
+- **Règles** : POLICY §6 est écrit comme **proposé**. À la mise en service : retirer cette mention, changer
+  la version des règles (`_policy_version()` et `POLICY_VERSION`) et les faire réaccepter **avant** la première
+  ligne enregistrée.
+
+### 8.7 Le détail des écrans
 | Écran | Contenu |
 |---|---|
 | **Tableau de bord** | membres, inscriptions, connexions, totaux du sondage, actifs du jour, pilules rouges/bleues, énigmes résolues |

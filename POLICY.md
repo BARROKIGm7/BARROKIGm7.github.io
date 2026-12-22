@@ -78,6 +78,18 @@ WAPPπY sert à **comprendre**, pas à nuire.
 - Tes droits : accès, rectification, suppression de ton compte et de tes données — écris au contact de
   la section 10.
 
+### Surveillance des outils (proposé, pas encore en vigueur)
+Cette partie décrit une fonction qui n'existe pas encore. Elle s'appliquera seulement avec une nouvelle version des règles, que tu devras accepter.
+- **Pourquoi** : prévenir les abus des outils (recherche sur une personne privée, automatisation, usage illégal). Jamais pour la publicité ni pour te noter.
+- **Ce qui est gardé** : qui, quel outil, quand, le type d'action et les seuls paramètres utiles pour repérer un abus (par exemple le nombre de requêtes, ou « la cible ressemble à une personne »).
+- **Ce qui n'est jamais gardé** : tes mots de passe, tes fichiers, tes images, le texte que tu traites, ni aucune donnée sans rapport avec un abus. Les outils continuent de travailler dans ton navigateur.
+- **Combien de temps** : 90 jours, puis effacement automatique. Il ne reste ensuite que des totaux par jour, sans nom. Le reste du journal garde sa durée de 12 mois.
+- **Présence** : l'admin peut voir qui est connecté, sur quelle page et depuis quand. Cette information n'est pas gardée.
+- **Qui lit** : seulement l'admin, avec double authentification. Chaque action de l'admin est elle-même notée.
+- **Toi** : tu vois ton propre historique dans « Ma page ».
+- **Alertes** : un usage suspect peut être repéré automatiquement, mais aucune sanction n'est automatique : une personne décide.
+- **Suspension** : tu reçois le motif et tu peux contester la décision par le contact de la section 10.
+
 ## 7. Sanctions
 En cas de non-respect de ces règles, ton compte peut être **suspendu ou supprimé**, sans préavis si
 l'abus est grave. Les abus qui relèvent du droit pénal peuvent être signalés aux autorités.

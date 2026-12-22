@@ -7,7 +7,7 @@ import { CHROME, openPage, startSite } from './helpers/browser.mjs';
 import { enter, member, mockBackend } from './helpers/backend.mjs';
 
 const MIN = 4.5;
-const PAGES = [['/hub.html', { verified: true }], ['/ma-page.html', { bio: 'Une bio' }], ['/wake.html', { pill: 'none' }], ['/onboarding.html', { policy_accepted_at: null }], ['/auth.html', null]];
+const PAGES = [['/hub.html', { verified: true }], ['/ma-page.html', { bio: 'Une bio' }], ['/wake.html', { pill: 'none' }], ['/onboarding.html', { policy_accepted_at: null }], ['/auth.html', null], ['/admin-maquette.html', null, '/assets/js/admin-maquette/main.js']];
 const seen = { 'wappity-chemin': 'vu', 'wappity-visite-hub': 'vue', 'wappity-visite-ma-page': 'vue' };
 
 // Place la scène, note les textes visibles (sans ceux qu'un élément fixe recouvre), puis les rend transparents.
@@ -56,11 +56,14 @@ const measure = (png) => `(() => { window.ratios = null; document.adoptedStyleSh
 
 test('textes lisibles sur l’univers (pire pixel)', { skip: !CHROME && 'Chrome ou Chromium absent' }, async (t) => {
   const site = await startSite(t);
-  await Promise.all([[1280, 800, false], [360, 740, true]].map(([width, height, mobile]) => t.test(`${width} px`, async (t) => {
+  // Deux tailles, et les pages en deux groupes : quatre navigateurs en parallèle.
+  const half = Math.ceil(PAGES.length / 2);
+  const runs = [[1280, 800, false], [360, 740, true]].flatMap((size) => [[...size, PAGES.slice(0, half)], [...size, PAGES.slice(half)]]);
+  await Promise.all(runs.map(([width, height, mobile, pages]) => t.test(`${width} px : ${pages.map(([path]) => path).join(' ')}`, async (t) => {
     const page = await openPage(t);
     const { state } = await mockBackend(page, member());
     await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
-    for (const [path, me] of PAGES) {
+    for (const [path, me, module = '/assets/js/fond.js'] of pages) {
       if (me) {
         state.me = member(me);
         await enter(page, site, path, seen, path === '/wake.html' || path === '/onboarding.html' ? '' : undefined);
@@ -71,7 +74,7 @@ test('textes lisibles sur l’univers (pire pixel)', { skip: !CHROME && 'Chrome 
         await page.goto(`${site}${path}`);
         await page.waitFor(`location.pathname === ${JSON.stringify(path)} && document.readyState === "complete"`, path);
       }
-      await page.evaluate(`import('/assets/js/fond.js').then(({ fond }) => { window.fond = fond; window.clear = new CSSStyleSheet();
+      await page.evaluate(`import('${module}').then(({ fond }) => { window.fond = fond; window.clear = new CSSStyleSheet();
         clear.replaceSync('*, *::before, *::after, *::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important }'); window.prepared = true; }); 0`);
       await page.waitFor('window.prepared === true', 'fond');
       await sleep(1200);

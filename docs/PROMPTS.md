@@ -307,6 +307,10 @@ téléphone : elle sera demandée en 4b.
 - L'accueil de l'admin seulement, avec des données marquées « démo », sans connexion à la base :
   panneaux en verre sur l'univers vivant, astrolabe, menu des neuf sections avec leurs objets.
 - Captures à 360, 768, 1280 et 1920 px. Attends la validation d'Eykem avant 4b et 4c.
+- Faite le 22/12 : admin-maquette.html (données inventées). Une fois validée, elle sert de modèle à 4c, puis
+  elle est retirée avec assets/js/admin-maquette/ et assets/css/admin-maquette.css.
+  Avant 4c, prévoir les migrations qui lui manquent : journal des outils (90 jours et totaux anonymes),
+  alertes, présence, motif de suspension montré au membre, historique dans « Ma page » (ARCHITECTURE §8.6).
 
 4b. SÉCURITÉ, avant tout écran qui montre une donnée.
 - Nouvelle migration : is_admin() exige aussi une session de niveau aal2 (auth.jwt() ->> 'aal').
@@ -318,7 +322,7 @@ téléphone : elle sera demandée en 4b.
 - Chaque action d'administration laisse une ligne admin_action, écrite par la base. Repérer les tables que
   l'admin peut encore modifier directement (sources, extraits, énigmes, niveaux, échos…) et les faire passer
   par des fonctions ou des déclencheurs qui journalisent.
-- <meta name="robots" content="noindex, nofollow"> sur les pages admin. Ne pas les citer dans robots.txt :
+- <meta name="robots" content="noindex, nofollow"> sur les pages admin. Retirer /admin/ de robots.txt :
   une page interdite de lecture ne montre pas son noindex.
 - Tests SQL : visiteur, membre et admin en aal1 refusés partout ; admin en aal2 accepté ; admin suspendu
   refusé ; chaque action journalisée.
