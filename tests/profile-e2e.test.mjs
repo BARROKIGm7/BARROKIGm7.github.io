@@ -126,9 +126,17 @@ test('hub et Ma page', { skip: !CHROME && 'Chrome ou Chromium absent', concurren
       const choose = (make) => page.evaluate(`(async () => { const parts = await (${make})(); const list = new DataTransfer();
         list.items.add(new File(parts, 'photo.jpg', { type: 'image/jpeg' })); const input = document.querySelector('#image-file');
         input.files = list.files; input.dispatchEvent(new Event('change', { bubbles: true })); })(); 0`);
-      await click(page, '[name=photo][value=image]');
-      await click(page, '#save');
-      assert.match(await page.evaluate('document.querySelector("#image-error").textContent'), /Choisis une image/);
+      // L'avatar ouvre le choix du fichier : à la souris, avec Entrée, et par « Changer la photo ».
+      await page.send('Page.enable');
+      await page.send('Page.setInterceptFileChooserDialog', { enabled: true });
+      let opened = 0;
+      page.on('Page.fileChooserOpened', () => { opened += 1; });
+      const openedAfter = async (action, label) => { const before = opened; await action(); await new Promise((done) => setTimeout(done, 400)); assert.equal(opened, before + 1, label); };
+      await openedAfter(() => click(page, '.photo-choose'), 'clic sur l’avatar');
+      await openedAfter(async () => { await page.evaluate('document.querySelector("#image-file").focus()'); await press(page, 'Enter'); }, 'Entrée');
+      await openedAfter(() => click(page, '#image-change'), 'Changer la photo');
+      assert.equal(await page.evaluate(`(() => { const file = document.querySelector('#image-file'); const box = (s) => document.querySelector(s).getBoundingClientRect();
+        return file.labels[0].textContent.trim().startsWith('Choisir une photo') && file.tabIndex === 0 && file.offsetWidth <= 1 && box('.photo-icon').height >= 44 && box('#image-change').height >= 44 && document.querySelector('#image-remove').hidden; })()`), true);
 
       await choose(`() => ['<svg xmlns="http://www.w3.org/2000/svg"/>']`);
       await page.waitFor('/PNG, JPEG ou WebP/.test(document.querySelector("#image-error").textContent)', 'faux JPEG refusé');
@@ -142,6 +150,16 @@ test('hub et Ma page', { skip: !CHROME && 'Chrome ou Chromium absent', concurren
         const exif = new TextEncoder().encode('Exif\\0\\0GPSLatitude 46.5197'); const size = exif.length + 2;
         return [jpeg.slice(0, 2), new Uint8Array([0xff, 0xe1, size >> 8, size & 255]), exif, jpeg.slice(2)]; }`);
       await page.waitFor('!document.querySelector("#crop").hidden && document.querySelector("#preview-avatar").src.startsWith("data:")', 'recadrage et aperçu');
+      // Glisser-déposer : hors du bloc, rien ; dessus, l'image est prise.
+      await click(page, '#image-remove');
+      const dropOn = (selector) => page.evaluate(`(async () => { const canvas = document.createElement('canvas'); canvas.width = canvas.height = 300;
+        canvas.getContext('2d').fillRect(0, 0, 300, 300); const blob = await new Promise((done) => canvas.toBlob(done)); const list = new DataTransfer();
+        list.items.add(new File([blob], 'a.png', { type: 'image/png' })); const event = new DragEvent('drop', { dataTransfer: list, bubbles: true, cancelable: true });
+        document.querySelector('${selector}').dispatchEvent(event); window.stopped = event.defaultPrevented; })(); 0`);
+      await dropOn('#edit-bio');
+      await page.waitFor('window.stopped === true && document.querySelector("#crop").hidden', 'hors du bloc');
+      await dropOn('.photo-choose');
+      await page.waitFor('!document.querySelector("#crop").hidden && document.querySelector("#photo-avatar").src.startsWith("data:")', 'image déposée');
       state.failUpload = true;
       await click(page, '#save');
       await page.waitFor('/enregistré, mais pas ta photo/.test(document.querySelector("#edit-status").textContent) && !document.querySelector("#save").disabled', 'panne expliquée');
@@ -188,7 +206,6 @@ test('hub et Ma page', { skip: !CHROME && 'Chrome ou Chromium absent', concurren
           const list = new DataTransfer(); list.items.add(new File([jpeg.slice(0, 2), new Uint8Array([0xff, 0xe1, 0, exif.length + 2]), exif, jpeg.slice(2)], 'a.jpg', { type: 'image/jpeg' }));
           const input = document.querySelector('#image-file'); input.files = list.files; input.dispatchEvent(new Event('change', { bubbles: true }));
         }, 'image/jpeg'); })()`);
-      await click(page, '[name=photo][value=image]');
       await page.waitFor('!document.querySelector("#crop").hidden', 'recadrage');
       await click(page, '#save');
       await page.waitFor('document.querySelector("#edit").hidden', 'enregistré');

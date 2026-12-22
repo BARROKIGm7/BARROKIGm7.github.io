@@ -79,10 +79,11 @@ $('#create-loot').addEventListener('click', () => {
 const crop = { bitmap: null, zoom: $('#crop-zoom'), x: $('#crop-x'), y: $('#crop-y'), canvas: $('#crop-canvas') };
 const fileInput = $('#image-file');
 let savedImage = null;     // adresse locale de l'image déjà enregistrée
+let usePhoto = false;      // la photo, ou le personnage
+let picking = 0;           // numéro du dernier fichier choisi
 let characters = [];
 let platforms = null;      // réponse actuelle au sondage ; null si elle n'a pas pu être lue
 
-const photoChoice = () => form.elements.photo.value;
 const characterChoice = () => form.elements.character?.value || null;
 
 function drawCrop() {
@@ -108,24 +109,47 @@ function setError(input, message) {
   else input.removeAttribute('aria-invalid');
 }
 
-fileInput.addEventListener('change', async () => {
-  const file = fileInput.files[0];
+async function pick(file) {
   if (!file) return;
+  const turn = ++picking;
   setError(fileInput, '');
   let message = imageError(file.size, new Uint8Array(await file.slice(0, 16).arrayBuffer()));
   let bitmap = null;
   if (!message) {
     try { bitmap = await createImageBitmap(file); } catch { message = 'Cette image est illisible. Essaie avec une autre.'; }
   }
-  if (fileInput.files[0] !== file) { bitmap?.close(); return; }   // un autre fichier a été choisi entre-temps
+  if (turn !== picking) { bitmap?.close(); return; }   // un autre fichier a été choisi entre-temps
+  if (message) { fileInput.value = ''; setError(fileInput, message); return; }   // la photo d'avant reste
   dropFile();
-  if (message) { setError(fileInput, message); preview(); return; }
   crop.bitmap = bitmap;
   crop.zoom.value = 1;
   crop.x.value = crop.y.value = 0.5;
   $('#crop').hidden = false;
+  usePhoto = true;
+  clearState(editStatus);
   drawCrop();
   preview();
+}
+fileInput.addEventListener('change', () => pick(fileInput.files[0]));
+// Entrée ouvre le choix du fichier dans tous les navigateurs, sans envoyer le formulaire.
+fileInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); fileInput.click(); } });
+$('#image-change').addEventListener('click', () => fileInput.click());
+
+// Déposer une image sur le bloc. À côté, le navigateur quitterait la page pour l'ouvrir : on l'en empêche.
+const photoZone = $('#photo');
+const overPhoto = (event) => !form.hidden && photoZone.contains(event.target);
+window.addEventListener('dragover', (event) => {
+  if (form.hidden || !event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = overPhoto(event) ? 'copy' : 'none';
+  photoZone.classList.toggle('dropping', overPhoto(event));
+});
+window.addEventListener('dragleave', (event) => { if (!event.relatedTarget) photoZone.classList.remove('dropping'); });
+window.addEventListener('drop', (event) => {
+  photoZone.classList.remove('dropping');
+  if (form.hidden || !event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  if (overPhoto(event)) pick(event.dataTransfer.files[0]);
 });
 for (const slider of [crop.zoom, crop.x, crop.y]) slider.addEventListener('input', () => { drawCrop(); preview(); });
 
@@ -165,10 +189,13 @@ function showUsernameRule() {
 }
 
 $('#image-remove').addEventListener('click', () => {
+  picking += 1;
   dropFile();
-  form.elements.photo.value = 'character';
+  setError(fileInput, '');
+  usePhoto = false;
   preview();
-  showLoading(editStatus, 'Ton image sera supprimée quand tu enregistreras.');
+  $('#image-change').focus();   // le bouton « Retirer » vient de disparaître
+  if (me.has_image) showSuccess(editStatus, 'Ta photo sera supprimée quand tu enregistreras.');
 });
 
 // --- Éditer : personnages, textes, aperçu ----------------------------------------
@@ -183,9 +210,7 @@ function listCharacters() {
 }
 
 function preview() {
-  const useImage = photoChoice() === 'image';
-  $('#image-fields').hidden = !useImage;
-  $('#image-remove').hidden = !me.has_image;
+  $('#image-remove').hidden = !usePhoto;
   $('#edit-bio-count').textContent = `${bio.value.length} / ${BIO_MAX} caractères`;
   $('#edit-about-count').textContent = `${about.value.length} / ${ABOUT_MAX} caractères. Texte simple.`;
   $('#preview-username').textContent = username.value.trim() || '…';
@@ -193,7 +218,9 @@ function preview() {
   $('#preview-about').textContent = about.value.trim();
   $('#preview-listed').textContent = listed.checked ? 'Visible dans Pirates.' : 'Profil caché : toi seul peux voir ta page.';
   const chosen = characters.find(({ id }) => id === characterChoice())?.avatar ?? characterAvatar(me);
-  $('#preview-avatar').src = (useImage && (crop.bitmap ? crop.canvas.toDataURL() : savedImage)) || chosen;
+  const shown = (usePhoto && (crop.bitmap ? crop.canvas.toDataURL() : savedImage)) || chosen;
+  $('#preview-avatar').src = shown;
+  $('#photo-avatar').src = shown;
 }
 form.addEventListener('input', preview);
 form.addEventListener('change', preview);
@@ -216,7 +243,8 @@ async function openEditor() {
   bio.value = me.bio;
   about.value = me.about;
   listed.checked = me.listed;
-  form.elements.photo.value = me.has_image ? 'image' : 'character';
+  picking += 1;
+  usePhoto = me.has_image;
   preview();
   $('#edit-title').focus();
   window.scrollTo(0, 0);
@@ -278,9 +306,8 @@ form.addEventListener('submit', async (event) => {
   const save = $('#save');
   if (save.disabled) return;
   const name = username.value.trim();
-  const useImage = photoChoice() === 'image';
   setError(username, usernameError(name));
-  setError(fileInput, useImage && !crop.bitmap && !me.has_image ? 'Choisis une image, ou reviens à ton personnage.' : '');
+  setError(fileInput, '');
   const missing = platforms && survey.check();
   const invalid = [username, fileInput].find((input) => input.hasAttribute('aria-invalid')) ?? missing;
   if (invalid) { invalid.focus(); return; }
@@ -290,7 +317,7 @@ form.addEventListener('submit', async (event) => {
   showLoading(editStatus, 'Enregistrement…');
   try {
     let blob = null;
-    if (useImage && crop.bitmap) {
+    if (usePhoto && crop.bitmap) {
       try { blob = await encodeImage(); } catch {
         setError(fileInput, 'Ton navigateur n’arrive pas à préparer cette image. Essaie avec une autre, ou garde ton personnage.');
         clearState(editStatus);
@@ -314,7 +341,7 @@ form.addEventListener('submit', async (event) => {
 
     // Le profil est enregistré ; un échec ici se dit, sans prétendre que tout a échoué.
     const problems = [];
-    if (blob || (!useImage && me.has_image)) await saveImage(blob).catch(() => problems.push('ta photo'));
+    if (blob || (!usePhoto && me.has_image)) await saveImage(blob).catch(() => problems.push('ta photo'));
     const answers = survey.answers();
     if (platforms && [...answers].sort().join() !== [...platforms].sort().join()) await saveSurvey(supabase, answers).catch(() => problems.push('ta réponse au sondage'));
 
