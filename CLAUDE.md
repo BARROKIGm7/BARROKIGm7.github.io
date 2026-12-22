@@ -107,6 +107,12 @@ docs/                 ARCHITECTURE, PROMPTS, REFERENCES
   Le site reste sombre ; l'admin suit le mode clair ou sombre du système.
 - Son et mouvement : voir docs/ARCHITECTURE.md §16 — son coupé par défaut, discret, spatialisé,
   jamais indispensable pour comprendre.
+- Guidage : chaque écran guide l'utilisateur. Un Guide discret façon terminal (« > GUIDE : … »)
+  indique le prochain pas ; courte visite à la première entrée dans chaque monde (3 à 5 étapes,
+  passable, mémorisée) ; aucun écran vide sans action proposée ; bouton « ? » sur chaque page et
+  chaque outil (ce que ça fait, limites, cadre légal), au clavier et au toucher ; explication claire
+  avant chaque étape sensible (pilule rouge, portefeuille, publication de NFT, argent réel). Le Guide
+  peut se couper, il est lu par les lecteurs d'écran et respecte le mouvement réduit.
 - Chaque bouton fait quelque chose de réel. Les données de démonstration sont marquées « démo ».
 - Toujours trois états visibles : chargement, succès, erreur (message compréhensible).
 - Commits petits et explicites : `feat:`, `fix:`, `docs:`, `sec:`, `chore:`.

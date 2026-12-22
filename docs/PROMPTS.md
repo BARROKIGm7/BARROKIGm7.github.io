@@ -263,11 +263,19 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
 - Tests SQL : un profil verrouillé est refusé, même appelé depuis la console ; un profil débloqué est
   accepté ; le choix est journalisé.
 - Utilisable au clavier et sur mobile ; trois états visibles (chargement, succès, erreur).
+- Guidage (demande 77, règle dans CLAUDE.md) : poser le Guide réutilisable (« > GUIDE : … », qu'on peut
+  couper, lu par les lecteurs d'écran), la carte « Ton prochain pas » dans le hub, la courte visite de
+  première entrée et le bouton « ? ».
+- Badge « Vérifié » (demande 79, docs/ESPACE-PIRATE.md §4) : calculé par la base, renvoyé par rpc('me'),
+  affiché après l'avatar et le pseudo ; forme propre et texte pour les lecteurs d'écran. Tant que
+  « Confirm email » est désactivé, un email seul ne donne pas le badge. Test SQL : impossible à écrire
+  depuis le navigateur.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : un profil verrouillé ne peut pas être choisi, même depuis la console ; le profil
 choisi apparaît dans le hub et reste modifiable.
 Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 ---
 
@@ -301,6 +309,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 **Vérification** : admin ouvert dans un navigateur, compte de test connecté dans un autre :
 la ligne `login` apparaît en direct. Un compte non admin sur admin/ ne voit aucune donnée.
 Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 **Limite connue** : sans SMTP, Supabase envoie très peu d'emails, parfois seulement aux membres de
 l'équipe du projet. Teste la réinitialisation du mot de passe avec ton propre email.
@@ -331,6 +340,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : `node --test` passe ; trois recettes ouvertes sur un domaine à toi donnent des résultats cohérents.
 Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 ---
 
@@ -360,6 +370,7 @@ marchent en ligne ; aucune erreur CSP dans la console. Dans Supabase, passe la S
 Dans GitHub, active Settings → Security → **Private vulnerability reporting** : le lien de contact de
 `security.txt`, `regles.html` et `confidentialite.html` en dépend.
 Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 **Fin de la version de cette nuit.**
 
@@ -394,6 +405,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 
 **Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 ## Étape 8 — Admin des contenus et import de PDF
 
@@ -415,6 +427,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 
 **Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 ## Étape 9 — Découpage local des PDF
 
@@ -436,6 +449,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 
 **Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 ## Étape 10 — Le Labyrinthe
 
@@ -459,6 +473,8 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
   d'XP) ou bleu (confort, plus sûr), vérifié côté serveur.
 - Profils de pirate (demande 70) : de nouveaux profils se débloquent avec le niveau et les missions ;
   le refus d'un profil verrouillé reste dans la base.
+- Niveaux 6 et 7 (demande 74) : ajoutés à la table levels ; « Ton chemin » passe à 8 étapes, avec les deux
+  lignes écrites par Eykem (les lui demander, ne pas les inventer).
 - Équipage (demande 71) : pas à cette étape ; plus tard, après la mise en ligne, seulement sur
   volontariat et caché par défaut (décision ouverte, liée au classement).
 Termine par : modifié / exécuté / testé / reste à vérifier.
@@ -466,6 +482,7 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 **Ensuite** : saisis toi-même les réponses de `PRIVE-reponses-enigmes.md` dans l'admin, puis publie.
 
 **Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 ## Étape 11 — La Machine complète (une sous-étape à la fois)
 
@@ -512,6 +529,7 @@ passe (crypto.getRandomValues) et testeur ; testeur de regex ; lien CyberChef.
 ```
 
 **Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
 
 ## Étape 12 — Finitions et ouverture
 
@@ -531,6 +549,86 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 
 **Vérification** : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
+
+---
+
+## Phase 2 — L'espace pirate
+
+Après l'étape 12, dans cet ordre : 72, 73, 75, 74, 76, 79. Pour **chaque** étape :
+- **au début**, relire `docs/ESPACE-PIRATE.md` et les captures de `private/inspiration/` (jamais commitées) ;
+- **à la fin**, comparer chaque écran côte à côte avec sa capture (demande 78) et noter les écarts dans
+  le bilan ; les images de comparaison restent dans `private/` ;
+- le guidage de l'écran est en place (Guide, ?, écran jamais vide) ;
+- testé à 360 px, 768 px et 1280 px, en portrait et en paysage ;
+- terminer par : modifié / exécuté / testé / reste à vérifier.
+
+### Phase 2.1 — Les écrans de l'espace pirate (demandes 72 et 78)
+```text
+Phase 2.1 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
+- Barre du bas, Accueil, Fil, Explorer, Personnes à suivre, Collection, Sélecteur, Portefeuille,
+  Recherche et profil d'un membre, selon les fiches. Composants partagés, pas de copie par écran.
+- Base : visibilité publique au choix du membre, coupée par défaut (demande 71, à trancher avant) ;
+  abonnements, activités, cœurs, vues et signalements protégés par RLS ; jamais l'email.
+- Logique pure testée avec node --test : nombres abrégés, notation compacte, variation, temps relatif.
+- Tant que les NFT n'existent pas : écrans vides guidés, ou données marquées « démo ».
+```
+**Vérification** : un membre non volontaire n'apparaît nulle part, même par un appel direct à la base.
+
+### Phase 2.2 — Le serveur Discord (demande 73)
+```text
+Phase 2.2 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
+- Eykem crée le serveur (salons, règles, modération) ; le site y mène depuis le hub et l'espace pirate,
+  dans un nouvel onglet, avec une explication avant de sortir. Aucun widget ni script Discord.
+- Les rôles Discord selon le niveau viendront plus tard.
+```
+**Vérification** : le lien du hub ouvre le bon serveur.
+
+### Phase 2.3 — Connexion avec un portefeuille (demande 75)
+```text
+Phase 2.3 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
+- « Sign in with Web3 » de Supabase pour Ethereum (EIP-4361) : vérifie l'API et les réglages dans la
+  documentation officielle avant de coder. Eykem active le fournisseur, les limites de débit et le CAPTCHA.
+- Un CAPTCHA charge un service externe : montre à Eykem l'effet sur la CSP, la règle « pas de CDN » et
+  confidentialite.html, et attends son accord.
+- Premier passage : « Finaliser ton entrée » (pseudo, règles, 18 ans), comme avec Discord.
+- Avant la signature, le Guide explique ce qu'on signe : pas une transaction, aucun frais, et jamais la
+  phrase secrète. Mets à jour POLICY.md, regles.html et confidentialite.html (adresse publique).
+```
+**Vérification** : essai d'Eykem avec un portefeuille de test ; sans les règles acceptées, aucun accès.
+
+### Phase 2.4 — Création de NFT au niveau 7 (demande 74)
+```text
+Phase 2.4 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
+- Les niveaux 6 et 7 et « Ton chemin » en 8 étapes sont posés à l'étape 10 ; vérifie qu'ils y sont.
+- Brouillons de NFT : la base refuse la création sous le niveau 7. Sous ce niveau, l'écran explique le
+  chemin restant au lieu d'un simple refus.
+```
+**Vérification** : création refusée sous le niveau 7, même depuis la console (test SQL).
+
+### Phase 2.5 — Les NFT, sur le réseau de test (demande 76)
+```text
+Phase 2.5 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures. RÉSEAU DE TEST SEULEMENT.
+- Avant de coder, fais trancher par Eykem : Base ou Polygon (et donc le réseau de test), les règles de prix,
+  la monnaie affichée. Propose un contrat open source reconnu et audité, pas un contrat maison.
+- Avant publication : contrôle de qualité, empreinte SHA-256, empreinte visuelle anti-copie, validation
+  par l'admin ; le tout gardé dans Supabase avec un registre chaîné vérifiable.
+- Ventes de portefeuille à portefeuille : le site ne détient jamais l'argent ni aucune clé.
+- Le Guide explique frais, risque de perte et caractère définitif avant chaque signature ; bandeau
+  « Réseau de test, aucune valeur réelle ».
+- Réseau principal : interdit sans l'avis écrit d'un juriste ET l'accord explicite d'Eykem.
+```
+**Vérification** : publication, vente et variation de prix sur le réseau de test ; image copiée signalée ;
+registre modifié à la main détecté.
+
+### Phase 2.6 — Badge « Certifié » et avatar personnalisé (demande 79)
+```text
+Phase 2.6 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
+- « Certifié » : accordé et retiré par l'admin, journalisé, affiché partout où un membre apparaît.
+- Avatar envoyé par le membre : recompressé, métadonnées effacées, taille limitée, invisible des autres
+  tant que l'admin ne l'a pas validé ; contrôles refaits côté Supabase, pas seulement dans le navigateur.
+```
+**Vérification** : un badge ne peut pas être forgé depuis le navigateur ; un avatar non validé reste privé.
 
 ---
 
