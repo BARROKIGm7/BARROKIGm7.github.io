@@ -30,7 +30,7 @@ test('carte du profil toujours visible', { skip: !CHROME && 'Chrome ou Chromium 
         await scroll(y);
         if (tall && y < start + full) continue;
         await is(`['#avatar', '#username', '#badge', '#pill'].every((s) => { const b = document.querySelector(s).getBoundingClientRect(); return b.top >= 0 && b.bottom <= 70 && b.left >= 0 && b.right <= innerWidth; })`, `${path} : identité visible à ${y}`);
-        assert.equal(await page.evaluate('document.documentElement.scrollHeight'), total, 'rien ne saute');
+        assert.equal(await page.evaluate('document.documentElement.scrollHeight'), total, `${path} : rien ne saute à ${y}`);
       }
       await is(`${box('.profile')}.height <= 64 && ${box('.profile')}.top >= 0`, `${path} : barre de 64 px au plus`);
       await is(`${box('.profile')}.right <= ${box('.sound')}.left || ${box('.profile')}.bottom <= ${box('.sound')}.top`, `${path} : le bouton du son reste libre`);

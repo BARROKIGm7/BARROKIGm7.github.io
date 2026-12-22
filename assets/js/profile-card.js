@@ -14,7 +14,7 @@ export function mountProfileCard() {
   function place() {
     const top = parseFloat(getComputedStyle(document.body).paddingTop) + GAP;   // encoche comprise
     const stuck = card.classList.contains('stuck');
-    if (!stuck) full = card.offsetHeight;
+    if (!stuck) full = card.getBoundingClientRect().height;   // sans arrondi : rien ne saute d'un pixel
     // Carte plus haute que l'écran (téléphone couché) : elle attend d'y tenir, pour rester lisible en entier.
     const wait = Math.max(0, full - (window.innerHeight - top));
     const box = slot.getBoundingClientRect();

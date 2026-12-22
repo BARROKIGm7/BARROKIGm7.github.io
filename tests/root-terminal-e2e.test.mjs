@@ -20,7 +20,7 @@ test('terminal de ROOT', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
         new MutationObserver(() => { const now = span.textContent; if (now.length === 1 && before.length === 0) starts.push(performance.now()); before = now; heights.add(document.querySelector('#path').offsetHeight); })
           .observe(span, { childList: true, characterData: true, subtree: true });
         document.querySelector('.root-terminal').scrollIntoView({ block: 'center' }); })()`);
-      await sleep(17500);
+      for (const count of [1, 2]) await page.waitFor(`starts.length >= ${count}`, `départ ${count}`);   // 20 s au plus chacun
       const turns = JSON.parse(await page.evaluate('JSON.stringify(starts.slice(1).map((at, i) => at - starts[i]))'));
       t.diagnostic(`durée des tours : ${turns.map((turn) => `${(turn / 1000).toFixed(1)} s`).join(', ')}`);
       assert.ok(turns.length >= 1 && turns.every((turn) => turn > 6700 && turn < 11000), `tours : ${turns}`);
