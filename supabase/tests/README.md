@@ -8,7 +8,7 @@ Décodage obligatoire pour une théorie, aucune réponse d'énigme, renouvelleme
 `40_profils.sql` vérifie 62 règles des profils : personnage verrouillé, textes, badge, image dans son seul dossier.
 `50_pseudos.sql` vérifie 41 règles : version des règles, pseudos (format, réservés, 30 jours), personnage vide.
 `60_echos_personnage.sql` vérifie 8 règles des titres « personnage » parmi les échos.
-`70_mentions_pseudos.sql` vérifie 11 règles : « modo » en mot entier (Modou est libre), mention des livres sous les échos.
+`70_mentions_pseudos.sql` vérifie 21 règles : « modo » en mot entier (Modou est libre), mention des livres, statut des échos (seuls les validés flottent), texte modifié revérifié.
 `80_confirmation_18_ans.sql` vérifie 10 règles : date de confirmation des 18 ans, jamais inventée ni modifiable à la main.
 Les réponses utilisées ici sont des réponses de test, jamais celles des vraies énigmes.
 
@@ -41,5 +41,5 @@ puis 30 lignes `OK` puis `TOUS LES TESTS DU SONDAGE PASSENT`,
 puis 62 lignes `OK` puis `TOUS LES TESTS DES PROFILS PASSENT`,
 puis 41 lignes `OK` puis `TOUS LES TESTS DES PSEUDOS PASSENT`,
 puis 8 lignes `OK` puis `TOUS LES TESTS DES TITRES PASSENT`,
-puis 11 lignes `OK` puis `TOUS LES TESTS DES MENTIONS PASSENT`,
+puis 21 lignes `OK` puis `TOUS LES TESTS DES MENTIONS PASSENT`,
 puis 10 lignes `OK` puis `TOUS LES TESTS DES 18 ANS PASSENT`.

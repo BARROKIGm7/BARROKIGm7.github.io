@@ -69,6 +69,7 @@ insert into public.echos (texte, partie, fragment_id, couche, public) values
  ('ECHO-PUBLIC surface', 'eveil', 'test-echo-f1', 0, true);
 insert into public.echos (texte, partie, actif) values ('ECHO-ETEINT', 'wappity', false);
 insert into public.echos (texte, partie) values ('   ECHO-MEMBRES    seulement ', 'wappity');
+update public.echos set statut = 'valide' where statut = 'propose';   -- depuis 0009, un nouvel écho attend la validation
 select pg_temp.check(exists (select 1 from public.echos where texte = 'ECHO-MEMBRES seulement'), 'espaces en trop nettoyés');
 select pg_temp.expect_error($$insert into public.echos (texte, partie, fragment_id, couche) values ('affirmation seule', 'eveil', 'test-echo-f2', 1)$$,
                             'théorie : l''affirmation seule ne flotte pas');

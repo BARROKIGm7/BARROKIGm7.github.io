@@ -264,8 +264,9 @@ Fonctions appelables depuis le site : `username_available`, `me`, `accept_policy
 **Les échos** (`supabase/migrations/0004_echos.sql`, 38 vérifications dans `20_echos.sql`) :
 - `echos` : `texte` (2 à 90 caractères, unique sans tenir compte de la casse), `partie`
   (`eveil`, `personnage` ou `wappity`), `mention` (0009 : le livre, affiché sous la phrase), `fragment_id` + `couche` (la couche d'extrait dont vient la phrase,
-  obligatoire pour `eveil`, interdite pour `wappity`), `public`, `actif`.
-- Règles vérifiées par la base : une phrase ne vient que d'une source WAKE_UP (type `eveil`) ;
+  obligatoire pour `eveil`, interdite pour `wappity`), `public`, `actif`, et depuis 0009 `statut` (`propose` par défaut, `valide`, `refuse`), `livre`, `page`, `texte_origine`.
+- **Seul un écho `valide` et `actif` flotte.** Eykem valide dans l'admin (étape 4).
+- Règles vérifiées à l'ajout et à chaque modification du texte par la base : une phrase ne vient que d'une source WAKE_UP (type `eveil`) ;
   une source `theorie` ne flotte que par son Décodage (couche 2 ou 3) ; un écho qui contient une
   réponse d'énigme est refusé, et ceux qui en contiendraient une nouvelle sont éteints quand l'admin
   enregistre des réponses. Une couche supprimée emporte ses échos.
@@ -459,8 +460,10 @@ Le fond de toutes les pages de compte (`auth`, `onboarding`, `wake`, `hub`, `ma-
   WAKE_UP vert, personnage cyan, wappity blanc cassé. Dessinés sur des toiles, jamais en HTML. Si la
   base ne répond pas, nos mots de secours prennent le relais.
 - **D'où viennent les phrases** : `python3 tools/extraire_echos.py`, sur l'ordinateur d'Eykem, lit les PDF
-  du dossier (ignorés par git) et écrit ses propositions dans `private/echos-a-valider.md`. **Rien ne flotte
-  sans la case cochée par Eykem** : seules les lignes `[x]` passent dans `private/echos-generes.sql`.
+  du dossier (ignorés par git) et écrit `private/echos-generes.sql`, qui range toutes les phrases dans la
+  base avec le statut `propose`. **Rien ne flotte sans la validation d'Eykem dans l'admin.** Relancer ne
+  touche jamais un écho déjà en base : un refusé ou un modifié n'est pas reproposé (`texte_origine`).
+  `private/echos-a-valider.md` est une simple copie de lecture.
 - **Droits d'auteur** (le site est public), déclarés livre par livre dans `private/echos-sources.json` :
   texte libre (domaine public, licence qui le permet, écrit par Eykem) → citations exactes ; livre protégé →
   aucune phrase copiée, des idées réécrites pour WAPPπY, sans aucune suite de 5 mots du livre (vérifié par

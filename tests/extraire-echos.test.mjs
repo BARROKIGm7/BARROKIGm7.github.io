@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -29,7 +29,7 @@ const filler = Array.from({ length: 6 }, (_, i) => `Remplissage sans interet par
 const LIBRE = { motif: 'recueil libre', id: 'recueil-libre', mode: 'citations', nature: 'savoir', droits: 'domaine_public', titre: 'Recueil libre', auteur: 'Ancien', annee: 1890 };
 const ROMAN = { motif: 'roman protege', id: 'roman-protege', mode: 'idees', nature: 'savoir', droits: 'protege', titre: 'Roman protégé', auteur: 'Vivant' };
 
-test('échos : droits, idées réécrites, cases à cocher', { skip }, async (t) => {
+test('échos : droits, idées réécrites, tout en « propose »', { skip }, async (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'wappity-echos-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   mkdirSync(join(folder, 'private', 'pdfs'), { recursive: true });
@@ -38,7 +38,6 @@ test('échos : droits, idées réécrites, cases à cocher', { skip }, async (t)
   const save = (name, value) => writeFileSync(at(name), typeof value === 'string' ? value : JSON.stringify(value));
   const read = (name) => readFileSync(at(name), 'utf8');
   const run = () => spawnSync('python3', [TOOL, '--dossier', folder], { encoding: 'utf8' });
-  const tick = (text) => save('echos-a-valider.md', read('echos-a-valider.md').replace(`- [ ] ${text}`, `- [x] ${text}`));
 
   let result = run();
   assert.equal(result.status, 1);
@@ -59,48 +58,31 @@ test('échos : droits, idées réécrites, cases à cocher', { skip }, async (t)
   save('echos-choisis.json', { 'roman-protege': ['Lever les yeux aide parfois à trouver sa route.', 'Il regarda longtemps la grande étoile, puis partit.', 'x'.repeat(91), 'Une idée « entre guillemets » qui ferait croire à une citation.'] });
   save('echos-exclus.txt', '# commentaire\nLe rêve éclaire ce que la conscience ignore.\n');
 
-  // 1. Premier passage : des propositions, rien de coché, aucun ajout dans le SQL.
+  // 1. Toutes les propositions, et seulement elles.
   result = run();
   assert.equal(result.status, 0, result.stderr);
   const list = read('echos-a-valider.md');
-  for (const kept of ["- [ ] L'inconscient parle toujours par symboles. — Ancien, Recueil libre (1890), p. 1", "L'homme cherche la lumière dans son ombre la plus profonde.",
-    '- [ ] Lever les yeux aide parfois à trouver sa route. — inspiré de Roman protégé, Vivant', '- [ ] Les registres du processeur', '- [ ] Organisation de la mémoire']) assert.ok(list.includes(kept), kept);
+  for (const kept of ["- L'inconscient parle toujours par symboles. — Ancien, Recueil libre (1890), p. 1", "L'homme cherche la lumière dans son ombre la plus profonde.",
+    '- Lever les yeux aide parfois à trouver sa route. — inspiré de Roman protégé, Vivant', '- Les registres du processeur', '- Organisation de la mémoire']) assert.ok(list.includes(kept), kept);
   for (const refused of ['Il dépend', 'mercure', 'perroquets', '@', 'fourneau', 'Voyez', 'page suivante', 'Carré', 'Quel secret', 'berger', 'grande étoile', 'guillemets', 'xxx', 'Exercices', '0x2A', 'La pile', 'bien gardé', 'dans chaque secret', 'Le rêve']) assert.ok(!list.includes(refused), refused);
-  assert.ok(!list.includes('[x] '), 'rien n’est coché d’avance');
-  assert.ok(!read('echos-generes.sql').includes('insert into'), 'rien ne flotte sans case cochée');
   assert.match(result.stdout, /5 mots de suite viennent du livre : regarda longtemps la grande etoile/);
   assert.match(result.stdout, /jaune\.pdf : 0 — théorie/);
   assert.match(result.stdout, /mystere\.pdf : 0 — source inconnue/);
   assert.ok(!(result.stdout + result.stderr).includes('perroquets'), 'une réponse privée n’est jamais affichée');
 
-  // 2. Trois cases cochées : elles seules sortent, et la fiche du livre protégé ne dit que titre et auteur.
-  for (const text of ["L'inconscient parle", 'Lever les yeux', 'Les registres']) tick(text);
-  assert.match(run().stdout, /3 cochées/);
+  // 2. Le SQL : tout en « propose », avec livre et page ; la fiche du livre protégé ne dit que titre et auteur.
   const sql = read('echos-generes.sql');
-  const inserted = sql.slice(sql.indexOf('-- 2.'));
-  for (const text of ["L''inconscient parle toujours par symboles.", "'inspiré de Roman protégé, Vivant'", "'clic', 'Roman protégé, de Vivant.')", "('Les registres du processeur')"]) assert.ok(inserted.includes(text), text);
-  for (const text of ['ombre la plus profonde', 'Organisation', 'berger']) assert.ok(!inserted.includes(text), text);
+  for (const text of ["('L''inconscient parle toujours par symboles.', 1::integer)", "'inspiré de Roman protégé, Vivant', 'Roman protégé', r.page, 'propose'", "'clic', 'Roman protégé, de Vivant.')", "('Les registres du processeur', ", "ombre la plus profonde"]) assert.ok(sql.includes(text), text);
+  for (const text of ["'valide'", 'update public.echos', 'delete from', 'berger', 'perroquets', 'Le rêve']) assert.ok(!sql.includes(text), text);
   if (process.env.ECHOS_SQL) writeFileSync(process.env.ECHOS_SQL, sql);
 
-  // 3. Les coches survivent ; une retouche qui recopie le livre est refusée ; une phrase exclue disparaît.
-  save('echos-a-valider.md', read('echos-a-valider.md').replace('Lever les yeux aide parfois à trouver sa route.', 'Il regarda longtemps la grande étoile et partit.'));
-  save('echos-exclus.txt', 'Les registres du processeur\n');
-  result = run();
-  assert.match(result.stdout, /1 cochées/);
-  assert.match(read('echos-a-valider.md'), /- \[ \] Il regarda longtemps.*REFUSÉ : 5 mots/);
-  assert.match(read('echos-generes.sql'), /actif = false[\s\S]*'les registres du processeur'/);
-  assert.ok(!read('echos-generes.sql').includes("('Les registres du processeur')"));
+  // 3. La copie de lecture n'est jamais relue.
+  save('echos-a-valider.md', '- [x] Une phrase ajoutée à la main. — inspiré de Roman protégé, Vivant\n');
+  run();
+  assert.equal(read('echos-a-valider.md'), list);
+  assert.equal(read('echos-generes.sql'), sql);
 
-  // 4. PDF absent : la liste cochée n'est pas perdue.
-  const before = read('echos-a-valider.md');
-  renameSync(at('pdfs/libre.pdf'), join(folder, 'ailleurs.bak'));
-  result = run();
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /recueil-libre/);
-  assert.equal(read('echos-a-valider.md'), before);
-  renameSync(join(folder, 'ailleurs.bak'), at('pdfs/libre.pdf'));
-
-  // 5. Déclarations impossibles.
+  // 4. Déclarations impossibles.
   for (const [source, reason] of [[{ ...ROMAN, mode: 'citations' }, /protégé ne peut pas être cité/], [{ ...LIBRE, nature: 'theorie' }, /théorie reste en mode/], [{ ...LIBRE, mode: 'tout' }, /inconnus/]]) {
     save('echos-sources.json', [source]);
     result = run();
@@ -113,6 +95,6 @@ test('échos : droits, idées réécrites, cases à cocher', { skip }, async (t)
 
 test('échos : tout reste dans private/, ignoré par git', { skip }, () => {
   const root = new URL('..', import.meta.url).pathname;
-  const files = ['private/echos-generes.sql', 'private/echos-a-valider.md', 'private/echos-a-valider.md.bak', 'private/echos-choisis.json', 'private/pdfs/x.pdf'];
+  const files = ['private/echos-generes.sql', 'private/echos-a-valider.md', 'private/echos-choisis.json', 'private/pdfs/x.pdf'];
   assert.equal(execFileSync('git', ['check-ignore', ...files], { cwd: root, encoding: 'utf8' }).trim().split('\n').length, files.length);
 });

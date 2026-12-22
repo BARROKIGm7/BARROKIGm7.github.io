@@ -309,9 +309,18 @@ update public.profiles set role = 'admin' where username = 'TON_PSEUDO';
 - Journal : 100 derniers événements depuis la vue activity_feed, puis temps réel avec un channel
   postgres_changes sur les INSERT de public.activity_log ; pseudos via un cache ; filtres.
 - Tableau de bord : comptes, actifs aujourd'hui, pilules rouges / bleues, énigmes résolues.
-- Échos (table echos, migration 0004) : liste avec recherche, ajout (nos mots, ou une phrase liée à
-  la couche d'un extrait WAKE_UP), éteindre ou rallumer, rendre public ou non. Les refus de la base
-  (théorie sans Décodage, réponse d'énigme, doublon, plus de 90 caractères) sont expliqués en clair.
+- Écran « Échos » (table echos, migrations 0004 et 0009) : c'est ici qu'Eykem valide, plus dans un fichier.
+  Liste des propositions : la phrase, sa mention « inspiré de », le livre et la page. Boutons Valider,
+  Refuser et Modifier le texte ; filtres par livre et par statut (propose, valide, refuse), recherche ;
+  cases pour valider ou refuser plusieurs lignes à la fois, avec le nombre de lignes avant de confirmer.
+  Aussi : ajout (nos mots, ou une phrase liée à la couche d'un extrait WAKE_UP), éteindre ou rallumer,
+  rendre public ou non. Les refus de la base (théorie sans Décodage, réponse d'énigme, doublon, plus de
+  90 caractères) sont expliqués en clair, ligne par ligne : une ligne refusée ne bloque pas les autres.
+  Nouvelle migration : fonctions security definer admin_list_echos, admin_review_echos(p_ids, p_statut) et
+  admin_edit_echo(p_id, p_texte), qui commencent par _require_admin() et écrivent chacune dans le journal
+  (admin_action : action et numéros, jamais le texte) ; retirer ensuite à authenticated l'écriture directe
+  dans echos, pour que rien ne se fasse sans journal. Tests SQL : membre et visiteur refusés, chaque action
+  journalisée, réponse d'énigme refusée à la modification, écho refusé jamais reproposé par l'outil.
 - Images de profil signalées (demande 89) : file des signalements, retrait de l'image du bucket « avatars ».
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```

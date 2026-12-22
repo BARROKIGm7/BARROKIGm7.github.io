@@ -2,10 +2,11 @@
 """Échos : prépare les phrases courtes qui flottent dans le fond du site. Rien ne flotte sans l'accord d'Eykem.
 
 Usage, sur cet ordinateur, sans connexion :
-  1. python3 tools/extraire_echos.py      écrit les propositions dans private/echos-a-valider.md
-  2. Eykem coche [x] ce qu'il garde
-  3. python3 tools/extraire_echos.py      écrit private/echos-generes.sql avec les lignes cochées seulement
-Relancer ne perd jamais une coche. L'ancienne liste est gardée dans private/echos-a-valider.md.bak.
+  1. python3 tools/extraire_echos.py      écrit private/echos-generes.sql
+  2. Eykem lance ce SQL dans Supabase : toutes les phrases y entrent avec le statut « propose »
+  3. Eykem les valide, les refuse ou les modifie dans l'admin (étape 4). Seules les validées flottent.
+Relancer ne change jamais un écho déjà en base : un refusé n'est pas reproposé, un modifié non plus.
+private/echos-a-valider.md est une simple copie de lecture : rien n'y est relu.
 
 Le site est public. Chaque PDF déclaré dans private/echos-sources.json a donc un mode :
 - citations : phrases recopiées telles quelles. Seulement si le texte est libre (droits « domaine_public »,
@@ -222,9 +223,7 @@ def mention(source):
 
 
 def check_item(source, text, book, answers):
-    """Raison du refus d'une phrase choisie ou retouchée, ou chaîne vide."""
-    if ' — ' in text or '\n' in text:
-        return 'tiret long : il sépare la phrase de sa mention'
+    """Raison du refus d'une phrase choisie, ou chaîne vide."""
     if not is_safe(text, answers):
         return 'mot interdit, code ou réponse privée'
     if source['mode'] == 'titres':
@@ -251,81 +250,56 @@ def quote(text):
     return 'null' if text is None else "'" + text.replace("'", "''") + "'"
 
 
-LINE = re.compile(r'^\s*[-*]\s*\[\s*([xX]?)\s*\]\s*(.+?)(?:\s+—\s+(.*))?\s*$')
-
-
-def read_choices(path):
-    """Lignes de la liste : {source: {phrase comparable: (cochée, phrase)}}."""
-    choices, current = {}, None
-    for line in path.read_text('utf-8').splitlines() if path.is_file() else []:
-        heading = re.match(r'^##\s+([a-z0-9-]{3,64})\b', line)
-        if heading:
-            current = heading[1]
-        elif current and (match := LINE.match(line)):
-            choices.setdefault(current, {})[plain(match[2])] = (bool(match[1]), match[2])
-    return choices
-
-
 def to_markdown(proposals):
-    out = ['# Échos à valider', '',
-           'Mets un `x` dans la case de chaque phrase que tu gardes : `- [x]`. Une case vide ne flotte jamais.',
-           'Tu peux corriger une phrase : elle sera revérifiée. Ne touche pas aux lignes qui commencent par `##`.',
-           'Ensuite : `python3 tools/extraire_echos.py`, puis lance `private/echos-generes.sql` dans Supabase.', '']
+    out = ['# Échos proposés : copie de lecture', '',
+           'Ce fichier est réécrit à chaque passage de `tools/extraire_echos.py`. Le modifier ne change rien.',
+           'La validation se fait dans l’admin, écran « Échos ».', '']
     kinds = {'citations': 'citations exactes, texte libre', 'idees': 'idées réécrites, livre protégé', 'titres': 'titres seulement'}
     for source, items in proposals:
-        out += [f"## {source['id']} : {source['titre']}, {source['auteur']} ({kinds[source['mode']]})", '']
+        out += [f"## {source['titre']}, {source['auteur']} ({kinds[source['mode']]})", '']
         for item in items:
-            note = mention(source) or source['titre']
-            page = f", p. {item['page']}" if item.get('page') and source['mode'] == 'citations' else ''
-            page += f" (REFUSÉ : {item['refus']})" if item.get('refus') else ''
-            out.append(f"- [{'x' if item['kept'] else ' '}] {item['texte']} — {note}{page}")
+            page = f", p. {item['page']}" if item.get('page') else ''
+            out.append(f"- {item['texte']} — {mention(source) or source['titre']}{page}")
         out.append('')
     return '\n'.join(out)
 
 
-def to_sql(proposals, excluded):
-    """Lignes cochées seulement. Ce qui n'est plus validé est éteint (actif = false), jamais effacé."""
-    kept = [(source, item) for source, items in proposals for item in items if item['kept']]
-    off = sorted({item['texte'] for _, items in proposals for item in items if not item['kept']} | excluded)
-    floating = [item['texte'] for source, item in kept if source['mode'] != 'titres']
-
-    def texts(values):
-        return 'array[' + ', '.join(quote(value.lower()) for value in values) + ']::text[]'
+def to_sql(proposals):
+    """Toutes les phrases, en « propose ». Un écho déjà en base n'est jamais modifié."""
     out = ["-- Généré par tools/extraire_echos.py. PRIVÉ : ne jamais commiter ni publier ce fichier.",
            "-- À lancer dans Supabase > SQL Editor, après 0009_mentions_pseudos.sql. Peut être relancé.",
-           f"-- {len(kept)} échos validés par Eykem. Rien n'est effacé : ce qui n'est plus validé est seulement éteint.",
-           "-- La base refuse toute phrase qui contiendrait une réponse d'énigme.", 'begin;', '',
-           "-- 1. Éteindre les phrases tirées des PDF qui ne sont pas, ou plus, validées.",
-           f"update public.echos set actif = false\n where actif and partie = 'eveil' and fragment_id like 'echos-%'\n   and not (lower(texte) = any ({texts(floating)}));",
-           f"update public.echos set actif = false\n where actif and partie in ('eveil', 'personnage') and lower(texte) = any ({texts(off)});", '']
+           f"-- {sum(len(items) for _, items in proposals)} propositions. Rien ne flotte avant la validation d'Eykem dans l'admin.",
+           "-- Un écho déjà en base, proposé, validé, refusé ou modifié, n'est jamais touché.",
+           "-- La base refuse toute phrase qui contiendrait une réponse d'énigme.", 'begin;', '']
     for source, items in proposals:
-        rows = [item for item in items if item['kept']]
-        if not rows:
+        if not items:
             continue
         label, fragment = source['id'], f"echos-{source['id']}"
         awake = source['mode'] != 'titres'
-        out.append(f"-- 2. {label} : {len(rows)} ({source['mode']})")
+        out.append(f"-- {label} : {len(items)} ({source['mode']})")
         if awake:
             out.append("insert into public.sources (id, title, author, year, world, kind, nature, rights) values\n"
                        f"  ({quote(label)}, {quote(source['titre'])}, {quote(source['auteur'])}, {source.get('annee') or 'null'}, 'eveil', 'eveil', {quote(source['nature'])}, {quote(source['droits'])})\n"
                        "on conflict (id) do update set rights = excluded.rights;")
             out.append("insert into public.fragments (id, source_id, position, title, published) values\n"
                        f"  ({quote(fragment)}, {quote(label)}, 999, {quote(source['titre'])}, true)\n"
-                       "on conflict (id) do update set title = excluded.title, published = true;")
+                       "on conflict (id) do update set title = excluded.title;")
             out.append("insert into public.fragment_layers (fragment_id, n, pill_min, level_min, reveal, body) values\n"
                        f"  ({quote(fragment)}, 1, 'red', 0, 'clic', {quote(card(source))})\n"
                        "on conflict (fragment_id, n) do update set body = excluded.body;")
-        values = ',\n'.join(f"    ({quote(item['texte'])})" for item in rows)
-        target = f"'eveil', {quote(fragment)}, 1::smallint, {quote(mention(source))}" if awake else "'personnage', null, null::smallint, null"
-        out.append('do $echos$\ndeclare\n  r record; v_refused integer := 0;\nbegin\n'
-                   f"  for r in select * from (values\n{values}\n  ) as v (texte) loop\n    begin\n"
-                   f"      insert into public.echos (texte, partie, fragment_id, couche, mention) values (r.texte, {target})\n"
-                   "      on conflict (lower(texte)) do update set actif = true, mention = excluded.mention\n"
-                   "        where echos.partie = excluded.partie and echos.fragment_id is not distinct from excluded.fragment_id;\n"
+        values = ',\n'.join(f"    ({quote(item['texte'])}, {item.get('page') or 'null'}::integer)" for item in items)
+        target = f"'eveil', {quote(fragment)}, 1, {quote(mention(source))}" if awake else "'personnage', null, null, null"
+        out.append('do $echos$\ndeclare\n  r record; v_new integer := 0; v_known integer := 0; v_refused integer := 0;\nbegin\n'
+                   f"  for r in select * from (values\n{values}\n  ) as v (texte, page) loop\n"
+                   "    if exists (select 1 from public.echos e where lower(r.texte) in (lower(e.texte), lower(e.texte_origine))) then\n"
+                   "      v_known := v_known + 1;\n      continue;\n    end if;\n    begin\n"
+                   "      insert into public.echos (texte, partie, fragment_id, couche, mention, livre, page, statut)\n"
+                   f"      values (r.texte, {target}, {quote(source['titre'])}, r.page, 'propose');\n"
+                   "      v_new := v_new + 1;\n"
                    "    exception when raise_exception or check_violation then v_refused := v_refused + 1;   -- le texte refusé n'est pas affiché\n"
                    "    end;\n  end loop;\n"
-                   f"  raise notice '{label} : {len(rows)} validés, % refusés par la base', v_refused;\nend $echos$;\n")
-    out.append("commit;\n\nselect partie, count(*) as echos from public.echos where actif group by partie order by partie;\n")
+                   f"  raise notice '{label} : % proposés, % déjà connus, % refusés par la base', v_new, v_known, v_refused;\nend $echos$;\n")
+    out.append("commit;\n\nselect livre, statut, count(*) as echos from public.echos where livre is not null group by livre, statut order by livre, statut;\n")
     return '\n'.join(out)
 
 
@@ -360,8 +334,7 @@ def main():
     except (ValueError, AttributeError) as error:
         sys.exit(f'{config.name} ou {picked.name} : {error}')
     banned = private / 'echos-exclus.txt'
-    excluded = {line.strip() for line in banned.read_text('utf-8').splitlines() if line.strip() and not line.startswith('#')} if banned.is_file() else set()
-    excluded_keys = {plain(text).strip(' .!…') for text in excluded}
+    excluded_keys = {plain(line).strip(' .!?…') for line in banned.read_text('utf-8').splitlines() if line.strip() and not line.startswith('#')} if banned.is_file() else set()
 
     answers = private_answers(options.dossier / 'PRIVE-reponses-enigmes.md')
     pdfs = sorted(path for path in options.dossier.rglob('*') if path.suffix.lower() == '.pdf' and path.is_file()
@@ -369,7 +342,7 @@ def main():
     if not pdfs:
         sys.exit(f'Aucun PDF dans {options.dossier}. Dépose-les dans {private / "pdfs"} (ignoré par git), puis relance.')
 
-    choices, proposals, seen, done = read_choices(listing), [], set(), set()
+    proposals, seen, done = [], set(), set()
     print(f'{len(pdfs)} PDF trouvés')
     with ThreadPoolExecutor(4) as pool:                    # pdftotext travaille en parallèle
         reading = {pdf: pool.submit(read_pages, pdf) for pdf in pdfs}
@@ -410,16 +383,13 @@ def main():
             found = {'citations': sentences, 'titres': titles}.get(mode, lambda *_: [])(clean, answers)
             wanted = [{'texte': text, 'page': page} for page, text in found if page in allowed]
         candidates = [item if isinstance(item, dict) else {'texte': item} for item in wanted]
-        known = {plain(item['texte']) for item in candidates}
-        candidates += [{'texte': text} for key, (_, text) in choices.get(source_key, {}).items() if key not in known]   # retouches d'Eykem
         items, refused = [], []
 
         def page_text(number):                              # une phrase peut finir sur la page suivante
             text = '\n'.join('\n'.join(lines) for lines in clean[number - 1:number + 1])
             return f" {' '.join(words(re.sub(r'(\w)[-‐]\n\s*', r'\1', text)))} "
         for item in candidates:
-            key = plain(item['texte'])
-            bare = key.strip(' .!?…')
+            bare = plain(item['texte']).strip(' .!?…')
             if bare in seen or bare in excluded_keys:
                 continue
             why = check_item(source, item['texte'], book, answers)
@@ -427,34 +397,23 @@ def main():
                 why = f"pas à la page {item['page']}"
             if why:
                 refused.append((item['texte'], why))
-                if key not in known and 'réponse' not in why:     # retouche d'Eykem : gardée dans la liste, décochée, pour être corrigée
-                    items.append({'texte': item['texte'], 'kept': False, 'refus': why})
                 continue
             seen.add(bare)
-            items.append({**item, 'kept': choices.get(source_key, {}).get(key, (False,))[0]})
+            items.append(item)
         proposals.append((source, items))
-        print(f"  {name} : {len(items)} {mode} proposés, {sum(item['kept'] for item in items)} cochés (source {source_key})")
+        print(f"  {name} : {len(items)} {mode} proposés (source {source_key})")
         for text, why in refused:
             print(f"    refusé : {'(texte masqué)' if 'réponse' in why else text} — {why}")
         if mode == 'idees' and not items:
             print('    idées à écrire dans private/echos-choisis.json')
 
-    silent = {source['id'] for source in extra + KNOWN if source['mode'] == 'rien'}
-    lost = [name for name, lines in choices.items() if name not in done | silent and any(kept for kept, _ in lines.values())]
-    if lost:
-        sys.exit(f"Rien n'est écrit : des lignes sont cochées pour {', '.join(lost)}, mais son PDF n'a pas été lu. Remets le PDF, ou retire ces lignes.")
     if not any(items for _, items in proposals):
         sys.exit('Aucune proposition : rien n’est écrit.')
-    if listing.is_file():
-        shutil.copy2(listing, listing.with_suffix('.md.bak'))
     listing.write_text(to_markdown(proposals), 'utf-8')
-    output.write_text(to_sql(proposals, excluded), 'utf-8')
+    output.write_text(to_sql(proposals), 'utf-8')
     for path in (listing, output):
         path.chmod(0o600)
-    kept = sum(item['kept'] for _, items in proposals for item in items)
-    print(f'\n{sum(len(items) for _, items in proposals)} propositions dans {listing}\n{kept} cochées, écrites dans {output}')
-    if not kept:
-        print('Aucune case cochée : le SQL n’ajoute rien, il éteint seulement les anciennes phrases tirées des PDF.')
+    print(f'\n{sum(len(items) for _, items in proposals)} propositions écrites dans {output}\nCopie à lire : {listing}')
 
 
 if __name__ == '__main__':

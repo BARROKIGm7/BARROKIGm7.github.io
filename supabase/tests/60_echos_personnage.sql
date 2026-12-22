@@ -21,7 +21,7 @@ insert into public.enigme_secrets (enigme_id, salt, answer_hashes)
 values ('enigme-titres', 'sel', array[encode(extensions.digest('sel' || public._normalize_answer('mot interdit'), 'sha256'), 'hex')])
 on conflict (enigme_id) do update set salt = excluded.salt, answer_hashes = excluded.answer_hashes;
 
-insert into public.echos (texte, partie) values ('Titre de test très reconnaissable', 'personnage');
+insert into public.echos (texte, partie, statut) values ('Titre de test très reconnaissable', 'personnage', 'valide');
 select pg_temp.check((select count(*) from public.echos where partie = 'personnage') = 1, 'un titre est accepté');
 select pg_temp.expect_error($q$ insert into public.echos (texte, partie) values ('Le mot interdit du jour', 'personnage') $q$, 'réponse d''énigme refusée');
 select pg_temp.expect_error($q$ insert into public.echos (texte, partie) values ('Une phrase entière.', 'personnage') $q$, 'une phrase n''est pas un titre');
