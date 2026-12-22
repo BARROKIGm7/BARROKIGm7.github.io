@@ -2,9 +2,6 @@
 export const mix = (a, b, t) => a + (b - a) * t;
 export const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
-const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-export const luminance = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-
 // Bruit de valeur lissé, sur plusieurs échelles (de 0 à 1). `random` : Math.random ou une suite à graine.
 export function makeNoise(random) {
   const table = Float32Array.from({ length: 4096 }, () => random());

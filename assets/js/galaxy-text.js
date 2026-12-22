@@ -1,83 +1,19 @@
-// Texte galactique : l'intérieur des lettres est rempli d'une matière de galaxie (nébuleuse, bras de
-// spirale, étoiles), générée ici, sans aucune image, qui dérive lentement à travers les lettres.
+// Texte galactique : une vraie photo de galaxie ou de nébuleuse (NASA, ESA ; docs/CREDITS.md) à
+// l'intérieur des lettres, qui glisse très lentement. L'image de chaque texte est donnée par data-photo.
 // Une petite toile par texte, posée sur le vrai texte : il reste dans la page pour les lecteurs
-// d'écran, et s'affiche tel quel sans JavaScript ou en contraste forcé.
-// Survol ou toucher : la matière tourne un peu. Mouvement réduit : texture fixe. Onglet caché ou
+// d'écran, et s'affiche tel quel sans JavaScript, sans l'image ou en contraste forcé.
+// La photo garde ses zones sombres : c'est le liseré lumineux qui rend les lettres lisibles partout.
+// Survol ou toucher : la photo tourne un peu. Mouvement réduit : photo fixe. Onglet caché ou
 // texte hors de l'écran : arrêt.
-import { luminance, makeNoise, mix, smooth } from './lib/noise.js';
 
 const PAD = 12;                     // place autour des lettres pour le halo
-const FRAME_MS = 66;                // dérive lente : 15 images par seconde suffisent
+const FRAME_MS = 66;                // glissement lent : 15 images par seconde suffisent
 const TOUCH_MS = 2500;
-const TILE = { width: 960, height: 560, scale: 3 };   // la nébuleuse est douce : calculée au tiers
-const LIGHT_MIN = 0.24;             // luminance minimale de la matière : plus de 4,5:1 sur le fond
+const TURN = 0.12;                  // rotation au survol, en radians au plus
+const ROOM = 1.3;                   // la photo est plus large que le texte : la place de glisser
 
-const BLUE = [0.16, 0.42, 1], VIOLET = [0.5, 0.22, 0.98], PINK = [1, 0.3, 0.72], WHITE = [1, 0.95, 1];
-
-// La matière, peinte une seule fois et partagée par tous les textes de la page.
-function paintMatter(dpr) {
-  const { width, height, scale } = TILE;
-  const cloud = document.createElement('canvas');
-  cloud.width = width / scale;
-  cloud.height = height / scale;
-  const pen = cloud.getContext('2d');
-  const image = pen.createImageData(cloud.width, cloud.height);
-  const noise = makeNoise(Math.random);
-  const spirals = [[0.27, 0.5], [0.72, 0.46]].map(([x, y], index) => ({
-    x: x * width, y: y * height, turn: Math.random() * 6.28, sense: index ? 1 : -1,
-  }));
-  for (let j = 0; j < cloud.height; j += 1) {
-    for (let i = 0; i < cloud.width; i += 1) {
-      const x = i * scale, y = j * scale;
-      // Le bruit se tord lui-même : filaments et volutes.
-      const warp = noise(x / 90, y / 90);
-      const gas = noise(x / 30 + warp * 3.6, y / 30 - warp * 2.8);
-      const tone = noise(x / 105 + 20 + warp, y / 105 + 7);
-      let arms = 0, core = 0;
-      for (const s of spirals) {
-        const dx = x - s.x, dy = (y - s.y) * 1.5;
-        const r = Math.hypot(dx, dy);
-        const wave = Math.cos(2 * (Math.atan2(dy, dx) * s.sense - Math.log(r / 9 + 1) * 2.7 + s.turn));
-        arms = Math.max(arms, smooth((wave + 0.25) / 1.1) * Math.exp(-r / 150) * (0.55 + gas));
-        core = Math.max(core, Math.exp(-((r / 24) ** 2)));
-      }
-      const pink = smooth((tone - 0.5) / 0.16), blue = smooth((0.5 - tone) / 0.14);
-      const light = 0.5 + 0.95 * smooth((gas - 0.34) / 0.4);
-      const glow = Math.min(1, smooth((gas - 0.55) / 0.2) * 0.7 + arms * 0.75 + core);
-      const hue = [0, 1, 2].map((k) => mix(mix(VIOLET[k], BLUE[k], blue), PINK[k], pink));
-      const color = hue.map((v, k) => Math.min(1, mix(v * light, WHITE[k], glow)));
-      // Les creux restent lisibles : éclaircis dans leur propre couleur, jamais vers le noir.
-      const pale = hue.map((v) => mix(v, 1, 0.5));
-      const lum = luminance(...color);
-      const lift = lum < LIGHT_MIN ? Math.min(1, ((LIGHT_MIN - lum) / (luminance(...pale) - lum)) * 1.25) : 0;
-      const o = (j * cloud.width + i) * 4;
-      color.forEach((v, k) => { image.data[o + k] = 255 * mix(v, pale[k], lift); });
-      image.data[o + 3] = 255;
-    }
-  }
-  pen.putImageData(image, 0, 0);
-
-  const matter = document.createElement('canvas');
-  matter.width = width * dpr;
-  matter.height = height * dpr;
-  const ink = matter.getContext('2d');
-  ink.imageSmoothingQuality = 'high';
-  ink.scale(dpr, dpr);
-  ink.drawImage(cloud, 0, 0, width, height);
-  ink.fillStyle = '#ffffff';
-  for (let i = 0; i < 5200; i += 1) {
-    ink.globalAlpha = 0.35 + Math.random() * 0.65;
-    const size = 0.3 + Math.random() ** 3 * 0.8;
-    ink.beginPath();
-    ink.arc(Math.random() * width, Math.random() * height, size, 0, Math.PI * 2);
-    ink.fill();
-  }
-  const sparks = Array.from({ length: 420 }, () => ({
-    x: Math.random() * width, y: Math.random() * height, size: 0.7 + Math.random() * 0.9,
-    speed: 0.8 + Math.random() * 1.8, phase: Math.random() * 6.28,
-  }));
-  return { matter, sparks };
-}
+// Grandes lettres un peu épaissies : la photo se voit mieux. Les petites se toucheraient.
+const thicken = (size) => (size > 40 ? size / 24 : 0.4);
 
 export async function startGalaxyText(titles, { reduced }) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -88,13 +24,12 @@ export async function startGalaxyText(titles, { reduced }) {
     label.className = 'galaxy-text-label';
     label.append(...title.childNodes);
     title.append(label, canvas);
-    return { title, label, canvas, context: canvas.getContext('2d'), index, visible: true, spin: 0, spinTarget: 0, turn: 0, size: '' };
+    return { title, label, canvas, context: canvas.getContext('2d'), index, visible: false, spin: 0, spinTarget: 0, turn: 0, size: '' };
   }).filter((item) => item.context);
   if (!items.length) return;
 
   // Les lettres sont lues une fois la police chargée ; sinon elles auraient la forme d'une autre.
   await document.fonts.load(`800 40px ${getComputedStyle(items[0].label).fontFamily}`, 'Galaxies').catch(() => {});
-  const { matter, sparks } = paintMatter(dpr);
   let time = 20 + Math.random() * 200;
   let timer = 0;
   let last = 0;
@@ -120,14 +55,22 @@ export async function startGalaxyText(titles, { reduced }) {
       pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       pen.textBaseline = 'middle';
       pen.lineJoin = 'round';
+      pen.lineWidth = thicken(parseFloat(style.fontSize));
       paint(pen, item.label.textContent.trim(), PAD, item.height / 2);
       return layer;
     };
-    item.shape = sheet((pen, ...at) => pen.fillText(...at));
+    item.shape = sheet((pen, ...at) => { pen.fillText(...at); pen.strokeText(...at); });
     item.rim = sheet((pen, ...at) => {
-      pen.strokeStyle = 'rgb(236 228 255 / 0.8)';
-      pen.lineWidth = Math.max(0.6, parseFloat(style.fontSize) / 62);
+      // Le contour des lettres épaissies, sans rien poser à l'intérieur.
+      const edge = Math.max(1.15, parseFloat(style.fontSize) / 56);
+      const thick = pen.lineWidth;
+      pen.strokeStyle = '#f3edff';
+      pen.lineWidth = thick + edge * 2;
       pen.strokeText(...at);
+      pen.globalCompositeOperation = 'destination-out';
+      pen.lineWidth = thick;
+      pen.strokeText(...at);
+      pen.fillText(...at);
     });
     item.halo = sheet((pen, ...at) => {
       pen.shadowColor = '#020308';
@@ -140,32 +83,23 @@ export async function startGalaxyText(titles, { reduced }) {
 
   function draw(item) {
     const { context: pen, width, height, index } = item;
-    if (!item.shape) return;
-    // La fenêtre du texte se promène lentement dans la matière, sans jamais en atteindre le bord.
-    const reachX = Math.max(0, (TILE.width - width) / 2 - 40);
-    const reachY = Math.max(0, (TILE.height - height) / 2 - 90);
-    const x = TILE.width / 2 + Math.sin(time * 0.021 + index * 1.9) * reachX;
-    const y = TILE.height / 2 + Math.sin(time * 0.033 + index * 2.7) * reachY;
+    if (!item.shape || !item.photo) return;
+    // La photo couvre toujours le texte, même tournée : elle glisse dans la place qui reste.
+    const { naturalWidth, naturalHeight } = item.photo;
+    const spanX = width + height * TURN, spanY = height + width * TURN;
+    const scale = Math.max((spanX * ROOM) / naturalWidth, (spanY * ROOM) / naturalHeight);
+    const photoWidth = naturalWidth * scale, photoHeight = naturalHeight * scale;
+    const x = photoWidth / 2 + Math.sin(time * 0.05 + index * 1.9) * (photoWidth - spanX) / 2;
+    const y = photoHeight / 2 + Math.sin(time * 0.037 + index * 2.7) * (photoHeight - spanY) / 2 * 0.6;
     pen.setTransform(1, 0, 0, 1, 0, 0);
     pen.globalAlpha = 1;
     pen.globalCompositeOperation = 'copy';
     pen.drawImage(item.shape, 0, 0);
     pen.globalCompositeOperation = 'source-atop';
     pen.setTransform(dpr, 0, 0, dpr, (width / 2) * dpr, (height / 2) * dpr);
-    pen.rotate(Math.sin(item.turn) * 0.22);
+    pen.rotate(Math.sin(item.turn) * TURN);
     pen.translate(-x, -y);
-    pen.drawImage(matter, 0, 0, TILE.width, TILE.height);
-    pen.fillStyle = '#ffffff';
-    for (const star of sparks) {
-      if (Math.abs(star.x - x) > width / 2 || Math.abs(star.y - y) > height / 2) continue;
-      const shine = Math.max(0, Math.sin(time * star.speed + star.phase));
-      if (shine < 0.05) continue;
-      pen.globalAlpha = shine * 0.28;
-      pen.beginPath(); pen.arc(star.x, star.y, star.size * 2.6, 0, Math.PI * 2); pen.fill();
-      pen.globalAlpha = shine;
-      pen.beginPath(); pen.arc(star.x, star.y, star.size, 0, Math.PI * 2); pen.fill();
-    }
-    pen.globalAlpha = 1;
+    pen.drawImage(item.photo, 0, 0, photoWidth, photoHeight);
     pen.setTransform(1, 0, 0, 1, 0, 0);
     pen.globalCompositeOperation = 'source-over';
     pen.drawImage(item.rim, 0, 0);
@@ -203,8 +137,18 @@ export async function startGalaxyText(titles, { reduced }) {
       else touchTimer = setTimeout(() => { item.spinTarget = 0; }, TOUCH_MS);
     });
     new IntersectionObserver(([entry]) => { item.visible = entry.isIntersecting; refresh(); }).observe(item.title);
-    build(item);
-    item.title.classList.add('galaxy-text-ready');
+    // La photo n'est demandée qu'à l'approche du texte. Si elle manque, le vrai texte reste affiché.
+    const near = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      const photo = new Image();
+      photo.src = item.title.dataset.photo;
+      try { await photo.decode(); } catch { return; }
+      item.photo = photo;
+      build(item);
+      item.title.classList.add('galaxy-text-ready');
+    }, { rootMargin: '600px' });
+    near.observe(item.title);
     new ResizeObserver(() => {
       if (item.size !== `${item.label.offsetWidth}x${item.label.offsetHeight}`) build(item);
     }).observe(item.label);

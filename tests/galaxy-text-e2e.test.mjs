@@ -1,23 +1,34 @@
 // Texte galactique du hub (titre et noms des galaxies) : vrai texte gardé, lisible, animé seulement quand il le faut.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { CHROME, openPage, startSite } from './helpers/browser.mjs';
 import { enter, member, mockBackend } from './helpers/backend.mjs';
 
-// Contraste de chaque texte sur le fond du site, #050806 : pire pixel à l'intérieur des lettres.
+// La photo a des zones sombres : ce qui doit rester lisible partout, c'est le contour des lettres.
+// Pour chaque point du bord d'une lettre, le point le plus clair à 2 px autour ; on garde le pire bord.
 const CONTRAST = `Math.min(...[...document.querySelectorAll('.galaxy-text')].map((title) => {
   const canvas = title.querySelector('canvas'), label = title.querySelector('.galaxy-text-label');
-  const ratio = canvas.width / canvas.clientWidth, style = getComputedStyle(label), mask = document.createElement('canvas');
-  mask.width = canvas.width; mask.height = canvas.height;
-  const ink = mask.getContext('2d'); ink.scale(ratio, ratio); ink.textBaseline = 'middle';
-  ink.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily; ink.fillText(label.textContent, 12, canvas.clientHeight / 2);
-  const read = (node) => node.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-  const letters = read(mask), dots = read(canvas);
+  const { width, height } = canvas, ratio = width / canvas.clientWidth, style = getComputedStyle(label), mask = document.createElement('canvas');
+  mask.width = width; mask.height = height;
+  const ink = mask.getContext('2d'); ink.scale(ratio, ratio); ink.textBaseline = 'middle'; ink.lineJoin = 'round';
+  ink.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily; const size = parseFloat(style.fontSize); ink.lineWidth = size > 40 ? size / 24 : 0.4;
+  ink.fillText(label.textContent, 12, canvas.clientHeight / 2); ink.strokeText(label.textContent, 12, canvas.clientHeight / 2);
+  const read = (node) => node.getContext('2d').getImageData(0, 0, width, height).data;
+  const letters = read(mask), dots = read(canvas), inside = (x, y) => letters[(y * width + x) * 4 + 3] > 127;
   const linear = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const light = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
   let worst = Infinity;
-  for (let i = 0; i < letters.length; i += 4) if (letters[i + 3] > 250) worst = Math.min(worst, light(dots[i], dots[i + 1], dots[i + 2]));
+  for (let y = 2; y < height - 2; y += 1) for (let x = 2; x < width - 2; x += 1) {
+    if (!inside(x, y) || (inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1))) continue;
+    let best = 0;
+    for (let j = -2; j <= 2; j += 1) for (let i = -2; i <= 2; i += 1) {
+      const o = ((y + j) * width + x + i) * 4;
+      best = Math.max(best, light(dots[o], dots[o + 1], dots[o + 2]) * dots[o + 3] / 255);
+    }
+    worst = Math.min(worst, best);
+  }
   return (worst + 0.05) / (light(5, 8, 6) + 0.05); }))`;
 
 test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async (t) => {
@@ -25,17 +36,16 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   await mockBackend(page, member());
   const size = (width) => page.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
   const image = (selector = '#doors canvas') => page.evaluate(`document.querySelector('${selector}').toDataURL()`);
+  const open = () => enter(page, site, '/hub.html', { 'wappity-chemin': 'vu', 'wappity-visite-hub': 'vue' });
+
+  // Pire cas : des photos entièrement noires. Le liseré doit suffire, où que la vraie photo glisse.
   await size(320);
-  await enter(page, site, '/hub.html', { 'wappity-chemin': 'vu', 'wappity-visite-hub': 'vue' });
-  await page.waitFor('document.querySelector("#doors").classList.contains("galaxy-text-ready")', 'titre prêt');
-  await page.evaluate('document.querySelector("#doors").scrollIntoView({ block: "center" })');
-
-  assert.equal(await page.evaluate('document.querySelector("#doors").textContent'), 'Galaxies');
-  assert.equal(await page.evaluate('document.querySelectorAll("#doors canvas[aria-hidden=true]").length'), 1);
-
-  assert.deepEqual(JSON.parse(await page.evaluate('JSON.stringify([...document.querySelectorAll(".door h3")].map((name) => name.textContent + name.querySelectorAll("canvas[aria-hidden=true]").length))')),
-    ['WAKE_UP1', 'La Machine1', 'Le Labyrinthe1'], 'chaque galaxie');
-
+  await open();
+  await page.evaluate(`for (const title of document.querySelectorAll('.galaxy-text')) {
+    const night = document.createElement('canvas'); night.width = night.height = 8;
+    night.getContext('2d').fillRect(0, 0, 8, 8); title.dataset.photo = night.toDataURL(); }
+    document.querySelector('#doors').scrollIntoView({ block: 'center' })`);
+  await page.waitFor('document.querySelectorAll(".galaxy-text-ready").length === 4', 'lettres noires prêtes');
   for (const width of [320, 768, 1280]) {
     await size(width);
     await sleep(400);
@@ -43,16 +53,36 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
     await page.waitFor(`[...document.querySelectorAll('.galaxy-text')].every((title) => title.querySelector('canvas').style.width
       === Math.ceil(title.querySelector('.galaxy-text-label').getBoundingClientRect().width) + 24 + 'px')`, `${width} px : textes refaits`);
     const contrast = await page.evaluate(CONTRAST);
-    t.diagnostic(`${width} px : contraste du pire pixel ${contrast.toFixed(1)}:1`);
+    t.diagnostic(`${width} px : contraste du pire bord ${contrast.toFixed(1)}:1`);
     assert.ok(contrast >= 4.5, `${width} px : ${contrast}`);
     assert.equal(await page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), true, `${width} px : pas de débordement`);
   }
+
+  await size(320);
+  await open();
+  const asked = `JSON.stringify(performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname).filter((path) => path.startsWith('/assets/img/galaxies/')))`;
+  await sleep(300);
+  assert.equal(await page.evaluate(asked), '[]', 'aucune photo tant que le texte est loin');
+  await page.evaluate('document.querySelector("#doors").scrollIntoView({ block: "center" })');
+  await page.waitFor('document.querySelector("#doors").classList.contains("galaxy-text-ready")', 'titre prêt');
+
+  assert.equal(await page.evaluate('document.querySelector("#doors").textContent'), 'Galaxies');
+  assert.equal(await page.evaluate('document.querySelectorAll("#doors canvas[aria-hidden=true]").length'), 1);
+
+  // Une vraie photo différente par nom, chargée depuis le site.
+  await page.waitFor('document.querySelectorAll(".galaxy-text-ready").length === 4', 'photos prêtes');
+  const photos = JSON.parse(await page.evaluate(asked));
+  assert.equal(new Set(photos).size, 4);
+  for (const path of photos) assert.ok(statSync(new URL(`..${path}`, import.meta.url)).size <= 150 * 1024, path);
+
+  assert.deepEqual(JSON.parse(await page.evaluate('JSON.stringify([...document.querySelectorAll(".door h3")].map((name) => name.textContent + name.querySelectorAll("canvas[aria-hidden=true]").length))')),
+    ['WAKE_UP1', 'La Machine1', 'Le Labyrinthe1'], 'chaque galaxie');
 
   const changes = async (from, label) => {          // jusqu'à 10 s : la machine peut être chargée
     for (let i = 0; i < 50; i += 1) { if (await image() !== from) return; await sleep(200); }
     assert.fail(label);
   };
-  await changes(await image(), 'il scintille');
+  await changes(await image(), 'la photo glisse');
 
   await page.evaluate(`Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
     document.dispatchEvent(new Event('visibilitychange'))`);
