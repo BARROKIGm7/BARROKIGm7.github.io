@@ -27,7 +27,7 @@ function element(tag, properties = {}, ...children) {
 // Remplit <fieldset class="survey" id="…">. Rend { answers(), check() } ; check() affiche l'erreur
 // éventuelle et rend la première case à corriger (ou null).
 export function mountSurvey(fieldset) {
-  const hint = element('p', { className: 'hint', id: `${fieldset.id}-hint`, textContent: 'Coche au moins une case. Ta réponse nous aide à choisir où ouvrir la communauté.' });
+  const hint = element('p', { className: 'hint', id: `${fieldset.id}-hint`, textContent: 'Coche au moins une case. Ta réponse sert à choisir où ouvrir la communauté et à proposer les bons boutons de connexion ; plus tard, elle servira aussi à des épreuves et à personnaliser ton espace.' });
   const problem = element('p', { className: 'field-error', id: `${fieldset.id}-error` });
   const boxes = PLATFORMS.map(([value]) => element('input', { type: 'checkbox', name: 'platforms', value }));
   const answers = () => boxes.filter(({ checked }) => checked).map(({ value }) => value);

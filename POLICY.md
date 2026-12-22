@@ -59,7 +59,7 @@ WAPPπY sert à **comprendre**, pas à nuire.
 | Journal : inscription, connexions, choix de pilule, extraits lus, énigmes tentées et résolues, outils ouverts — avec la date et l'heure | sécurité, lutte contre les abus, progression |
 | Date et version des règles acceptées | preuve de ton accord |
 | Si tu entres avec Discord : identifiant Discord, nom d'utilisateur, adresse de l'avatar, adresse email | reçus par Supabase pour relier ton compte Discord à ton compte WAPPπY. WAPPπY n'affiche **ni ton email ni ton avatar Discord**, ne garde aucun jeton Discord et **ne publie rien sur Discord** |
-| Réponse au sondage des plateformes (demandée une fois) : Discord, Instagram, Snapchat, TikTok, X, Telegram, WhatsApp, YouTube ou aucune | choisir où ouvrir la communauté. Les autres membres ne la voient pas ; l'admin ne consulte que les totaux |
+| Réponse au sondage des plateformes (demandée une fois) : Discord, Instagram, Snapchat, TikTok, X, Telegram, WhatsApp, YouTube ou aucune | choisir où ouvrir la communauté et proposer les bons boutons de connexion ; plus tard, proposer des épreuves et personnaliser ton espace. Les autres membres ne la voient pas ; l'admin ne consulte que les totaux |
 
 - WAPPπY n'enregistre **pas ton adresse IP** dans sa base. Les hébergeurs techniques (GitHub Pages
   pour le site, Supabase pour les comptes et la base, en région Europe) peuvent tenir leurs propres
