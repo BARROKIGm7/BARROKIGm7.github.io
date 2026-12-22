@@ -9,6 +9,7 @@ import { POLICY_VERSION } from './config.js';
 import { translateError } from './lib/auth-errors.js';
 import { usernameError } from './lib/credentials.js';
 import { isAutomaticUsername, suggestUsername } from './lib/route.js';
+import { checkedPlatforms, keepAnswer, sendAnswer } from './lib/survey.js';
 import { clearState, showError, showLoading } from './ui.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -105,6 +106,8 @@ form.addEventListener('submit', async (event) => {
     }
     const { error } = await supabase.rpc('accept_policy', { p_version: POLICY_VERSION });
     if (error) throw error;
+    keepAnswer(localStorage, me.id, checkedPlatforms(form));
+    await sendAnswer(localStorage, supabase, me.id);
     window.location.replace(homeFor({ ...me, policy_accepted_at: new Date().toISOString() }));
   } catch (error) {
     showError(status, translateError(error));

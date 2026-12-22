@@ -76,6 +76,18 @@ test('retour de Discord, où que Supabase renvoie', { skip: !CHROME && 'Chrome o
     await page.waitFor(onboarding, 'Finaliser ton entrée');
   });
 
+  await t.test('sondage coché sur « Finaliser ton entrée » : envoyé après l’acceptation des règles', async () => {
+    await page.waitFor('document.querySelector("#username").value === "Neo_Test"', 'pseudo proposé');
+    await page.evaluate(`document.querySelector("#rules").click(); document.querySelector("#adult").click();
+      document.querySelector("[name=platforms][value=snapchat]").click();
+      document.querySelector("#onboarding [type=submit]").click()`);
+    const sent = () => calls.filter(({ method, path }) => method === 'POST' && /accept_policy|save_platforms/.test(path));
+    await page.waitFor('localStorage.getItem("wappity-sondage") === null && document.querySelector("#status")?.textContent !== ""', 'envoi');
+    for (let i = 0; i < 50 && sent().length < 2; i += 1) await page.evaluate('new Promise((done) => setTimeout(done, 50))');
+    assert.deepEqual(sent().map(({ path }) => path.split('/').pop()), ['accept_policy', 'save_platforms']);
+    assert.deepEqual(JSON.parse(sent()[1].body), { p_platforms: ['snapchat'] });
+  });
+
   await t.test('ni code ni jeton dans la page ou la console', async () => {
     const seen = consoleText.join() + await page.evaluate('document.documentElement.outerHTML');
     for (const secret of [code, accessToken, 'jeton-de-test']) assert.ok(!seen.includes(secret));

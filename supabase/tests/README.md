@@ -4,6 +4,7 @@ Ils rejouent le schéma sur un Postgres local avec de faux objets Supabase (`00_
 `10_tests.sql` vérifie 38 règles : RLS, pilules, XP, journal, règle du Décodage, énigmes, admin.
 `20_echos.sql` vérifie 38 règles des échos : qui voit quoi, partie WAKE_UP seulement,
 Décodage obligatoire pour une théorie, aucune réponse d'énigme, renouvellement aléatoire.
+`30_sondage.sql` vérifie 24 règles du sondage : chacun ses réponses, trois plateformes, totaux.
 Les réponses utilisées ici sont des réponses de test, jamais celles des vraies énigmes.
 
     # PostgreSQL 15 ou plus, serveur local lancé
@@ -13,9 +14,12 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0002_seed.sql   # facultatif
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0003_retention.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0004_echos.sql
+    psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0005_sondage.sql
     psql -d wappity_test -f supabase/tests/10_tests.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/20_echos.sql | grep -E "OK|ECHEC|PASSENT"
+    psql -d wappity_test -f supabase/tests/30_sondage.sql | grep -E "OK|ECHEC|PASSENT"
     dropdb wappity_test
 
 Résultat attendu : 38 lignes `OK` puis `TOUS LES TESTS PASSENT`,
-puis 38 lignes `OK` puis `TOUS LES TESTS DES ÉCHOS PASSENT`.
+puis 38 lignes `OK` puis `TOUS LES TESTS DES ÉCHOS PASSENT`,
+puis 24 lignes `OK` puis `TOUS LES TESTS DU SONDAGE PASSENT`.

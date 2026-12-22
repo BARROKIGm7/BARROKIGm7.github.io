@@ -5,6 +5,7 @@ import { translateError } from './lib/auth-errors.js';
 import { PASSWORD_MIN, isValidUsername, passwordStrength } from './lib/credentials.js';
 import { clearState, showError, showLoading, showSuccess } from './ui.js';
 import { localhostFor, oauthRedirect } from './lib/route.js';
+import { checkedPlatforms, keepAnswer, sendAnswer } from './lib/survey.js';
 import { completeReturn, readReturn } from './lib/oauth-return.js';
 
 const localhost = localhostFor(window.location.href);
@@ -137,6 +138,7 @@ async function enter() {
     await dropSession();
     throw new Error('profil absent');
   }
+  await sendAnswer(localStorage, supabase, me.id);
   window.location.replace(homeFor(me));
 }
 
@@ -217,7 +219,9 @@ onSubmit(views.signup, async () => {
     options: { data: { username: name, policy_version: POLICY_VERSION }, emailRedirectTo: `${window.location.origin}/auth.html` },
   });
   if (error) throw error;
+  keepAnswer(localStorage, data.user?.id, checkedPlatforms(views.signup));
   if (data.session) {
+    await sendAnswer(localStorage, supabase, data.user.id);
     window.location.replace('/wake.html');
     return;
   }

@@ -243,10 +243,12 @@ Premier admin : après ton inscription, dans le SQL Editor de Supabase :
 | `enigmes`, `enigme_secrets`, `enigme_attempts` | énigmes, réponses hachées (illisibles), tentatives |
 | `progress` | ce que chacun a lu, résolu, ouvert (base des gains d'XP) |
 | `echos` | mots et phrases qui flottent dans le fond (migration 0004) |
+| `platform_interests` | sondage facultatif : plateformes cochées par chacun (migration 0005) |
 
 Fonctions appelables depuis le site : `username_available`, `me`, `accept_policy`,
-`choose_pill`, `log_event`, `mark_fragment_read`, `submit_answer`, et pour l'admin
-`admin_list_users`, `admin_update_user`, `admin_set_enigme_answers`, `admin_enigme_status`.
+`choose_pill`, `log_event`, `mark_fragment_read`, `submit_answer`, `save_platforms`, et pour l'admin
+`admin_list_users`, `admin_update_user`, `admin_set_enigme_answers`, `admin_enigme_status`,
+`admin_platform_totals` (totaux du sondage, jamais une réponse individuelle).
 
 **Les échos** (`supabase/migrations/0004_echos.sql`, 38 vérifications dans `20_echos.sql`) :
 - `echos` : `texte` (2 à 90 caractères, unique sans tenir compte de la casse), `partie`

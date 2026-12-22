@@ -326,6 +326,9 @@ input[aria-invalid='true'] { border-color: var(--pill-red); outline-color: var(-
 .check input[type='checkbox']:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .check input[type='checkbox'][aria-invalid='true'] { border-color: var(--pill-red); }
 @media (forced-colors: active) { .check input[type='checkbox'] { -webkit-appearance: auto; appearance: auto; } }
+.survey { min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
+.survey legend { padding: 0; font-weight: 700; }
+.choices { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 form .button { margin-top: 1.25rem; }
 .link-button { display: block; min-height: 44px; margin-top: 0.75rem; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .strength { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; margin-top: 0.5rem; }

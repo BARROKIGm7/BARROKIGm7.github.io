@@ -80,6 +80,15 @@
       <p class="field-error" id="signup-rules-error"></p>
       <label class="check"><input id="signup-adult" type="checkbox" required aria-describedby="signup-adult-error"><span>J'ai 18 ans ou plus</span></label>
       <p class="field-error" id="signup-adult-error"></p>
+      <fieldset class="survey" aria-describedby="signup-platforms-hint">
+        <legend>Quelles plateformes t'intéressent ? (facultatif)</legend>
+        <p class="hint" id="signup-platforms-hint">Ta réponse nous aide à choisir où ouvrir la communauté.</p>
+        <div class="choices">
+          <label class="check"><input name="platforms" value="discord" type="checkbox"><span>Discord</span></label>
+          <label class="check"><input name="platforms" value="instagram" type="checkbox"><span>Instagram</span></label>
+          <label class="check"><input name="platforms" value="snapchat" type="checkbox"><span>Snapchat</span></label>
+        </div>
+      </fieldset>
       <button class="button primary" type="submit">Créer mon compte</button>
       <div class="oauth">
         <p class="oauth-or" aria-hidden="true">ou</p>
