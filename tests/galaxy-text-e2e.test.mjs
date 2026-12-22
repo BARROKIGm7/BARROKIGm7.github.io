@@ -39,6 +39,9 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   for (const width of [320, 768, 1280]) {
     await size(width);
     await sleep(400);
+    // L'image doit avoir été refaite pour cette taille de police, sinon on comparerait deux tailles.
+    await page.waitFor(`[...document.querySelectorAll('.galaxy-text')].every((title) => title.querySelector('canvas').style.width
+      === Math.ceil(title.querySelector('.galaxy-text-label').getBoundingClientRect().width) + 24 + 'px')`, `${width} px : textes refaits`);
     const contrast = await page.evaluate(CONTRAST);
     t.diagnostic(`${width} px : contraste du pire pixel ${contrast.toFixed(1)}:1`);
     assert.ok(contrast >= 4.5, `${width} px : ${contrast}`);

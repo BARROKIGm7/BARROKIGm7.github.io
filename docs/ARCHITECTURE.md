@@ -457,6 +457,10 @@ Le fond de toutes les pages de compte (`auth`, `onboarding`, `wake`, `hub`, `ma-
   stabilisent lettre par lettre en une seconde. S'éveiller, c'est décoder. Teinte selon la partie :
   WAKE_UP vert, personnage cyan, wappity blanc cassé. Dessinés sur des toiles, jamais en HTML. Si la
   base ne répond pas, nos mots de secours prennent le relais.
+- **D'où viennent les phrases** : `python3 tools/extraire_echos.py`, sur l'ordinateur d'Eykem, lit les PDF
+  du dossier (ignorés par git) et écrit `private/echos-generes.sql`. Phrases exactes de 90 caractères au
+  plus pour WAKE_UP, titres seulement côté personnage (0008), rien d'une théorie (son Décodage s'écrit dans
+  l'admin), rien d'un PDF non déclaré, 60 au plus par livre. La base refuse toute réponse d'énigme.
 - **Subtil et lisible** : brume exponentielle, traits plus fins au loin, parallaxe à la souris
   (ordinateur seulement) ; formulaire en verre, contraste du pire pixel d'au moins 4,5:1, vérifié par
   `tests/contrast-e2e.test.mjs`. Le verre assombrit ce qui passe derrière lui (`--glass-filter`).

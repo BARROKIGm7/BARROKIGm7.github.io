@@ -7,6 +7,7 @@ Décodage obligatoire pour une théorie, aucune réponse d'énigme, renouvelleme
 `30_sondage.sql` vérifie 30 règles du sondage : réponse obligatoire, « aucune » seule, chacun ses réponses, neuf totaux.
 `40_profils.sql` vérifie 62 règles des profils : personnage verrouillé, textes, badge, image dans son seul dossier.
 `50_pseudos.sql` vérifie 41 règles : version des règles, pseudos (format, réservés, 30 jours), personnage vide.
+`60_echos_personnage.sql` vérifie 8 règles des titres « personnage » parmi les échos.
 Les réponses utilisées ici sont des réponses de test, jamais celles des vraies énigmes.
 
     # PostgreSQL 15 ou plus, serveur local lancé
@@ -19,15 +20,18 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0005_sondage.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0006_profils.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0007_regles_pseudos.sql
+    psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0008_echos_personnage.sql
     psql -d wappity_test -f supabase/tests/10_tests.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/20_echos.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/30_sondage.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/40_profils.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/50_pseudos.sql | grep -E "OK|ECHEC|PASSENT"
+    psql -d wappity_test -f supabase/tests/60_echos_personnage.sql | grep -E "OK|ECHEC|PASSENT"
     dropdb wappity_test
 
 Résultat attendu : 38 lignes `OK` puis `TOUS LES TESTS PASSENT`,
 puis 38 lignes `OK` puis `TOUS LES TESTS DES ÉCHOS PASSENT`,
 puis 30 lignes `OK` puis `TOUS LES TESTS DU SONDAGE PASSENT`,
 puis 62 lignes `OK` puis `TOUS LES TESTS DES PROFILS PASSENT`,
-puis 41 lignes `OK` puis `TOUS LES TESTS DES PSEUDOS PASSENT`.
+puis 41 lignes `OK` puis `TOUS LES TESTS DES PSEUDOS PASSENT`,
+puis 8 lignes `OK` puis `TOUS LES TESTS DES TITRES PASSENT`.
