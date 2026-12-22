@@ -12,6 +12,7 @@
   <script src="/assets/vendor/supabase/supabase.js" defer></script>
   <script type="module" src="/assets/js/return.js"></script>
   <script type="module" src="/assets/js/ambiance.js"></script>
+  <script type="module" src="/assets/js/nav.js"></script>
   <script type="module" src="/assets/js/ma-page.js"></script>
 </head>
 <body>
@@ -20,7 +21,7 @@
   <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
   <div id="guard"></div>
   <main class="page hub" id="contenu" hidden>
-    <h1>Ma page</h1>
+    <div class="page-top"><h1>Ma page</h1><a class="button" id="back-hub" href="/hub.html"><span aria-hidden="true">←</span> Retour au hub</a></div>
     <section class="guide" id="guide" aria-label="Guide"></section>
     <p id="status" hidden></p>
 

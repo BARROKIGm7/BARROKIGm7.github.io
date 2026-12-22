@@ -35,7 +35,7 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   const [site, page] = await Promise.all([startSite(t), openPage(t)]);
   await mockBackend(page, member());
   const size = (width) => page.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
-  const image = (selector = '#doors canvas') => page.evaluate(`document.querySelector('${selector}').toDataURL()`);
+  const image = (selector = '#galaxies canvas') => page.evaluate(`document.querySelector('${selector}').toDataURL()`);
   const open = () => enter(page, site, '/hub.html', { 'wappity-chemin': 'vu', 'wappity-visite-hub': 'vue' });
 
   // Pire cas : des photos entièrement noires. Le liseré doit suffire, où que la vraie photo glisse.
@@ -44,7 +44,7 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   await page.evaluate(`for (const title of document.querySelectorAll('.galaxy-text')) {
     const night = document.createElement('canvas'); night.width = night.height = 8;
     night.getContext('2d').fillRect(0, 0, 8, 8); title.dataset.photo = night.toDataURL(); }
-    document.querySelector('#doors').scrollIntoView({ block: 'center' })`);
+    document.querySelector('#galaxies').scrollIntoView({ block: 'center' })`);
   await page.waitFor('document.querySelectorAll(".galaxy-text-ready").length === 4', 'lettres noires prêtes');
   for (const width of [320, 768, 1280]) {
     await size(width);
@@ -63,11 +63,11 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   const asked = `JSON.stringify(performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname).filter((path) => path.startsWith('/assets/img/galaxies/')))`;
   await sleep(300);
   assert.equal(await page.evaluate(asked), '[]', 'aucune photo tant que le texte est loin');
-  await page.evaluate('document.querySelector("#doors").scrollIntoView({ block: "center" })');
-  await page.waitFor('document.querySelector("#doors").classList.contains("galaxy-text-ready")', 'titre prêt');
+  await page.evaluate('document.querySelector("#galaxies").scrollIntoView({ block: "center" })');
+  await page.waitFor('document.querySelector("#galaxies").classList.contains("galaxy-text-ready")', 'titre prêt');
 
-  assert.equal(await page.evaluate('document.querySelector("#doors").textContent'), 'Galaxies');
-  assert.equal(await page.evaluate('document.querySelectorAll("#doors canvas[aria-hidden=true]").length'), 1);
+  assert.equal(await page.evaluate('document.querySelector("#galaxies").textContent'), 'Galaxies');
+  assert.equal(await page.evaluate('document.querySelectorAll("#galaxies canvas[aria-hidden=true]").length'), 1);
 
   // Une vraie photo différente par nom, chargée depuis le site.
   await page.waitFor('document.querySelectorAll(".galaxy-text-ready").length === 4', 'photos prêtes');
@@ -95,7 +95,7 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await sleep(200);
   const still = await image();
-  await page.evaluate('document.querySelector("#doors").dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }))');
+  await page.evaluate('document.querySelector("#galaxies").dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }))');
   await sleep(400);
   assert.equal(await image(), still, 'mouvement réduit : image fixe, même au survol');
 });
