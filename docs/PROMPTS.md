@@ -270,6 +270,8 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
   affiché après l'avatar et le pseudo ; forme propre et texte pour les lecteurs d'écran. Tant que
   « Confirm email » est désactivé, un email seul ne donne pas le badge. Test SQL : impossible à écrire
   depuis le navigateur.
+- « Ma page », première version (demande 83, docs/ESPACE-PIRATE.md §3.13) : personnage, pseudo, bio, badges.
+  Le reste (visibilité, butins, collections, suppression du compte) vient en phase 2.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : un profil verrouillé ne peut pas être choisi, même depuis la console ; le profil
@@ -475,6 +477,7 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
   le refus d'un profil verrouillé reste dans la base.
 - Niveaux 6 et 7 (demande 74) : ajoutés à la table levels ; « Ton chemin » passe à 8 étapes, avec les deux
   lignes écrites par Eykem (les lui demander, ne pas les inventer).
+- Page des niveaux (demande 82) : selon docs/ESPACE-PIRATE.md §3.12.
 - Équipage (demande 71) : pas à cette étape ; plus tard, après la mise en ligne, seulement sur
   volontariat et caché par défaut (décision ouverte, liée au classement).
 Termine par : modifié / exécuté / testé / reste à vérifier.
@@ -566,8 +569,10 @@ Après l'étape 12, dans cet ordre : 72, 73, 75, 74, 76, 79. Pour **chaque** ét
 ### Phase 2.1 — Les écrans de l'espace pirate (demandes 72 et 78)
 ```text
 Phase 2.1 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
-- Barre du bas, Accueil, Fil, Explorer, Personnes à suivre, Collection, Sélecteur, Portefeuille,
-  Recherche et profil d'un membre, selon les fiches. Composants partagés, pas de copie par écran.
+- Barre du bas, Accueil, Équipage, Explorer, Personnes à suivre, Collection, Sélecteur, Coffre et profil
+  d'un membre, selon les fiches, avec nos noms et nos icônes. Composants partagés, pas de copie par écran.
+- Recherche (demande 80, §3.10) ; suite de « Ma page » (demande 83, §3.13) : visibilité, lien Discord,
+  suppression du compte.
 - Base : visibilité publique au choix du membre, coupée par défaut (demande 71, à trancher avant) ;
   abonnements, activités, cœurs, vues et signalements protégés par RLS ; jamais l'email.
 - Logique pure testée avec node --test : nombres abrégés, notation compacte, variation, temps relatif.
@@ -597,11 +602,11 @@ Phase 2.3 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
 ```
 **Vérification** : essai d'Eykem avec un portefeuille de test ; sans les règles acceptées, aucun accès.
 
-### Phase 2.4 — Création de NFT au niveau 7 (demande 74)
+### Phase 2.4 — Création de butins au niveau 7 (demandes 74 et 83)
 ```text
 Phase 2.4 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
 - Les niveaux 6 et 7 et « Ton chemin » en 8 étapes sont posés à l'étape 10 ; vérifie qu'ils y sont.
-- Brouillons de NFT : la base refuse la création sous le niveau 7. Sous ce niveau, l'écran explique le
+- Brouillons de butins et « Mes collections » dans Ma page (§3.13) : la base refuse la création sous le niveau 7. Sous ce niveau, l'écran explique le
   chemin restant au lieu d'un simple refus.
 ```
 **Vérification** : création refusée sous le niveau 7, même depuis la console (test SQL).
@@ -613,6 +618,7 @@ Phase 2.5 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures. RÉSE
   la monnaie affichée. Propose un contrat open source reconnu et audité, pas un contrat maison.
 - Avant publication : contrôle de qualité, empreinte SHA-256, empreinte visuelle anti-copie, validation
   par l'admin ; le tout gardé dans Supabase avec un registre chaîné vérifiable.
+- Carte et page d'un butin (demande 81, §3.11), avec le lien « Vérifier » vers le registre.
 - Ventes de portefeuille à portefeuille : le site ne détient jamais l'argent ni aucune clé.
 - Le Guide explique frais, risque de perte et caractère définitif avant chaque signature ; bandeau
   « Réseau de test, aucune valeur réelle ».

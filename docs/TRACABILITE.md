@@ -114,6 +114,10 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 | 77 | Tout doit guider l'utilisateur pendant qu'il s'en sert | règle permanente (CLAUDE.md, Conventions) : Guide, visites de première entrée, « Ton prochain pas », bouton « ? », explications avant les étapes sensibles | CLAUDE.md | 3d puis chaque étape | chaque bilan dit comment l'écran guide | 🔄 |
 | 78 | Les écrans de l'espace pirate correspondent aux captures d'Eykem, de A à Z | fiches dans docs/ESPACE-PIRATE.md, captures dans private/inspiration (jamais publiées) | docs/ESPACE-PIRATE.md | phase 2 | chaque écran comparé côte à côte avec sa capture | ⏳ |
 | 79 | Badges « Vérifié » et « Certifié », personnage et pseudo partout ; avatar personnalisé plus tard | Vérifié = compte confirmé ; Certifié = accordé par l'admin ; avatar envoyé recompressé et validé | docs/ESPACE-PIRATE.md | 3d puis phase 2 | un badge ne peut pas être forgé depuis le navigateur | ⏳ |
+| 80 | Recherche partout, qui identifie vite ce qu'on tape | voir docs/ESPACE-PIRATE.md, section Recherche | docs/ESPACE-PIRATE.md | phase 2 | un membre non volontaire ou un contenu caché n'apparaît jamais | ⏳ |
+| 81 | Chaque butin affiche l'identifiant de celui qui l'a publié | créateur (avatar, pseudo, badge), identifiant court tiré de l'empreinte, détenteur, lien « Vérifier » vers le registre | docs/ESPACE-PIRATE.md | phase 2 | l'identité affichée correspond au registre | ⏳ |
+| 82 | Des pages pour présenter les niveaux | page des niveaux : titres, XP, déblocages, « Ton chemin », progression | docs/ESPACE-PIRATE.md | 10 | rendu validé par Eykem | ⏳ |
+| 83 | Ma page : modifier son image, son pseudo, sa bio, et créer des butins et des collections | réglages du membre, espaces de créateur, création au niveau 7 vérifiée côté serveur, suppression du compte | docs/ESPACE-PIRATE.md | 3d puis phase 2 | un membre sous le niveau 7 ne peut pas créer, même depuis la console | ⏳ |
 
 ## Méthode
 | # | Demande | Décision | Où | Étape | Vérification | État |
