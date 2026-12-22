@@ -5,9 +5,12 @@ import { logout } from './account.js';
 import { translateError } from './lib/auth-errors.js';
 import { showError } from './ui.js';
 import './fond.js';
+import { typeOver } from './lib/typewriter.js';
+import { pathStates } from './lib/path.js';
 
 const $ = (selector) => document.querySelector(selector);
 const PILLS = { red: 'Pilule rouge', blue: 'Pilule bleue' };
+const PATH_SEEN = 'wappity-chemin';   // le chemin s'écrit une seule fois, à la première arrivée
 
 const me = await requireAccount({ route: 'hub' });
 
@@ -31,6 +34,37 @@ if (me.next_level_xp) {
 }
 
 $('#red-path').hidden = me.pill !== 'blue';
+
+// --- Ton chemin : une étape par niveau (0 à 5) -------------------------------
+const states = pathStates(me.level);
+for (const step of document.querySelectorAll('#path-steps li')) {
+  const stepState = states[Number(step.dataset.level)];
+  const state = step.querySelector('.path-state');
+  if (stepState === 'done') {
+    step.classList.add('done');
+    state.textContent = ' (étape franchie)';
+  } else if (stepState === 'current') {
+    step.setAttribute('aria-current', 'step');
+    step.querySelector('.path-title').textContent = me.title ?? '';
+    state.textContent = ' (étape actuelle)';
+  } else {
+    step.classList.add('next');
+  }
+}
+
+function firstVisit() {
+  try {
+    if (localStorage.getItem(PATH_SEEN)) return false;
+    localStorage.setItem(PATH_SEEN, 'vu');
+    return true;
+  } catch {
+    return false;   // stockage bloqué : affichage direct, sans rejouer à chaque visite
+  }
+}
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduced && firstVisit()) {
+  typeOver($('#path-steps'), { host: $('.path-wrap'), duration: 4000, linePause: 3 });
+}
 
 const button = $('#logout');
 button.addEventListener('click', async () => {

@@ -74,7 +74,10 @@ avant d'affirmer, documenter avant d'oublier.*
    - **Rouge** : tu vois tout — couches profondes, Décodage, superpositions. **Définitive.**
    - Bleue → rouge reste possible plus tard ; rouge → bleue est refusé par la base.
 4. **Hub** (`hub.html`) : les mondes (WAKE_UP, La Machine, Labyrinthe), la carte de profil
-   (pseudo, pilule, niveau, titre, barre d'XP vers le palier suivant).
+   (pseudo, pilule, niveau, titre, barre d'XP vers le palier suivant), et « Ton chemin » écrit par
+   Eykem : six étapes, une par niveau ([01] WAKE UP = niveau 0 … [06] TRANSCEND = niveau 5), l'étape
+   actuelle mise en valeur (`aria-current="step"`), écrites façon terminal à la première arrivée
+   (clé `wappity-chemin`), puis affichées directement.
 5. **Connexion suivante** : `auth.html` → `log_event('login')` → hub. Si les règles ont changé
    (nouvelle version), écran d'acceptation avant tout le reste (`accept_policy`).
 

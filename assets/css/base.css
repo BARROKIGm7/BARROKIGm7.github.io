@@ -155,13 +155,13 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 .prompt { color: var(--accent); }
 /* Texte d'entrée (assets/js/boot.js) : la copie animée se pose exactement sur le texte réel. */
 .boot { position: relative; }
-.boot.typing > p { opacity: 0; }
-.boot-typed { position: absolute; inset: 0; }
+.is-typing > :not(.typed-copy) { opacity: 0; }
+.typed-copy { position: absolute; inset: 0; }
 .boot .blank { height: 0.9em; }
 .boot .sys { color: var(--muted); }
 .boot .wake-tag strong { color: var(--accent); letter-spacing: 0.14em; text-shadow: 0 0 12px rgb(var(--accent-rgb) / 0.55); }
 .boot .ready { color: var(--ink); }
-.boot-typed .cursor { margin-left: 0.1em; }
+.typed-copy .cursor { margin-left: 0.1em; }
 @media (max-width: 380px) { .terminal { padding: 1rem; font-size: 0.92rem; } }
 @media (max-width: 899px) and (min-height: 481px) { .home { padding-top: calc(3.75rem + env(safe-area-inset-top)); } }
 @media (max-height: 480px) {
@@ -463,6 +463,23 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 999
 progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .red-path { margin: 0.75rem 0 0 !important; }
 .red-path a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pill-red); font-size: 0.9rem; }
+/* Ton chemin : une étape par niveau (assets/js/hub.js) */
+.path { margin-bottom: 2rem !important; }
+.path h2 { margin-top: 0; }
+.path-wrap { position: relative; }
+.path-steps { margin: 0; padding: 0; list-style: none; font-family: var(--font); }
+.path-steps li { position: relative; margin: 0; padding: 0.3rem 0 0.3rem 1.6rem; color: var(--muted); }
+.path-word { white-space: pre; }
+.path-steps li.done::before { content: '✓'; position: absolute; left: 0.2rem; color: var(--accent); }
+.path-steps li.next { color: #7f9a8b; }
+.path-steps li[aria-current='step'] { margin: 0.25rem 0; padding: 0.55rem 0.75rem 0.55rem 1.6rem; border-left: 2px solid var(--accent); background: rgb(var(--accent-rgb) / 0.07); color: var(--ink); }
+.path-steps li[aria-current='step']::before { content: '›'; position: absolute; left: 0.55rem; color: var(--accent); font-weight: 700; }
+.path-steps li[aria-current='step'] .path-word { color: var(--accent); font-weight: 700; text-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.45); }
+.path-title { display: block; color: var(--muted); font-size: 0.8rem; }
+.path-title:empty { display: none; }
+@media (max-width: 600px) {
+  .path-text { display: block; padding-left: 5ch; }
+}
 .doors-title { margin-top: 0; }
 .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .door { padding: 1.25rem !important; }
