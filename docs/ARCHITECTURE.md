@@ -53,7 +53,10 @@ avant d'affirmer, documenter avant d'oublier.*
 
 ## 3. Parcours utilisateur
 
-1. **Accueil** (`index.html`) : écran terminal, logo WAPPπY, pluie Matrix discrète, et le **portail**
+1. **Accueil** (`index.html`) : logo WAPPπY, pluie Matrix discrète, texte d'entrée écrit par Eykem
+   (« SYSTEM BOOT … [WAKE_UP] … CHOICE = YOURS ») qui s'écrit comme un terminal qui démarre en ~10 s
+   (`assets/js/boot.js`, passable d'un clic ou d'une touche, complet dès le départ pour les lecteurs
+   d'écran, immédiat en mouvement réduit), « Prêt à entrer ? », et le **portail**
    `[ entrer ]` : anneaux de lumière concentriques qui respirent et tournent en sens contraires,
    glyphes de la pluie en orbite. Au clic, il s'ouvre en ~1,5 s sur la galaxie (mode `portail`), puis
    mène à la connexion, ou directement à wake/hub si une session existe. Second clic ou Échap : on

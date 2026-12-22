@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/assets/css/base.css">
   <script src="/assets/vendor/supabase/supabase.js" defer></script>
   <script type="module" src="/assets/js/home.js"></script>
+  <script type="module" src="/assets/js/boot.js"></script>
   <script type="module" src="/assets/js/ambiance.js"></script>
   <script type="module" src="/assets/js/portal.js"></script>
 </head>
@@ -38,10 +39,34 @@
         </g>
       </svg>
     </h1>
-    <div class="terminal">
-      <p><span class="prompt" aria-hidden="true">&gt; </span>Le code est ouvert. Les intentions aussi.</p>
-      <p><span class="prompt" aria-hidden="true">&gt; </span>Ce que tu vois n’est qu’une couche.</p>
-      <p><span class="prompt" aria-hidden="true">&gt; </span>Prêt à entrer ? <span class="cursor" aria-hidden="true"></span></p>
+    <div class="terminal" id="terminal" role="region" aria-label="Texte d’entrée">
+      <div class="boot" id="boot">
+        <p class="sys"><span class="prompt" aria-hidden="true">&gt; </span>SYSTEM BOOT</p>
+        <p class="sys"><span class="prompt" aria-hidden="true">&gt; </span>Consciousness detected.</p>
+        <p class="sys"><span class="prompt" aria-hidden="true">&gt; </span>Reality layer: ACTIVE</p>
+        <p class="sys"><span class="prompt" aria-hidden="true">&gt; </span>Permission to question: GRANTED</p>
+        <p class="blank" aria-hidden="true"></p>
+        <p class="wake-tag"><strong>[WAKE_UP]</strong></p>
+        <p class="blank" aria-hidden="true"></p>
+        <p>Le système ne t'interdit pas de penser.</p>
+        <p>Il t'apprend simplement quoi penser.</p>
+        <p class="blank" aria-hidden="true"></p>
+        <p>Observe.</p>
+        <p>Questionne.</p>
+        <p>Teste.</p>
+        <p>Comprends.</p>
+        <p class="blank" aria-hidden="true"></p>
+        <p>Ne cherche pas la sortie.</p>
+        <p>Comprends d'abord la structure du labyrinthe.</p>
+        <p class="blank" aria-hidden="true"></p>
+        <p class="sys"><span class="prompt" aria-hidden="true">&gt; </span>RED_PILL = CURIOSITY</p>
+        <p class="sys"><span class="prompt" aria-hidden="true">&gt; </span>BLUE_PILL = COMFORT</p>
+        <p class="sys"><span class="prompt" aria-hidden="true">&gt; </span>CHOICE = YOURS</p>
+        <p class="blank" aria-hidden="true"></p>
+        <p>WAKE_UP...</p>
+        <p class="blank" aria-hidden="true"></p>
+        <p class="ready"><span class="prompt" aria-hidden="true">&gt; </span>Prêt à entrer ? <span class="cursor" aria-hidden="true"></span></p>
+      </div>
     </div>
     <button class="portal" id="portal" type="button" aria-label="Entrer — ouvrir le portail" hidden>
       <svg class="portal-rings" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
