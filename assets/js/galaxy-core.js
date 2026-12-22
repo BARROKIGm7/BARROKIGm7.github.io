@@ -30,6 +30,7 @@ export const MODES = {
   neant: { speed: 0.04, grid: 0, stars: 0.35, galaxy: 0.55, shapes: 0.2, rate: 0.8 },
   plongee: { speed: 30, grid: 0.4, stars: 1.3, galaxy: 1, shapes: 1, rate: 2.5 },
   portail: { speed: 16, grid: 0.6, stars: 1.2, galaxy: 1, shapes: 1, rate: 3 },
+  arrivee: { speed: 1, grid: 1, stars: 1, galaxy: 1, shapes: 1, rate: 2.4 },   // comme voyage, en freinant plus fort
   lumiere: { speed: 42, grid: 0.9, stars: 1.6, galaxy: 1, shapes: 1.2, rate: 2.2 },
 };
 

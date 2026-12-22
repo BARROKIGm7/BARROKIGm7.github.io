@@ -1,5 +1,6 @@
 import { supabase } from './supabase-client.js';
 import { POLICY_VERSION, SITE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config.js';
+import { markArrival } from './lib/arrival.js';
 import { canStoreSession, dropSession, fetchMe, homeFor, logEvent } from './account.js';
 import { translateError } from './lib/auth-errors.js';
 import { PASSWORD_MIN, isValidUsername, passwordStrength } from './lib/credentials.js';
@@ -138,6 +139,7 @@ async function enter() {
     await dropSession();
     throw new Error('profil absent');
   }
+  markArrival();
   window.location.replace(homeFor(me));
 }
 
@@ -226,6 +228,7 @@ onSubmit(views.signup, async () => {
   if (error) throw error;
   if (data.session) {
     await saveSurvey(supabase, survey.answers()).catch(() => {});   // échec : guard.js reposera la question
+    markArrival();
     window.location.replace('/wake.html');
     return;
   }

@@ -4,6 +4,7 @@
 // Mouvement réduit : un fondu doux de 7 s vers une image fixe.
 import { startGalaxy } from './galaxy.js';
 import { ambiance } from './ambiance.js';
+import { markArrival } from './lib/arrival.js';
 
 const TRAVEL_MS = 7400;
 const FADE_MS = 7000;
@@ -14,7 +15,7 @@ const SCRIPT = [
   [1500, (galaxy) => galaxy.setMode('lumiere')],
   [2300, (galaxy) => galaxy.show('galaxy', { x: 0.24, y: 0.14, size: 0.3, shape: 'spirale', life: 3 })],
   [4300, (galaxy) => galaxy.show('blackhole', { x: -0.2, y: 0.04, vx: -0.03, size: 0.1, life: 3.4 })],
-  [5500, (galaxy) => galaxy.setMode('voyage')],
+  [5500, (galaxy) => { if (opening.url !== '/hub.html') galaxy.setMode('voyage'); }],   // vers le hub, c'est lui qui freine
 ];
 const SHIPS_FROM = 1200;
 const SHIPS_EVERY = 480;
@@ -42,7 +43,10 @@ async function destination() {
 function go() {
   if (!opening || opening.leaving) return;
   opening.leaving = true;
-  opening.target.then((url) => window.location.assign(url));
+  opening.target.then((url) => {
+    if (url === '/hub.html') markArrival();
+    window.location.assign(url);
+  });
 }
 
 // Annonce pour les lecteurs d'écran : l'attente est normale, et sa durée est connue.
@@ -57,6 +61,7 @@ function announce() {
 function open() {
   if (opening) return;                               // le voyage est lancé : rien ne l'interrompt
   opening = { target: destination(), leaving: false };
+  opening.target.then((url) => { opening.url = url; });
   ambiance?.play('voyage');
   portal.setAttribute('aria-busy', 'true');
   announce();

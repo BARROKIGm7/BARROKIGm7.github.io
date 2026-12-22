@@ -4,7 +4,8 @@ import { requireAccount } from './guard.js';
 import { logout } from './account.js';
 import { translateError } from './lib/auth-errors.js';
 import { showError } from './ui.js';
-import './fond.js';
+import { playArrival } from './hub-arrival.js';   // avant fond.js : elle choisit la vitesse de départ
+import { fond } from './fond.js';
 import { typeOver } from './lib/typewriter.js';
 import { pathStates } from './lib/path.js';
 import { nextStep } from './lib/profile.js';
@@ -66,8 +67,9 @@ function firstVisit() {
     return false;   // stockage bloqué : affichage direct, sans rejouer à chaque visite
   }
 }
+const arrived = playArrival(fond);
 if (!reduced.matches && firstVisit()) {
-  typeOver($('#path-steps'), { host: $('.path-wrap'), duration: 4000, linePause: 3 });
+  arrived.then(() => typeOver($('#path-steps'), { host: $('.path-wrap'), duration: 4000, linePause: 3 }));
 }
 
 // --- Ton prochain pas et le Guide -----------------------------------------------
