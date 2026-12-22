@@ -13,7 +13,7 @@ import { mountGuide } from './guide.js';
 import { startGalaxyText } from './galaxy-text.js';
 
 const $ = (selector) => document.querySelector(selector);
-const PATH_SEEN = 'wappity-chemin';   // le chemin s'écrit une seule fois, à la première arrivée
+const PATH_SEEN = 'wappity-chemin';   // la Route s'écrit une seule fois, à la première arrivée
 
 const me = await requireAccount({ route: 'hub' });
 
@@ -38,9 +38,9 @@ if (me.next_level_xp) {
 
 $('#red-path').hidden = me.pill !== 'blue';
 
-// --- Ton chemin : une étape par niveau (0 à 5) -------------------------------
+// --- La Route : une étape par niveau (0 à 5), puis Sland, verrouillée pour tous ------
 const states = pathStates(me.level);
-for (const step of document.querySelectorAll('#path-steps li')) {
+for (const step of document.querySelectorAll('#path-steps li[data-level]')) {
   const stepState = states[Number(step.dataset.level)];
   const state = step.querySelector('.path-state');
   if (stepState === 'done') {
@@ -94,7 +94,7 @@ mountGuide($('#guide'), {
   tour: [
     { target: '.profile', text: 'voici ta carte. Touche ton avatar ou ton pseudo pour ouvrir ton menu.' },
     { target: '#next-step', text: 'ici, une seule chose à faire à la fois : ton prochain pas.' },
-    { target: '#path', text: 'ton chemin : une étape par niveau. L’XP vient de ce que tu fais, elle ne s’achète pas.' },
+    { target: '#path', text: 'ta Route : l’étape bleue est la tienne, et Sland reste scellée. L’XP vient de ce que tu fais, elle ne s’achète pas.' },
     { target: '.doors', text: 'les galaxies. Elles ouvrent une par une ; « bientôt » veut dire pas encore.' },
   ],
   help: {

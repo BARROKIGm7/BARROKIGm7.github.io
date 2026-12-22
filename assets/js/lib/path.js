@@ -1,4 +1,5 @@
-// Le chemin du hub : une étape par niveau (0 à 5). Logique pure, testée par node --test.
+// La Route du hub : une étape par niveau (0 à 5). La septième, Sland, n'en dépend pas : elle est verrouillée.
+// Logique pure, testée par node --test.
 export const PATH_LENGTH = 6;
 
 // Rend l'état de chaque étape pour un niveau donné : 'done' (franchie), 'current' ou 'next'.

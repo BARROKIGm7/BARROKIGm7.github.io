@@ -228,8 +228,8 @@ Partout où un butin apparaît en carte, dans cet ordre :
 - L'identité affichée vient du registre et du compte, jamais d'un texte saisi avec le butin.
 
 ### 3.12 La page des niveaux (demande 82)
-- Tous les niveaux, de 0 à 7 (0 à 5 tant que la demande 74 n'est pas faite), lus dans la table `levels`.
-- Pour chacun : titre, XP nécessaire, ligne correspondante de « Ton chemin », et ce qu'il débloque :
+- Tous les niveaux, de 0 à 12 (demande 101 ; 0 à 5 tant qu'elle n'est pas faite), lus dans la table `levels`.
+- Pour chacun : titre, XP nécessaire, étape correspondante de la Route, et ce qu'il débloque :
   couches WAKE_UP, épreuves, profils de pirate, création de butins au niveau 7.
 - Ta position mise en valeur (`aria-current="step"`) et ta barre de progression vers le niveau suivant,
   avec les chiffres écrits.

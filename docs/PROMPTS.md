@@ -526,8 +526,13 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
   d'XP) ou bleu (confort, plus sûr), vérifié côté serveur.
 - Profils de pirate (demande 70) : de nouveaux profils se débloquent avec le niveau et les missions ;
   le refus d'un profil verrouillé reste dans la base.
-- Niveaux 6 et 7 (demande 74) : ajoutés à la table levels ; « Ton chemin » passe à 8 étapes, avec les deux
-  lignes écrites par Eykem (les lui demander, ne pas les inventer).
+- Niveaux et Route (demandes 74 et 101) : AVANT de coder, demander à Eykem la correspondance entre :
+  les niveaux 0 à 12 affichés sous le pseudo et leurs noms ; les 7 étapes de la Route ; les 7 niveaux que
+  contiendra chaque étape ; la table levels (aujourd'hui 0 à 5, avec leur XP) ; les personnages (niveaux
+  1, 3 et 5) et la création de butins (niveau 7). Ne rien inventer. Ensuite seulement, une migration.
+- Sland (demande 101) : quand un membre la débloque, un clic sur le cadenas l'emmène dans « une autre
+  dimension ». Contenu et condition à définir par Eykem. La base vérifie la condition et ne donne le texte
+  qu'à ce moment-là : jamais dans le HTML ni le JavaScript.
 - Page des niveaux (demande 82) : selon docs/ESPACE-PIRATE.md §3.12.
 - Équipage (demande 71) : pas à cette étape ; plus tard, après la mise en ligne, seulement sur
   volontariat et caché par défaut (décision ouverte, liée au classement).
@@ -657,7 +662,7 @@ Phase 2.3 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
 ### Phase 2.4 — Création de butins au niveau 7 (demandes 74 et 83)
 ```text
 Phase 2.4 de docs/PROMPTS.md. Relis docs/ESPACE-PIRATE.md et les captures.
-- Les niveaux 6 et 7 et « Ton chemin » en 8 étapes sont posés à l'étape 10 ; vérifie qu'ils y sont.
+- Les niveaux au-delà de 5 sont posés à l'étape 10 (demande 101) ; vérifie qu'ils y sont.
 - Brouillons de butins et « Mes collections » dans Ma page (§3.13) : la base refuse la création sous le niveau 7. Sous ce niveau, l'écran explique le
   chemin restant au lieu d'un simple refus.
 ```

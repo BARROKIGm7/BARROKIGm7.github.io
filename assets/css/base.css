@@ -594,7 +594,7 @@ dialog.help p { margin: 0; }
 .photo input[type='file'] { max-width: 100%; min-height: 44px; padding: 0.5rem 0; color: var(--muted); font: inherit; }
 .photo input[type='file']::file-selector-button { min-height: 36px; margin-right: 0.75rem; padding: 0.3rem 1rem; border: 1px solid var(--edge); border-radius: 999px; background: transparent; color: var(--accent); font: 700 0.9rem var(--font); cursor: pointer; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
-/* Ton chemin : une étape par niveau (assets/js/hub.js) */
+/* La Route : une étape par niveau, l'étape en cours en bleu, Sland verrouillée (assets/js/hub.js) */
 .path { margin-bottom: 2rem !important; }
 .path h2 { margin-top: 0; }
 .path-wrap { position: relative; }
@@ -603,9 +603,12 @@ dialog.help p { margin: 0; }
 .path-word { white-space: pre; }
 .path-steps li.done::before { content: '✓'; position: absolute; left: 0.2rem; color: var(--accent); }
 .path-steps li.next { color: #8ba898; }
-.path-steps li[aria-current='step'] { margin: 0.25rem 0; padding: 0.55rem 0.75rem 0.55rem 1.6rem; border-left: 2px solid var(--accent); background: rgb(var(--accent-rgb) / 0.07); color: var(--ink); }
-.path-steps li[aria-current='step']::before { content: '›'; position: absolute; left: 0.55rem; color: var(--accent); font-weight: 700; }
-.path-steps li[aria-current='step'] .path-word { color: var(--accent); font-weight: 700; text-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.45); }
+.path-steps li[aria-current='step'] { margin: 0.25rem 0; padding: 0.55rem 0.75rem 0.55rem 1.6rem; border-left: 2px solid var(--pill-blue); border-radius: 0 10px 10px 0; background: linear-gradient(90deg, rgb(77 163 255 / 0.24), rgb(77 163 255 / 0.07)); box-shadow: 0 0 22px rgb(77 163 255 / 0.18); color: var(--ink); }
+.path-steps li[aria-current='step']::before { content: '›'; position: absolute; left: 0.55rem; color: #8cc4ff; font-weight: 700; }
+.path-steps li[aria-current='step'] .path-word { color: #8cc4ff; font-weight: 700; text-shadow: 0 0 10px rgb(77 163 255 / 0.55); }
+.path-steps li.locked { color: #8ba898; }
+.path-lock { display: inline-block; width: 2ch; height: 1.1em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.path-steps li.locked .path-text { opacity: 0.45; letter-spacing: 0.04em; user-select: none; }
 .path-title { display: block; color: var(--muted); font-size: 0.8rem; }
 .path-title:empty { display: none; }
 @media (max-width: 600px) {
