@@ -9,7 +9,7 @@ import { POLICY_VERSION } from './config.js';
 import { translateError } from './lib/auth-errors.js';
 import { usernameError } from './lib/credentials.js';
 import { isAutomaticUsername, suggestUsername } from './lib/route.js';
-import { checkedPlatforms, keepAnswer, sendAnswer } from './lib/survey.js';
+import { mountSurvey, saveSurvey } from './lib/survey.js';
 import { clearState, showError, showLoading } from './ui.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -19,6 +19,7 @@ const username = $('#username');
 const usernameHint = $('#username-status');
 const rules = $('#rules');
 const adult = $('#adult');
+const survey = mountSurvey($('#platforms'));
 const USERNAME_TAKEN = 'Ce pseudo est déjà pris.';
 
 const me = await requireAccount({ route: 'onboarding' });
@@ -81,8 +82,9 @@ form.addEventListener('submit', async (event) => {
     [adult, adult.checked ? '' : 'WAPPπY est réservé aux personnes de 18 ans ou plus.'],
   ];
   for (const [input, message] of checks) setFieldError(input, message);
-  const invalid = checks.find(([, message]) => message);
-  if (invalid) { invalid[0].focus(); return; }
+  const missing = survey.check();
+  const invalid = checks.find(([, message]) => message)?.[0] ?? missing;
+  if (invalid) { invalid.focus(); return; }
 
   submit.disabled = true;
   submit.setAttribute('aria-busy', 'true');
@@ -106,8 +108,7 @@ form.addEventListener('submit', async (event) => {
     }
     const { error } = await supabase.rpc('accept_policy', { p_version: POLICY_VERSION });
     if (error) throw error;
-    keepAnswer(localStorage, me.id, checkedPlatforms(form));
-    await sendAnswer(localStorage, supabase, me.id);
+    await saveSurvey(supabase, survey.answers()).catch(() => {});   // échec : guard.js reposera la question
     window.location.replace(homeFor({ ...me, policy_accepted_at: new Date().toISOString() }));
   } catch (error) {
     showError(status, translateError(error));

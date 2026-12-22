@@ -5,7 +5,7 @@ import { translateError } from './lib/auth-errors.js';
 import { PASSWORD_MIN, isValidUsername, passwordStrength } from './lib/credentials.js';
 import { clearState, showError, showLoading, showSuccess } from './ui.js';
 import { localhostFor, oauthRedirect } from './lib/route.js';
-import { checkedPlatforms, keepAnswer, sendAnswer } from './lib/survey.js';
+import { mountSurvey, saveSurvey } from './lib/survey.js';
 import { completeReturn, readReturn } from './lib/oauth-return.js';
 
 const localhost = localhostFor(window.location.href);
@@ -138,7 +138,6 @@ async function enter() {
     await dropSession();
     throw new Error('profil absent');
   }
-  await sendAnswer(localStorage, supabase, me.id);
   window.location.replace(homeFor(me));
 }
 
@@ -191,6 +190,7 @@ username.addEventListener('input', () => {
   }, 400);
 });
 
+const survey = mountSurvey($('#signup-platforms'));
 const signupPassword = $('#signup-password');
 watchStrength(signupPassword, $('#signup-strength'), () => [username.value, $('#signup-email').value.split('@')[0]]);
 
@@ -199,6 +199,7 @@ onSubmit(views.signup, async () => {
   const rules = $('#signup-rules');
   const adult = $('#signup-adult');
   const name = username.value;
+  const missing = survey.check();
   if (!validate([
     [username, isValidUsername(name) ? '' : USERNAME_RULE],
     [email, emailError(email)],
@@ -206,6 +207,10 @@ onSubmit(views.signup, async () => {
     [rules, rules.checked ? '' : 'Tu dois accepter les règles pour t’inscrire.'],
     [adult, adult.checked ? '' : 'WAPPπY est réservé aux personnes de 18 ans ou plus.'],
   ])) return;
+  if (missing) {
+    missing.focus();
+    return;
+  }
 
   showLoading(status, 'Création du compte…');
   if (!(await isAvailable(name))) {
@@ -219,9 +224,8 @@ onSubmit(views.signup, async () => {
     options: { data: { username: name, policy_version: POLICY_VERSION }, emailRedirectTo: `${window.location.origin}/auth.html` },
   });
   if (error) throw error;
-  keepAnswer(localStorage, data.user?.id, checkedPlatforms(views.signup));
   if (data.session) {
-    await sendAnswer(localStorage, supabase, data.user.id);
+    await saveSurvey(supabase, survey.answers()).catch(() => {});   // échec : guard.js reposera la question
     window.location.replace('/wake.html');
     return;
   }

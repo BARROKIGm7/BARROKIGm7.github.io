@@ -14,7 +14,21 @@ const connected = (name) =>
     ? !document.querySelector("#contenu").hidden && document.querySelector("#username").textContent === ${JSON.stringify(name)}
     : false`;
 
+// Le compte de test ne répond pas au sondage (il fausserait les totaux) : on fait comme si c'était fait.
+async function skipSurvey(page) {
+  page.on('Fetch.requestPaused', async ({ requestId }) => {
+    const { result } = await page.send('Fetch.getResponseBody', { requestId });
+    const text = result?.base64Encoded ? Buffer.from(result.body, 'base64').toString() : result?.body ?? '';
+    if (!text.includes('"survey_answered"')) return page.send('Fetch.continueRequest', { requestId });
+    const body = JSON.stringify({ ...JSON.parse(text), survey_answered: true });
+    return page.send('Fetch.fulfillRequest', { requestId, responseCode: 200, body: Buffer.from(body).toString('base64'),
+      responseHeaders: [{ name: 'content-type', value: 'application/json' }, { name: 'access-control-allow-origin', value: '*' }] });
+  });
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/me', requestStage: 'Response' }] });
+}
+
 async function enterAndLogin(page, site, account) {
+  await skipSurvey(page);
   await page.goto(site);
   await page.waitFor('location.pathname === "/" && !document.querySelector("#portal").hidden', 'accueil');
   await page.evaluate('document.querySelector("#portal").click()');

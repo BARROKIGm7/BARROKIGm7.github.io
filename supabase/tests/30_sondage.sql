@@ -23,9 +23,12 @@ update public.profiles set role = 'admin' where username = 'sondage_admin';
 -- ===== Chacun répond pour soi =====
 begin;
 select pg_temp.as_user('b5000000-0000-0000-0000-00000000000b');
+select pg_temp.check((public.me() ->> 'survey_answered') = 'false', 'compte existant : pas encore répondu');
 select public.save_platforms(array['discord', 'snapchat', 'discord']);
 select pg_temp.check((select array_agg(platform order by platform) from public.platform_interests) = array['discord', 'snapchat'],
                      'réponses enregistrées, doublon ignoré');
+select pg_temp.check((public.me() ->> 'survey_answered') = 'true' and public.me() ->> 'username' = 'sondage_un',
+                     'me() : déjà répondu, le reste du profil inchangé');
 commit;
 
 begin;
@@ -40,36 +43,42 @@ commit;
 select pg_temp.check((select count(*) from public.platform_interests where user_id = 'b5000000-0000-0000-0000-00000000000b') = 2,
                      'les réponses du premier membre n''ont pas bougé');
 
--- ===== Valeurs limitées aux trois plateformes =====
+-- ===== Réponse obligatoire, valeurs limitées, « aucune » seule =====
 begin;
 select pg_temp.as_user('c5000000-0000-0000-0000-00000000000c');
-select pg_temp.expect_error($q$ select public.save_platforms(array['discord', 'tiktok']) $q$, 'plateforme inconnue');
+select pg_temp.expect_error($q$ select public.save_platforms(array['discord', 'facebook']) $q$, 'plateforme inconnue');
 select pg_temp.expect_error($q$ select public.save_platforms(array['Discord']) $q$, 'majuscule refusée');
 select pg_temp.expect_error($q$ select public.save_platforms(array[null]::text[]) $q$, 'valeur vide refusée');
+select pg_temp.expect_error($q$ select public.save_platforms('{}') $q$, 'liste vide refusée');
+select pg_temp.expect_error($q$ select public.save_platforms(null) $q$, 'réponse absente refusée');
+select pg_temp.expect_error($q$ select public.save_platforms(array['aucune', 'discord']) $q$, '« aucune » avec une plateforme');
+select pg_temp.expect_error($q$ select public.save_platforms(array['x', 'aucune']) $q$, '« aucune » en dernier aussi');
 select pg_temp.check((select count(*) from public.platform_interests) = 2, 'un refus ne change rien');
 commit;
-select pg_temp.expect_error($q$ insert into public.platform_interests (user_id, platform) values ('c5000000-0000-0000-0000-00000000000c', 'tiktok') $q$, 'la table aussi refuse une autre plateforme');
+select pg_temp.expect_error($q$ insert into public.platform_interests (user_id, platform) values ('c5000000-0000-0000-0000-00000000000c', 'facebook') $q$, 'la table aussi refuse une autre plateforme');
 
 -- ===== Totaux =====
 begin;
 select pg_temp.as_user('a5000000-0000-0000-0000-00000000000a');
 select pg_temp.check((select count(*) from public.platform_interests) = 0, 'l''admin ne lit aucune réponse individuelle');
 select pg_temp.check((select array_agg(platform || '=' || total) from public.admin_platform_totals())
-                     = array['discord=2', 'instagram=1', 'snapchat=1'], 'totaux exacts');
+                     = array['discord=2', 'instagram=1', 'snapchat=1', 'tiktok=0', 'x=0', 'telegram=0', 'whatsapp=0', 'youtube=0', 'aucune=0'],
+                     'neuf totaux exacts, dans l''ordre');
 commit;
 begin;
 select pg_temp.as_user('b5000000-0000-0000-0000-00000000000b');
 select pg_temp.expect_error($q$ select * from public.admin_platform_totals() $q$, 'totaux refusés à un membre');
--- ===== Changer d'avis, tout effacer =====
-select public.save_platforms(array['instagram']);
-select pg_temp.check((select array_agg(platform) from public.platform_interests) = array['instagram'], 'réponse remplacée');
-select public.save_platforms('{}');
-select pg_temp.check((select count(*) from public.platform_interests) = 0, 'liste vide : réponses effacées');
+-- ===== Changer d'avis =====
+select public.save_platforms(array['tiktok', 'x', 'telegram', 'whatsapp', 'youtube']);
+select pg_temp.check((select count(*) from public.platform_interests) = 5, 'réponse remplacée par les cinq nouvelles plateformes');
+select public.save_platforms(array['aucune']);
+select pg_temp.check((select array_agg(platform) from public.platform_interests) = array['aucune'], '« aucune » remplace les autres');
 commit;
 begin;
 select pg_temp.as_user('a5000000-0000-0000-0000-00000000000a');
 select pg_temp.check((select array_agg(platform || '=' || total) from public.admin_platform_totals())
-                     = array['discord=1', 'instagram=1', 'snapchat=0'], 'totaux à jour, zéro compris');
+                     = array['discord=1', 'instagram=1', 'snapchat=0', 'tiktok=0', 'x=0', 'telegram=0', 'whatsapp=0', 'youtube=0', 'aucune=1'],
+                     'totaux à jour');
 commit;
 
 -- ===== Sans accès =====
@@ -91,6 +100,6 @@ commit;
 
 -- ===== Compte supprimé =====
 delete from public.profiles where username = 'sondage_deux';
-select pg_temp.check((select count(*) from public.platform_interests) = 0, 'compte supprimé : réponses supprimées');
+select pg_temp.check((select count(*) from public.platform_interests where user_id = 'c5000000-0000-0000-0000-00000000000c') = 0, 'compte supprimé : réponses supprimées');
 
 select 'TOUS LES TESTS DU SONDAGE PASSENT' as resultat;

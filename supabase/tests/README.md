@@ -4,7 +4,7 @@ Ils rejouent le schéma sur un Postgres local avec de faux objets Supabase (`00_
 `10_tests.sql` vérifie 38 règles : RLS, pilules, XP, journal, règle du Décodage, énigmes, admin.
 `20_echos.sql` vérifie 38 règles des échos : qui voit quoi, partie WAKE_UP seulement,
 Décodage obligatoire pour une théorie, aucune réponse d'énigme, renouvellement aléatoire.
-`30_sondage.sql` vérifie 24 règles du sondage : chacun ses réponses, trois plateformes, totaux.
+`30_sondage.sql` vérifie 30 règles du sondage : réponse obligatoire, « aucune » seule, chacun ses réponses, neuf totaux.
 Les réponses utilisées ici sont des réponses de test, jamais celles des vraies énigmes.
 
     # PostgreSQL 15 ou plus, serveur local lancé
@@ -22,4 +22,4 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
 
 Résultat attendu : 38 lignes `OK` puis `TOUS LES TESTS PASSENT`,
 puis 38 lignes `OK` puis `TOUS LES TESTS DES ÉCHOS PASSENT`,
-puis 24 lignes `OK` puis `TOUS LES TESTS DU SONDAGE PASSENT`.
+puis 30 lignes `OK` puis `TOUS LES TESTS DU SONDAGE PASSENT`.

@@ -550,7 +550,8 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
   d'abord, jamais de cache des réponses Supabase).
 - Audit accessibilité et performance (Lighthouse), corrections.
 - Emails : brancher un SMTP dans Supabase, réactiver « Confirm email », tester inscription et mot de
-  passe oublié.
+  passe oublié. Sans session juste après l'inscription, la réponse au sondage n'est pas enregistrée :
+  guard.js repose la question à la première entrée ; éviter ce doublon.
 - Sécurité : relire toutes les politiques RLS ; si Postgres est installé en local, lancer
   supabase/tests (voir son README).
 - README, CONTRIBUTING, LICENSE confirmée, SECURITY.md ; version 1.0.

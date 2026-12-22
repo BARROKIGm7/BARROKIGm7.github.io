@@ -2,52 +2,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { keepAnswer, sendAnswer } from '../assets/js/lib/survey.js';
+import { NONE, PLATFORMS, exclusive, saveSurvey, surveyError } from '../assets/js/lib/survey.js';
 
-function setup(result) {
-  const data = new Map();
-  const sent = [];
-  return {
-    sent,
-    storage: { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: (key) => data.delete(key) },
-    supabase: { rpc: async (name, args) => { sent.push([name, args]); return result(); } },
-    waiting: () => data.size,
+test('huit plateformes et « aucune », la même liste que la base', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/0005_sondage.sql', import.meta.url), 'utf8');
+  const allowed = sql.match(/_platforms\(\) returns text\[\][\s\S]*?array\[([^\]]+)\]/)[1].match(/\w+/g);
+  assert.equal(allowed.length, 9);
+  assert.deepEqual(PLATFORMS.map(([value]) => value), allowed);
+  assert.equal(allowed.at(-1), NONE);
+});
+
+test('au moins une réponse', () => {
+  assert.match(surveyError([]), /au moins une/);
+  assert.equal(surveyError(['x']), '');
+  assert.equal(surveyError([NONE]), '');
+});
+
+test('« aucune » exclut les autres, et inversement', () => {
+  const boxes = PLATFORMS.map(([value]) => ({ value, checked: false }));
+  const checked = () => boxes.filter((box) => box.checked).map(({ value }) => value);
+  const toggle = (value) => {
+    const box = boxes.find((candidate) => candidate.value === value);
+    box.checked = !box.checked;
+    exclusive(boxes, box);
   };
-}
-
-test('réponse envoyée une seule fois', async () => {
-  const { storage, supabase, sent, waiting } = setup(() => ({ error: null }));
-  keepAnswer(storage, 'moi', ['discord', 'snapchat']);
-  await sendAnswer(storage, supabase, 'moi');
-  await sendAnswer(storage, supabase, 'moi');
-  assert.deepEqual(sent, [['save_platforms', { p_platforms: ['discord', 'snapchat'] }]]);
-  assert.equal(waiting(), 0);
+  toggle('discord'); toggle('x');
+  assert.deepEqual(checked(), ['discord', 'x']);
+  toggle(NONE);
+  assert.deepEqual(checked(), [NONE]);
+  toggle('tiktok');
+  assert.deepEqual(checked(), ['tiktok']);
+  toggle('tiktok');
+  assert.deepEqual(checked(), []);
 });
 
-test('panne ou base pas à jour : la réponse attend, l’entrée n’est pas bloquée', async () => {
-  for (const result of [() => ({ error: { code: 'PGRST202' } }), () => { throw new Error('réseau'); }]) {
-    const { storage, supabase, waiting } = setup(result);
-    keepAnswer(storage, 'moi', ['instagram']);
-    await sendAnswer(storage, supabase, 'moi');
-    assert.equal(waiting(), 1);
-  }
-});
-
-test('jamais envoyée avec un autre compte ; rien de coché : rien d’envoyé', async () => {
-  const { storage, supabase, sent, waiting } = setup(() => ({ error: null }));
-  keepAnswer(storage, 'moi', []);
-  assert.equal(waiting(), 0);
-  keepAnswer(storage, 'moi', ['discord']);
-  await sendAnswer(storage, supabase, 'un autre');
-  assert.equal(sent.length, 0);
-});
-
-test('mêmes plateformes dans les formulaires et dans la base, aucune cochée d’avance', () => {
-  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-  const allowed = read('supabase/migrations/0005_sondage.sql').match(/check \(platform in \(([^)]+)\)/)[1].match(/\w+/g);
-  for (const page of ['auth.html', 'onboarding.html']) {
-    const boxes = read(page).match(/<input name="platforms"[^>]*>/g);
-    assert.deepEqual(boxes.map((box) => box.match(/value="(\w+)"/)[1]), allowed, page);
-    assert.ok(boxes.every((box) => !/checked|required/.test(box)), page);
-  }
+test('réponse envoyée à la base ; un refus remonte', async () => {
+  const sent = [];
+  const base = (error) => ({ rpc: async (...call) => { sent.push(call); return { error }; } });
+  await saveSurvey(base(null), ['discord']);
+  assert.deepEqual(sent, [['save_platforms', { p_platforms: ['discord'] }]]);
+  await assert.rejects(saveSurvey(base(new Error('refus')), ['discord']), /refus/);
 });

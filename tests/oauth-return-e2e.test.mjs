@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { POLICY_VERSION } from '../assets/js/config.js';
 import { CHROME, openPage, startSite } from './helpers/browser.mjs';
 
 const code = '0f0e0d0c-1111-4222-8333-444455556666';
@@ -18,6 +19,7 @@ test('retour de Discord, où que Supabase renvoie', { skip: !CHROME && 'Chrome o
   const calls = [];
   const consoleText = [];
   let returnTo;
+  let member = newMember;
 
   page.on('Runtime.consoleAPICalled', ({ args }) => consoleText.push(JSON.stringify(args)));
   page.on('Fetch.requestPaused', ({ requestId, request }) => {
@@ -34,7 +36,7 @@ test('retour de Discord, où que Supabase renvoie', { skip: !CHROME && 'Chrome o
     if (url.pathname.endsWith('/authorize')) return reply(302, {}, { location: returnTo });
     if (url.pathname.endsWith('/token')) return reply(200, session);
     if (url.pathname.endsWith('/user')) return reply(200, user);
-    if (url.pathname.endsWith('/rpc/me')) return reply(200, newMember);
+    if (url.pathname.endsWith('/rpc/me')) return reply(200, member);
     if (url.pathname.endsWith('/rpc/username_available')) return reply(200, true);
     return reply(200, []);
   });
@@ -79,13 +81,32 @@ test('retour de Discord, où que Supabase renvoie', { skip: !CHROME && 'Chrome o
   await t.test('sondage coché sur « Finaliser ton entrée » : envoyé après l’acceptation des règles', async () => {
     await page.waitFor('document.querySelector("#username").value === "Neo_Test"', 'pseudo proposé');
     await page.evaluate(`document.querySelector("#rules").click(); document.querySelector("#adult").click();
-      document.querySelector("[name=platforms][value=snapchat]").click();
+      document.querySelector("#onboarding [type=submit]").click()`);
+    await page.waitFor('document.querySelector("#platforms-error").textContent === "Coche au moins une case."', 'réponse obligatoire');
+    assert.ok(!calls.some(({ path }) => /accept_policy/.test(path)), 'rien n’est envoyé sans réponse');
+    member = { ...newMember, username: 'Neo_Test', policy_accepted_at: '2026-12-22T10:00:00Z', policy_version: POLICY_VERSION, survey_answered: true };
+    await page.evaluate(`for (const value of ["snapchat", "aucune", "x", "youtube"]) document.querySelector("[name=platforms][value=" + value + "]").click();
       document.querySelector("#onboarding [type=submit]").click()`);
     const sent = () => calls.filter(({ method, path }) => method === 'POST' && /accept_policy|save_platforms/.test(path));
-    await page.waitFor('localStorage.getItem("wappity-sondage") === null && document.querySelector("#status")?.textContent !== ""', 'envoi');
-    for (let i = 0; i < 50 && sent().length < 2; i += 1) await page.evaluate('new Promise((done) => setTimeout(done, 50))');
+    await page.waitFor('location.pathname === "/wake.html" && document.querySelector("#contenu")?.hidden === false', 'pilules');
     assert.deepEqual(sent().map(({ path }) => path.split('/').pop()), ['accept_policy', 'save_platforms']);
-    assert.deepEqual(JSON.parse(sent()[1].body), { p_platforms: ['snapchat'] });
+    assert.deepEqual(JSON.parse(sent()[1].body), { p_platforms: ['x', 'youtube'] });
+  });
+
+  await t.test('compte déjà créé : la question est posée une fois, avant d’entrer', async () => {
+    member = { ...member, pill: 'blue', survey_answered: false };
+    await page.goto(`${site}/hub.html`);
+    await page.waitFor('location.pathname === "/hub.html" && !!document.querySelector("#guard-platforms")', 'question');
+    assert.equal(await page.evaluate('document.querySelector("#contenu").hidden'), true);
+    await page.evaluate('document.querySelector("#guard form [type=submit], #guard form button").click()');
+    await page.waitFor('document.querySelector("#guard-platforms-error").textContent !== ""', 'réponse obligatoire');
+    await page.evaluate('document.querySelector("#guard [value=aucune]").click(); document.querySelector("#guard form button").click()');
+    await page.waitFor('document.querySelector("#contenu").hidden === false', 'hub');
+    assert.deepEqual(JSON.parse(calls.findLast(({ method, path }) => method === 'POST' && path.endsWith('/save_platforms')).body), { p_platforms: ['aucune'] });
+    member = { ...member, survey_answered: true };
+    await page.evaluate('window.before = true');
+    await page.reload();
+    await page.waitFor('!window.before && document.querySelector("#contenu")?.hidden === false && !document.querySelector("#guard-platforms")', 'plus de question');
   });
 
   await t.test('ni code ni jeton dans la page ou la console', async () => {

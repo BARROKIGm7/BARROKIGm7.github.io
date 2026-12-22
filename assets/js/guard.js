@@ -12,6 +12,7 @@ import { POLICY_VERSION } from './config.js';
 import { fetchMe, logout } from './account.js';
 import { translateError } from './lib/auth-errors.js';
 import { routeFor } from './lib/route.js';
+import { mountSurvey, saveSurvey } from './lib/survey.js';
 import { showError, showLoading } from './ui.js';
 
 const never = () => new Promise(() => {});
@@ -79,6 +80,40 @@ function askPolicy(root) {
 
     showPanel(root, 'Les règles d’utilisation',
       element('p', { textContent: `Pour continuer, lis et accepte la version ${POLICY_VERSION} des règles.` }),
+      form, button('Se déconnecter', logout));
+  });
+}
+
+// Compte créé avant le sondage (ou réponse perdue) : la question est posée une fois, avant d'entrer.
+function askSurvey(root) {
+  return new Promise((resolve) => {
+    const fieldset = element('fieldset', { className: 'survey', id: 'guard-platforms' });
+    const survey = mountSurvey(fieldset);
+    const status = element('p', { hidden: true });
+    const submit = element('button', { className: 'button primary', textContent: 'Continuer' });
+    const form = element('form', { method: 'post', noValidate: true }, fieldset, submit, status);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const missing = survey.check();
+      if (missing) {
+        missing.focus();
+        return;
+      }
+      submit.disabled = true;
+      showLoading(status, 'Enregistrement…');
+      try {
+        await saveSurvey(supabase, survey.answers());
+        resolve();
+      } catch (error) {
+        showError(status, translateError(error));
+        submit.disabled = false;
+      }
+    });
+
+    showPanel(root, 'Une question avant d’entrer',
+      element('p', { textContent: 'Elle n’est posée qu’une fois. Les autres membres ne voient pas ta réponse.' }),
       form, button('Se déconnecter', logout));
   });
 }
@@ -160,6 +195,9 @@ export async function requireAccount({ route } = {}) {
     window.location.replace(elsewhere);
     return never();
   }
+
+  // false seulement : tant que 0005 n'est pas lancée, me() ne dit rien et rien n'est demandé.
+  if (route !== 'onboarding' && me.survey_answered === false) await askSurvey(root);
 
   root.replaceChildren();
   document.querySelector('#contenu').hidden = false;
