@@ -10,16 +10,21 @@ function rgb(hex) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 const mix = ([r, g, b], [r2, g2, b2], k) => `rgb(${Math.round(r + (r2 - r) * k)}, ${Math.round(g + (g2 - g) * k)}, ${Math.round(b + (b2 - b) * k)})`;
+const mix3 = ([r, g, b], [r2, g2, b2], k) => [r + (r2 - r) * k, g + (g2 - g) * k, b + (b2 - b) * k];
+const rgba = (c, a) => `rgba(${typeof c === 'string' ? c.slice(4, -1) : c.map(Math.round).join(', ')}, ${Math.max(0, Math.min(1, a))})`;
 const WHITE = [255, 255, 255];
 const BLACK = [0, 0, 0];
 
-// Capsule dont l'axe pointe dans la direction 3D (dx, dy, dz) : projetée, c'est un « stade »
-// orienté, plus court quand l'axe fuit vers l'écran.
-function drawCapsule(context, { x, y, radius, length, axis, color, glow, alpha = 1 }) {
+// Capsule de cristal dont l'axe pointe dans la direction 3D (dx, dy, dz) : projetée, c'est un
+// « stade » orienté, plus court quand l'axe fuit vers l'écran. Matière : corps translucide,
+// facettes longitudinales, reflets internes, éclats, lueur intérieure qui pulse, liseré de lumière
+// et halo coloré. `pulse` (0 à 1) et `time` sont figés en mouvement réduit.
+function drawCapsule(context, { x, y, radius, length, axis, color, glow, alpha = 1, pulse = 0.5, time = 0, full = true }) {
   const [dx, dy, dz] = axis;
   const projected = Math.hypot(dx, dy) || 1e-6;
   const half = Math.max(0, (length / 2 - radius) * projected);
   const angle = Math.atan2(dx, dy);
+  const light = mix(color, WHITE, 0.55);
   context.save();
   context.globalAlpha = alpha;
   context.translate(x, y);
@@ -33,51 +38,150 @@ function drawCapsule(context, { x, y, radius, length, axis, color, glow, alpha =
     context.closePath();
   };
 
-  // Corps : dégradé cylindrique (lumière venant d'en haut à gauche).
+  // Halo coloré autour (plus fort quand la pilule est ciblée), en lumière additive.
+  if (full) {
+    const reach = radius * (2.6 + glow * 0.8);
+    const halo = context.createRadialGradient(0, 0, radius * 0.6, 0, 0, half + reach);
+    const strength = 0.16 + pulse * 0.06 + glow * 0.22;
+    halo.addColorStop(0, rgba(color, strength));
+    halo.addColorStop(0.45, rgba(color, strength * 0.35));
+    halo.addColorStop(1, rgba(color, 0));
+    context.globalCompositeOperation = 'lighter';
+    context.fillStyle = halo;
+    context.fillRect(-reach - radius, -half - reach - radius, (reach + radius) * 2, (half + reach + radius) * 2);
+    context.globalCompositeOperation = 'source-over';
+  }
+
+  // Corps translucide : on devine le néant derrière, la couleur se concentre sur les bords.
   const body = context.createLinearGradient(-radius, 0, radius, 0);
-  body.addColorStop(0, mix(color, BLACK, 0.7));
-  body.addColorStop(0.22, mix(color, BLACK, 0.15));
-  body.addColorStop(0.4, mix(color, WHITE, 0.28));
-  body.addColorStop(0.58, mix(color, BLACK, 0.05));
-  body.addColorStop(1, mix(color, BLACK, 0.78));
-  context.shadowColor = mix(color, WHITE, 0.1);
-  context.shadowBlur = 14 + glow * 34;
+  body.addColorStop(0, rgba(mix3(color, BLACK, 0.45), 0.92));
+  body.addColorStop(0.18, rgba(color, 0.62));
+  body.addColorStop(0.5, rgba(mix3(color, BLACK, 0.25), 0.4));
+  body.addColorStop(0.82, rgba(color, 0.62));
+  body.addColorStop(1, rgba(mix3(color, BLACK, 0.5), 0.92));
   shape();
   context.fillStyle = body;
   context.fill();
-  context.shadowBlur = 0;
 
-  // Bout le plus proche de nous un peu plus clair, l'autre dans l'ombre.
-  const near = dz > 0 ? -1 : 1;
-  const ends = context.createLinearGradient(0, -half - radius, 0, half + radius);
-  ends.addColorStop(0, `rgba(255, 255, 255, ${near < 0 ? 0.1 : 0})`);
-  ends.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
-  ends.addColorStop(1, `rgba(0, 0, 0, ${near < 0 ? 0.35 : 0.15})`);
+  context.save();
   shape();
-  context.fillStyle = ends;
-  context.fill();
+  context.clip();
 
-  // Reflet spéculaire.
+  // Lueur intérieure qui pulse doucement.
+  const coreAlpha = 0.32 + pulse * 0.22 + glow * 0.25;
+  const core = context.createRadialGradient(0, 0, 0, 0, 0, half + radius);
+  core.addColorStop(0, rgba(light, coreAlpha));
+  core.addColorStop(0.5, rgba(color, coreAlpha * 0.5));
+  core.addColorStop(1, rgba(color, 0));
+  context.globalCompositeOperation = 'lighter';
+  context.fillStyle = core;
+  context.fillRect(-radius, -half - radius, radius * 2, (half + radius) * 2);
+
+  // Facettes longitudinales : bandes alternées claires et sombres, comme un cristal taillé.
+  const edges = [-1, -0.62, -0.22, 0.2, 0.6, 1];
+  for (let i = 0; i < edges.length - 1; i += 1) {
+    const left = edges[i] * radius;
+    const width = (edges[i + 1] - edges[i]) * radius;
+    const facing = Math.cos((edges[i] + edges[i + 1]) * 0.5 * 1.3 + 0.55);  // lumière en haut à gauche
+    context.fillStyle = facing > 0 ? `rgba(255, 255, 255, ${0.05 + facing * 0.11})` : `rgba(0, 0, 0, ${-facing * 0.22})`;
+    context.globalCompositeOperation = facing > 0 ? 'lighter' : 'source-over';
+    context.fillRect(left, -half - radius, width, (half + radius) * 2);
+  }
+  context.globalCompositeOperation = 'source-over';
+
+  if (full) {
+    // Arêtes des facettes, et taille en chevron sur les deux bouts.
+    context.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    context.lineWidth = 0.75;
+    context.beginPath();
+    for (const edge of edges.slice(1, -1)) {
+      const ex = edge * radius;
+      const cap = Math.sqrt(Math.max(0, 1 - edge * edge)) * radius * 0.55;
+      context.moveTo(ex, -half - cap);
+      context.lineTo(ex, half + cap);
+    }
+    for (const end of [-1, 1]) {
+      context.moveTo(-radius, end * half);
+      context.lineTo(0, end * (half + radius * 0.62));
+      context.lineTo(radius, end * half);
+    }
+    context.moveTo(-radius * 0.98, 0);
+    context.lineTo(radius * 0.98, 0);
+    context.stroke();
+
+    // Reflets internes : un trait lumineux parallèle à l'axe, et un reflet inversé en bas à droite.
+    const streak = context.createLinearGradient(0, -half - radius, 0, half + radius);
+    streak.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    streak.addColorStop(0.3, 'rgba(255, 255, 255, 0.42)');
+    streak.addColorStop(0.7, 'rgba(255, 255, 255, 0.1)');
+    streak.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    context.fillStyle = streak;
+    context.fillRect(-radius * 0.5, -half - radius * 0.6, radius * 0.12, (half + radius * 0.6) * 2);
+    const inner = context.createRadialGradient(radius * 0.35, half * 0.6 + radius * 0.2, 0, radius * 0.35, half * 0.6 + radius * 0.2, radius * 0.8);
+    inner.addColorStop(0, rgba(light, 0.35));
+    inner.addColorStop(1, rgba(light, 0));
+    context.globalCompositeOperation = 'lighter';
+    context.fillStyle = inner;
+    context.fillRect(-radius, -half - radius, radius * 2, (half + radius) * 2);
+    context.globalCompositeOperation = 'source-over';
+  }
+
+  // Reflet spéculaire principal.
   const sx = -radius * 0.38;
   const sy = -half * 0.55 - radius * 0.25;
-  const spec = context.createRadialGradient(sx, sy, 0, sx, sy, radius * 0.95);
-  spec.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
-  spec.addColorStop(0.25, 'rgba(255, 255, 255, 0.25)');
+  const spec = context.createRadialGradient(sx, sy, 0, sx, sy, radius * 0.9);
+  spec.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+  spec.addColorStop(0.22, 'rgba(255, 255, 255, 0.28)');
   spec.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  shape();
   context.fillStyle = spec;
-  context.fill();
+  context.fillRect(-radius, -half - radius, radius * 2, (half + radius) * 2);
+  context.restore();
 
-  // Jointure de la capsule et liseré fin.
-  context.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-  context.lineWidth = 1;
-  context.beginPath();
-  context.moveTo(-radius * 0.98, 0);
-  context.lineTo(radius * 0.98, 0);
-  context.stroke();
+  // Le bout le plus proche de nous un peu plus clair.
+  if (full && dz < 0) {
+    shape();
+    const ends = context.createLinearGradient(0, -half - radius, 0, half + radius);
+    ends.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+    ends.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
+    context.fillStyle = ends;
+    context.fill();
+  }
+
+  // Liseré de lumière sur les bords.
   shape();
-  context.strokeStyle = `rgba(255, 255, 255, ${0.1 + glow * 0.25})`;
+  const rim = context.createLinearGradient(-radius, -half - radius, radius, half + radius);
+  rim.addColorStop(0, `rgba(255, 255, 255, ${0.65 + glow * 0.3})`);
+  rim.addColorStop(0.5, rgba(light, 0.35 + glow * 0.3));
+  rim.addColorStop(1, rgba(color, 0.55 + glow * 0.35));
+  context.strokeStyle = rim;
+  context.lineWidth = 1.2 + glow * 0.6;
   context.stroke();
+
+  // Éclats : de petites étoiles à quatre branches qui scintillent sur la surface.
+  if (full) {
+    const sparks = [[-0.45, -0.55, 0], [0.4, -0.1, 2.1], [-0.15, 0.5, 4.2], [0.55, 0.75, 1.3]];
+    context.globalCompositeOperation = 'lighter';
+    for (const [u, v, phase] of sparks) {
+      const twinkle = Math.max(0, Math.sin(time * 1.7 + phase)) ** 3;
+      const a = 0.15 + twinkle * (0.75 + glow * 0.1);
+      const size = radius * (0.12 + twinkle * 0.18);
+      const px = u * radius;
+      const py = v * (half + radius * 0.5);
+      context.fillStyle = `rgba(255, 255, 255, ${a})`;
+      context.beginPath();
+      context.moveTo(px, py - size);
+      context.lineTo(px + size * 0.18, py - size * 0.18);
+      context.lineTo(px + size, py);
+      context.lineTo(px + size * 0.18, py + size * 0.18);
+      context.lineTo(px, py + size);
+      context.lineTo(px - size * 0.18, py + size * 0.18);
+      context.lineTo(px - size, py);
+      context.lineTo(px - size * 0.18, py - size * 0.18);
+      context.closePath();
+      context.fill();
+    }
+    context.globalCompositeOperation = 'source-over';
+  }
   context.restore();
 }
 
@@ -146,7 +250,7 @@ export function startPills(canvas, buttons, { reduced }) {
       context.clip();
       context.translate(0, floor * 2);
       context.scale(1, -1);
-      drawCapsule(context, { x, y, radius: radius * scale, length: length * scale, axis, color, glow: 0, alpha: 0.09 });
+      drawCapsule(context, { x, y, radius: radius * scale, length: length * scale, axis, color, glow: 0, alpha: 0.09, full: false });
       context.restore();
       // Le reflet s'efface vers le bas (le canvas ne contient que les pilules).
       const fade = context.createLinearGradient(0, floor + length * 0.1, 0, floor + length * 0.4);
@@ -158,7 +262,8 @@ export function startPills(canvas, buttons, { reduced }) {
       context.fillRect(x - length, floor + length * 0.1, length * 2, length * 0.3 + 1);
       context.restore();
 
-      drawCapsule(context, { x, y, radius: radius * scale, length: length * scale, axis, color, glow: s.glow });
+      const pulse = reduced.matches ? 0.5 : 0.5 + 0.5 * Math.sin(time * 1.3 + s.phase);
+      drawCapsule(context, { x, y, radius: radius * scale, length: length * scale, axis, color, glow: s.glow, pulse, time: reduced.matches ? 0.6 : time });
     }
   }
 
