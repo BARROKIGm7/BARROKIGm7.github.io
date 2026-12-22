@@ -139,7 +139,7 @@ d'Eykem y reçoit une ligne.
 - Échos : ils viennent de la base, jamais d'une liste figée. Phrases de la partie WAKE_UP seulement ;
   côté personnage, des titres seulement. Une théorie ne flotte que par son Décodage. Jamais une
   réponse d'énigme.
-- Connexion : email et mot de passe, plus Discord (pas Google). Au premier passage par Discord :
-  pseudo, règles et 18 ans avant d'entrer.
+- Connexion : email et mot de passe, plus Discord (Google en secours, après la mise en ligne). Au
+  premier passage par Discord : pseudo, règles et 18 ans avant d'entrer.
 - Les utilisateurs sont des pirates : missions et jetons de jeu, sans valeur et sans cryptomonnaie,
   toujours dans le cadre des règles.
