@@ -10,7 +10,7 @@ import { pathStates } from './lib/path.js';
 import { nextStep } from './lib/profile.js';
 import { showIdentity } from './identity.js';
 import { mountGuide } from './guide.js';
-import { startStarTitle } from './star-title.js';
+import { startGalaxyText } from './galaxy-text.js';
 
 const $ = (selector) => document.querySelector(selector);
 const PATH_SEEN = 'wappity-chemin';   // le chemin s'écrit une seule fois, à la première arrivée
@@ -19,7 +19,7 @@ const me = await requireAccount({ route: 'hub' });
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 showIdentity(me, { reduced });
-startStarTitle($('#doors'), { reduced });
+startGalaxyText(document.querySelectorAll('.galaxy-text'), { reduced });
 
 $('#level').textContent = `Niveau ${me.level}`;
 $('#title').textContent = me.title ?? '';
