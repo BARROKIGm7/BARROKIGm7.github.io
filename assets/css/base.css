@@ -583,6 +583,15 @@ dialog.help p { margin: 0; }
   .path-text { display: block; padding-left: 5ch; }
 }
 .doors-title { margin-top: 0; }
+/* Titre en étoiles (assets/js/star-title.js) : la toile couvre le vrai texte, laissé dans la page. */
+.page .star-title { position: relative; width: fit-content; margin-bottom: 0.75rem; color: #d9ccff; font-size: clamp(2.4rem, 13vw, 3.75rem); font-weight: 800; line-height: 1.2; }
+.star-text { display: inline-block; }
+.star-title canvas { position: absolute; top: -12px; left: -12px; pointer-events: none; }
+.star-ready .star-text { opacity: 0; }
+@media (forced-colors: active) {
+  .star-ready .star-text { opacity: 1; }
+  .star-title canvas { display: none; }
+}
 .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .door { padding: 1.25rem !important; }
 .door h3 { margin: 0 0 0.4rem; color: var(--accent); }
