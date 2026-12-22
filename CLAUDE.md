@@ -83,7 +83,7 @@ eveil/                WAKE_UP : sources, extraits en couches, superpositions
 labyrinthe/           énigmes reliées entre elles
 machine/              La Machine : dorks, images, exposition, arsenal, labo mobile, menaces,
                       darknet & Tor, outils, matériel, IA & OSINT
-admin/                interface d'administration (style Apple)
+admin/                interface d'administration (l'observatoire de l'Alchimiste du Système)
 regles.html           règles d'utilisation (copie fidèle de POLICY.md)
 confidentialite.html  données collectées et droits
 404.html
@@ -98,14 +98,16 @@ docs/                 ARCHITECTURE, PROMPTS, REFERENCES
 ## Conventions
 - Interface en **français** ; noms de fichiers, variables et fonctions en anglais.
 - Un module = une page HTML + un fichier JS + les styles partagés.
-- Deux identités visuelles : **terminal / Matrix** pour le site, **sobre façon Apple** pour l'admin.
+- Deux identités visuelles : **terminal / Matrix** pour le site ; pour l'admin, **l'observatoire de
+  l'Alchimiste du Système** : panneaux en verre sur l'univers vivant, un objet par section (SVG originaux,
+  décoratifs, toujours accompagnés de leur texte). Voir docs/ARCHITECTURE.md §8.
 - L'univers galactique est le fond de toutes les pages de compte ; les panneaux sont en verre transparent.
 - Accessibilité : contrastes suffisants, focus visible, navigation clavier,
   `prefers-reduced-motion` respecté (pluie Matrix et glitchs désactivés).
 - Tous les écrans : téléphone, tablette, ordinateur, portrait et paysage, dès 320 px ; zones tactiles
   d'au moins 44 px ; aucune action réservée au survol (toujours un équivalent au toucher et au
   clavier) ; marges des écrans à encoche avec env(safe-area-inset-*) ; texte lisible sans zoom.
-  Le site reste sombre ; l'admin suit le mode clair ou sombre du système.
+  Le site reste sombre ; pour l'admin, à trancher sur la maquette (étape 4a).
 - Son et mouvement : voir docs/ARCHITECTURE.md §16 — son coupé par défaut, discret, spatialisé,
   jamais indispensable pour comprendre.
 - Guidage : chaque écran guide l'utilisateur. Un Guide discret façon terminal (« > GUIDE : … »)
