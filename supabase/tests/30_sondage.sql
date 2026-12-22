@@ -14,9 +14,9 @@ create or replace function pg_temp.check(cond boolean, label text) returns void 
 begin if cond then raise notice 'OK  %', label; else raise exception 'ECHEC: %', label; end if; end $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a5000000-0000-0000-0000-00000000000a','sondage-admin@test.local','{"username":"sondage_admin","policy_version":"2026-12-21"}'),
- ('b5000000-0000-0000-0000-00000000000b','sondage-un@test.local','{"username":"sondage_un","policy_version":"2026-12-21"}'),
- ('c5000000-0000-0000-0000-00000000000c','sondage-deux@test.local','{"username":"sondage_deux","policy_version":"2026-12-21"}'),
+ ('a5000000-0000-0000-0000-00000000000a','sondage-admin@test.local','{"username":"sondage_admin","policy_version":"2026-12-22"}'),
+ ('b5000000-0000-0000-0000-00000000000b','sondage-un@test.local','{"username":"sondage_un","policy_version":"2026-12-22"}'),
+ ('c5000000-0000-0000-0000-00000000000c','sondage-deux@test.local','{"username":"sondage_deux","policy_version":"2026-12-22"}'),
  ('d5000000-0000-0000-0000-00000000000d','sondage-sans@test.local','{"username":"sondage_sans"}');
 update public.profiles set role = 'admin' where username = 'sondage_admin';
 

@@ -21,9 +21,9 @@ create or replace function pg_temp.seen(p_texte text) returns boolean language s
 
 -- Comptes de test
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a0000000-0000-0000-0000-00000000000a','echo-admin@test.local','{"username":"echo_admin","policy_version":"2026-12-21"}'),
- ('b0000000-0000-0000-0000-00000000000b','echo-bleu@test.local','{"username":"echo_bleu","policy_version":"2026-12-21"}'),
- ('c0000000-0000-0000-0000-00000000000c','echo-rouge@test.local','{"username":"echo_rouge","policy_version":"2026-12-21"}'),
+ ('a0000000-0000-0000-0000-00000000000a','echo-admin@test.local','{"username":"echo_admin","policy_version":"2026-12-22"}'),
+ ('b0000000-0000-0000-0000-00000000000b','echo-bleu@test.local','{"username":"echo_bleu","policy_version":"2026-12-22"}'),
+ ('c0000000-0000-0000-0000-00000000000c','echo-rouge@test.local','{"username":"echo_rouge","policy_version":"2026-12-22"}'),
  ('d0000000-0000-0000-0000-00000000000d','echo-sans@test.local','{"username":"echo_sans"}');
 update public.profiles set role = 'admin', pill = 'red' where username = 'echo_admin';
 update public.profiles set pill = 'blue' where username = 'echo_bleu';

@@ -1,12 +1,12 @@
 // « Ma page » : voir son profil, et l'éditer (adresse ma-page.html#modifier).
-// La base vérifie tout (0006_profils.sql) : niveau du personnage, pseudo, longueurs, dossier de
+// La base vérifie tout (0006 et 0007) : niveau du personnage, pseudo, longueurs, dossier de
 // l'image. Les textes du membre passent par textContent : jamais de HTML.
 import { requireAccount } from './guard.js';
 import { fetchMe } from './account.js';
 import { supabase } from './supabase-client.js';
 import { translateError } from './lib/auth-errors.js';
 import { usernameError } from './lib/credentials.js';
-import { ABOUT_MAX, BIO_MAX, IMAGE_SIZE, characterAvatar, cropSquare, hasProfiles, imageError } from './lib/profile.js';
+import { ABOUT_MAX, BIO_MAX, IMAGE_SIZE, characterAvatar, cropSquare, encodeAvatar, hasProfiles, imageError } from './lib/profile.js';
 import { mountSurvey, saveSurvey } from './lib/survey.js';
 import { clearState, showError, showLoading, showSuccess } from './ui.js';
 import { avatarPath, drawVerified, loadImage, showIdentity } from './identity.js';
@@ -149,9 +149,19 @@ for (const name of ['pointerup', 'pointercancel']) crop.canvas.addEventListener(
 
 // Le réencodage ne garde que les pixels : ni GPS, ni appareil, ni date.
 async function encodeImage() {
-  const blob = await new Promise((resolve) => crop.canvas.toBlob(resolve, 'image/webp', 0.85));
-  if (blob?.type !== 'image/webp') throw new Error('webp');
+  const blob = await encodeAvatar((type, quality) => new Promise((resolve) => crop.canvas.toBlob(resolve, type, quality)));
+  if (!blob) throw new Error('image');
   return blob;
+}
+
+// Un pseudo se change une fois tous les 30 jours : la base décide, l'écran le dit avant l'essai.
+const USERNAME_HINT = $('#edit-username-hint').textContent;
+function showUsernameRule() {
+  const next = me.username_next_change && new Date(me.username_next_change);
+  username.readOnly = Boolean(next);
+  $('#edit-username-hint').textContent = next
+    ? `Tu as changé de pseudo il y a moins de 30 jours. Prochain changement possible le ${next.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+    : `${USERNAME_HINT} Un changement tous les 30 jours au plus ; ton ancien pseudo te reste réservé pendant ce temps.`;
 }
 
 $('#image-remove').addEventListener('click', () => {
@@ -202,6 +212,7 @@ async function openEditor() {
   setError(username, '');
   setError(fileInput, '');
   username.value = me.username;
+  showUsernameRule();
   bio.value = me.bio;
   about.value = me.about;
   listed.checked = me.listed;
@@ -257,7 +268,7 @@ window.addEventListener('hashchange', route);
 async function saveImage(blob) {
   const files = supabase.storage.from('avatars');
   const { error } = blob
-    ? await files.upload(avatarPath(me), blob, { upsert: true, contentType: 'image/webp', cacheControl: '0' })
+    ? await files.upload(avatarPath(me), blob, { upsert: true, contentType: blob.type, cacheControl: '0' })
     : await files.remove([avatarPath(me)]);
   if (error) throw error;
 }
@@ -281,7 +292,7 @@ form.addEventListener('submit', async (event) => {
     let blob = null;
     if (useImage && crop.bitmap) {
       try { blob = await encodeImage(); } catch {
-        setError(fileInput, 'Ton navigateur ne sait pas préparer cette image en WebP. Essaie avec Chrome, Edge ou Firefox, ou garde ton personnage.');
+        setError(fileInput, 'Ton navigateur n’arrive pas à préparer cette image. Essaie avec une autre, ou garde ton personnage.');
         clearState(editStatus);
         fileInput.focus();
         return;
@@ -290,7 +301,7 @@ form.addEventListener('submit', async (event) => {
     const { error } = await supabase.rpc('save_my_profile', {
       p_username: name, p_character: characterChoice(), p_bio: bio.value, p_about: about.value, p_listed: listed.checked });
     if (error?.code === '23505') {
-      setError(username, 'Ce pseudo est déjà pris.');
+      setError(username, 'Ce pseudo est déjà pris ou réservé.');
       clearState(editStatus);
       username.focus();
       return;

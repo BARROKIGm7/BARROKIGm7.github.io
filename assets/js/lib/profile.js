@@ -1,9 +1,10 @@
 // Profil de pirate : règles et calculs. Logique pure, testée par node --test.
-// Les limites sont aussi vérifiées par la base (0006_profils.sql).
+// Les limites sont aussi vérifiées par la base (0006_profils.sql, 0007_regles_pseudos.sql).
 export const BIO_MAX = 160;
 export const ABOUT_MAX = 1000;
 export const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 export const IMAGE_SIZE = 256;
+export const AVATAR_MAX_BYTES = 256 * 1024;   // limite du bucket « avatars »
 export const NEUTRAL_AVATAR = '/assets/pirates/neutre.svg';
 
 // La migration 0006 est-elle lancée ? Sans elle, me() ne connaît pas ces champs.
@@ -33,6 +34,19 @@ export function cropSquare(width, height, { zoom = 1, x = 0.5, y = 0.5 } = {}) {
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const side = Math.min(width, height) / clamp(zoom, 1, 4);
   return { sx: (width - side) * clamp(x, 0, 1), sy: (height - side) * clamp(y, 0, 1), side };
+}
+
+// Prépare l'image à envoyer. toBlob(type, qualité) rend un Blob ; un navigateur qui ne sait pas créer
+// du WebP rend du PNG sans prévenir : on passe alors au JPEG. Rend null si rien ne convient.
+export async function encodeAvatar(toBlob) {
+  for (const type of ['image/webp', 'image/jpeg']) {
+    for (const quality of [0.85, 0.7, 0.5]) {
+      const blob = await toBlob(type, quality);
+      if (blob?.type !== type) break;
+      if (blob.size <= AVATAR_MAX_BYTES) return blob;
+    }
+  }
+  return null;
 }
 
 // Une seule action proposée à la fois ; elle existe toujours.

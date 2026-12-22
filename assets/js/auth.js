@@ -158,7 +158,7 @@ onSubmit(views.login, async () => {
 const username = $('#signup-username');
 const usernameHint = $('#signup-username-status');
 const USERNAME_RULE = 'De 3 à 24 caractères : lettres sans accent, chiffres, _ . -';
-const USERNAME_TAKEN = 'Ce pseudo est déjà pris.';
+const USERNAME_TAKEN = 'Ce pseudo est déjà pris ou réservé.';
 
 async function isAvailable(name) {
   const { data, error } = await supabase.rpc('username_available', { p_username: name });

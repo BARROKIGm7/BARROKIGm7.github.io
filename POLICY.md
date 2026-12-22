@@ -1,6 +1,6 @@
 # Règles d'utilisation de WAPPπY
 
-**Version 2026-12-21 — brouillon à faire relire par une personne compétente en droit avant
+**Version 2026-12-22 — brouillon à faire relire par une personne compétente en droit avant
 l'ouverture au public.** En t'inscrivant, tu acceptes ces règles. Si elles changent, une nouvelle
 acceptation te sera demandée.
 

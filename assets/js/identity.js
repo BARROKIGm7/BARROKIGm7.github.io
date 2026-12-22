@@ -7,6 +7,7 @@ import { characterAvatar } from './lib/profile.js';
 const PILLS = { red: 'Pilule rouge', blue: 'Pilule bleue' };
 const SVG = 'http://www.w3.org/2000/svg';
 
+// Un seul nom de fichier par compte, même quand l'image est un JPEG (son vrai type est enregistré à part).
 export const avatarPath = (me) => `${me.id}/avatar.webp`;
 
 // « Vérifié » : un hexagone et une coche. La forme compte autant que la couleur.

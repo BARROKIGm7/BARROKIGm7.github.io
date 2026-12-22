@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP 1
--- Tests des profils de pirate et des avatars (migration 0006). À lancer après les migrations 0001 à 0006.
+-- Tests des profils de pirate et des avatars (migration 0006). À lancer après toutes les migrations.
 
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', p::text, true); execute 'set local role authenticated'; end $$;
@@ -14,8 +14,8 @@ create or replace function pg_temp.check(cond boolean, label text) returns void 
 begin if cond then raise notice 'OK  %', label; else raise exception 'ECHEC: %', label; end if; end $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a6000000-0000-0000-0000-00000000000a','profil-un@test.local','{"username":"profil_un","policy_version":"2026-12-21"}'),
- ('b6000000-0000-0000-0000-00000000000b','profil-deux@test.local','{"username":"profil_deux","policy_version":"2026-12-21","provider":"discord","verified":true}'),
+ ('a6000000-0000-0000-0000-00000000000a','profil-un@test.local','{"username":"profil_un","policy_version":"2026-12-22"}'),
+ ('b6000000-0000-0000-0000-00000000000b','profil-deux@test.local','{"username":"profil_deux","policy_version":"2026-12-22","provider":"discord","verified":true}'),
  ('c6000000-0000-0000-0000-00000000000c','profil-sans@test.local','{"username":"profil_sans"}');
 insert into auth.identities (user_id, provider) values
  ('a6000000-0000-0000-0000-00000000000a', 'email'), ('a6000000-0000-0000-0000-00000000000a', 'discord'),
@@ -70,6 +70,10 @@ select pg_temp.expect_error($q$ select public.save_my_profile(null, null, 'x', '
 select pg_temp.check(public.me() -> 'character' ->> 'id' = 'corsaire' and char_length(public.me() ->> 'bio') = 160, 'un refus annule tout');
 select pg_temp.expect_error($q$ update public.profiles set bio = 'x' $q$, 'bio sans la fonction');
 select pg_temp.expect_error($q$ update public.profiles set listed = true $q$, 'visibilité sans la fonction');
+commit;
+update public.profiles set username_changed_at = now() - interval '31 days' where username = 'Profil_Neuf';
+begin;
+select pg_temp.as_user('a6000000-0000-0000-0000-00000000000a');
 update public.profiles set username = 'profil_un' where id = auth.uid();
 select pg_temp.check(public.me() ->> 'username' = 'profil_un', 'le changement de pseudo de l''inscription marche toujours');
 commit;
@@ -96,7 +100,7 @@ select pg_temp.expect_error($q$ insert into storage.objects (bucket_id, name) va
 commit;
 
 -- ===== Bucket « avatars » =====
-select pg_temp.check((select not public and file_size_limit = 262144 and allowed_mime_types = array['image/webp'] from storage.buckets where id = 'avatars'), 'bucket privé, WebP seulement, 256 Ko');
+select pg_temp.check((select not public and file_size_limit = 262144 and allowed_mime_types = array['image/webp', 'image/jpeg'] from storage.buckets where id = 'avatars'), 'bucket privé, WebP ou JPEG seulement, 256 Ko');
 begin;
 select pg_temp.as_user('a6000000-0000-0000-0000-00000000000a');
 insert into storage.objects (bucket_id, name) values ('avatars', auth.uid() || '/avatar.webp');

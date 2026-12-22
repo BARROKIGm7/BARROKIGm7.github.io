@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { IMAGE_MAX_BYTES, NEUTRAL_AVATAR, characterAvatar, cropSquare, imageError, imageKind, nextStep } from '../assets/js/lib/profile.js';
+import { IMAGE_MAX_BYTES, NEUTRAL_AVATAR, characterAvatar, cropSquare, encodeAvatar, imageError, imageKind, nextStep } from '../assets/js/lib/profile.js';
+import { POLICY_VERSION } from '../assets/js/config.js';
 
 const bytes = (...values) => Uint8Array.from(values);
 const PNG = bytes(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
@@ -38,4 +39,19 @@ test('chaque personnage de la base a son dessin', () => {
   const files = [...sql.matchAll(/'(\/assets\/pirates\/[a-z0-9-]+\.svg)'/g)].map(([, path]) => path);
   assert.equal(files.length, 6);
   for (const path of [...files, NEUTRAL_AVATAR]) assert.ok(existsSync(new URL(`..${path}`, import.meta.url)), path);
+});
+
+test('image envoyée : WebP d’abord, JPEG sinon, jamais plus de 256 Ko', async () => {
+  const blob = (type, size) => ({ type, size });
+  assert.equal((await encodeAvatar(async (type) => blob(type, 900))).type, 'image/webp');
+  assert.equal((await encodeAvatar(async (type) => blob(type === 'image/webp' ? 'image/png' : type, 900))).type, 'image/jpeg');
+  assert.equal((await encodeAvatar(async (type, quality) => blob(type, quality > 0.6 ? 300000 : 200000))).size, 200000);
+  assert.equal(await encodeAvatar(async (type) => blob(type, 300000)), null);
+  assert.equal(await encodeAvatar(async () => null), null);
+});
+
+test('version des règles : la même dans le site, les textes et la base', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  assert.ok(read('supabase/migrations/0007_regles_pseudos.sql').includes(`select '${POLICY_VERSION}'::text`), '_policy_version() de la base');
+  for (const path of ['POLICY.md', 'regles.html', 'confidentialite.html', 'assets/js/config.example.js']) assert.ok(read(path).includes(POLICY_VERSION), path);
 });

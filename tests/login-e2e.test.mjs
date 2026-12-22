@@ -46,6 +46,13 @@ test('parcours de connexion', { skip, concurrency: true }, async (t) => {
     t.test('connexion → page protégée → rechargement → toujours connecté → déconnexion', async (t) => {
       const page = await openPage(t);
       await enterAndLogin(page, site, account);
+      // Nouvelle version des règles : le compte de test l'accepte sur place, comme tout le monde.
+      const asked = '[...document.querySelectorAll("form button")].find((node) => node.textContent === "Accepter et continuer")';
+      await page.waitFor(`!!(${asked}) || (${connected(account.username)})`, 'règles ou page protégée');
+      if (await page.evaluate(`!!(${asked})`)) {
+        t.diagnostic('nouvelle version des règles demandée, puis acceptée');
+        await page.evaluate(`(() => { const send = ${asked}; send.form.querySelectorAll('[type=checkbox]').forEach((box) => box.click()); send.click(); })()`);
+      }
       await page.waitFor(connected(account.username), 'page protégée après connexion');
       await page.evaluate('window.beforeReload = true');
       await page.reload();

@@ -1,10 +1,10 @@
 \set ON_ERROR_STOP 1
 -- Utilisateurs de test
 insert into auth.users (id, email, raw_user_meta_data) values
- ('11111111-1111-1111-1111-111111111111','alice@test.local','{"username":"alice","policy_version":"2026-12-21"}'),
- ('22222222-2222-2222-2222-222222222222','bob@test.local','{"username":"bob","policy_version":"2026-12-21"}'),
+ ('11111111-1111-1111-1111-111111111111','alice@test.local','{"username":"alice","policy_version":"2026-12-22"}'),
+ ('22222222-2222-2222-2222-222222222222','bob@test.local','{"username":"bob","policy_version":"2026-12-22"}'),
  ('33333333-3333-3333-3333-333333333333','eve@test.local','{"username":"eve"}'),
- ('44444444-4444-4444-4444-444444444444','dup@test.local','{"username":"BOB","policy_version":"2026-12-21"}');
+ ('44444444-4444-4444-4444-444444444444','dup@test.local','{"username":"BOB","policy_version":"2026-12-22"}');
 select username, policy_accepted_at is not null as accepted from public.profiles order by created_at, username;
 update public.profiles set role='admin' where username='alice';
 
@@ -87,7 +87,7 @@ commit;
 begin;
 select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
 select pg_temp.check((select count(*) from public.sources) = 0, 'sans politique acceptée : aucun contenu');
-select public.accept_policy('2026-12-21');
+select public.accept_policy('2026-12-22');
 select pg_temp.check((select count(*) from public.sources) > 0, 'après acceptation : contenu visible');
 commit;
 

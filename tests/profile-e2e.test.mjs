@@ -94,7 +94,7 @@ test('hub et Ma page', { skip: !CHROME && 'Chrome ou Chromium absent', concurren
 
       await fill(page, '#edit-username', 'deja_pris');
       await click(page, '#save');
-      await page.waitFor('document.querySelector("#edit-username-error").textContent === "Ce pseudo est déjà pris."', 'pseudo pris');
+      await page.waitFor('document.querySelector("#edit-username-error").textContent === "Ce pseudo est déjà pris ou réservé."', 'pseudo pris');
       await fill(page, '#edit-username', 'Trinite');
       await click(page, '#edit-platforms [value=x]');
       await page.waitFor('!document.querySelector("#save").disabled', 'prêt');
@@ -166,6 +166,38 @@ test('hub et Ma page', { skip: !CHROME && 'Chrome ou Chromium absent', concurren
       await page.waitFor('document.querySelector("#edit").hidden', 'supprimée');
       assert.ok(calls.some(({ method, path }) => method === 'DELETE' && path.endsWith('/avatars')));
       assert.equal(state.me.has_image, false);
+    }),
+
+    t.test('photo en JPEG quand le navigateur ne crée pas de WebP ; pseudo changé depuis moins de 30 jours', async (t) => {
+      const page = await openPage(t);
+      await mockBackend(page, member({ username_next_change: '2027-01-21T10:00:00Z' }));
+      await enter(page, site, '/ma-page.html#modifier', quiet);
+      await page.waitFor(editing, 'édition');
+      assert.equal(await page.evaluate('document.querySelector("#edit-username").readOnly'), true);
+      assert.match(await page.evaluate('document.querySelector("#edit-username-hint").textContent'), /possible le 21 janvier 2027/);
+      await page.evaluate(`(() => {
+        const toBlob = HTMLCanvasElement.prototype.toBlob;   // comme Safari : du PNG à la place du WebP
+        HTMLCanvasElement.prototype.toBlob = function (done, type, quality) { toBlob.call(this, done, type === 'image/webp' ? 'image/png' : type, quality); };
+        const send = window.fetch; window.fetch = async (url, options) => {
+          const file = options?.body instanceof FormData && [...options.body.values()].find((value) => value instanceof Blob);
+          if (file) { window.sentType = file.type; window.sent = [...new Uint8Array(await file.arrayBuffer())]; } return send(url, options); };
+        const canvas = document.createElement('canvas'); canvas.width = 500; canvas.height = 400;
+        canvas.getContext('2d').fillRect(0, 0, 500, 400);
+        toBlob.call(canvas, async (blob) => {
+          const jpeg = new Uint8Array(await blob.arrayBuffer()); const exif = new TextEncoder().encode('Exif\\0\\0GPSLatitude 46.5197');
+          const list = new DataTransfer(); list.items.add(new File([jpeg.slice(0, 2), new Uint8Array([0xff, 0xe1, 0, exif.length + 2]), exif, jpeg.slice(2)], 'a.jpg', { type: 'image/jpeg' }));
+          const input = document.querySelector('#image-file'); input.files = list.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+        }, 'image/jpeg'); })()`);
+      await click(page, '[name=photo][value=image]');
+      await page.waitFor('!document.querySelector("#crop").hidden', 'recadrage');
+      await click(page, '#save');
+      await page.waitFor('document.querySelector("#edit").hidden', 'enregistré');
+      const sent = Buffer.from(JSON.parse(await page.evaluate('JSON.stringify(window.sent)')));
+      assert.equal(await page.evaluate('window.sentType'), 'image/jpeg');
+      assert.ok(sent[0] === 0xff && sent[1] === 0xd8 && sent.length <= 256 * 1024, 'un vrai JPEG de 256 Ko au plus');
+      assert.ok(!/Exif|GPS/.test(sent.toString('latin1')), 'aucune métadonnée');
+      await page.evaluate('createImageBitmap(new Blob([new Uint8Array(window.sent)])).then((b) => { window.dimensions = b.width + "x" + b.height; }); 0');
+      await page.waitFor('window.dimensions === "256x256"', 'dimensions');
     }),
 
     t.test('migration 0006 pas encore lancée : le hub marche, l’édition l’explique', async (t) => {

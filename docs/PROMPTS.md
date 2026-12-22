@@ -88,7 +88,7 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
   (12 caractères minimum, indicateur de force) ; deux cases obligatoires : « J'ai lu et j'accepte les
   règles d'utilisation » (lien vers regles.html) et « J'ai 18 ans ou plus ».
   supabase.auth.signUp avec options.data = { username, policy_version: POLICY_VERSION }
-  (POLICY_VERSION = '2026-12-21' dans config.js). Session créée → wake.html ; sinon message
+  (POLICY_VERSION = '2026-12-22' dans config.js). Session créée → wake.html ; sinon message
   « vérifie tes emails ».
 - Connexion : email + mot de passe → signInWithPassword → rpc('log_event', { p_event: 'login' })
   → si me().pill vaut 'none' → wake.html, sinon hub.html.

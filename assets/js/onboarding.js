@@ -20,7 +20,7 @@ const usernameHint = $('#username-status');
 const rules = $('#rules');
 const adult = $('#adult');
 const survey = mountSurvey($('#platforms'));
-const USERNAME_TAKEN = 'Ce pseudo est déjà pris.';
+const USERNAME_TAKEN = 'Ce pseudo est déjà pris ou réservé.';
 
 const me = await requireAccount({ route: 'onboarding' });
 const isOwn = (name) => name.toLowerCase() === me.username.toLowerCase();
