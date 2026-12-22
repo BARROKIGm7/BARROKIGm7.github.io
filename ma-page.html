@@ -24,21 +24,32 @@
     <section class="guide" id="guide" aria-label="Guide"></section>
     <p id="status" hidden></p>
 
+    <div class="profile-slot">
+    <section class="glass profile big" id="card" aria-labelledby="card-title">
+      <h2 class="sr-only" id="card-title">Mon profil</h2>
+      <div class="profile-name">
+        <button class="identity" type="button" id="identity" aria-expanded="false" aria-controls="identity-menu"><img class="avatar" id="avatar" src="/assets/pirates/neutre.svg" alt="" width="96" height="96"><strong id="username"></strong><span class="sr-only"> : menu du profil</span><span class="identity-arrow" aria-hidden="true">▾</span></button>
+        <span class="badge" id="badge" hidden></span>
+        <span class="crystal" id="pill" hidden><canvas id="pill-canvas" aria-hidden="true"></canvas><span class="sr-only" id="pill-text"></span></span>
+        <ul class="identity-menu" id="identity-menu" hidden>
+          <li><a href="#modifier">Éditer mon profil</a></li>
+          <li><a href="/hub.html">Le hub</a></li>
+          <li><button type="button" id="menu-logout">Se déconnecter</button></li>
+        </ul>
+      </div>
+      <div class="profile-more" id="card-more">
+        <p id="role"></p>
+        <p class="plain" id="bio"></p>
+        <p><a class="button primary" id="edit-link" href="#modifier">Éditer mon profil</a></p>
+      </div>
+    </section>
+    </div>
+
     <div id="view">
-      <section class="glass panel" id="card" aria-labelledby="card-title">
-        <h2 class="sr-only" id="card-title">Mon profil</h2>
-        <div class="member">
-          <img class="avatar" id="avatar" src="/assets/pirates/neutre.svg" alt="" width="96" height="96">
-          <div class="member-text">
-            <div class="profile-name"><strong id="username"></strong> <span class="badge" id="badge" hidden></span> <span class="crystal" id="pill" hidden><canvas id="pill-canvas" aria-hidden="true"></canvas><span class="sr-only" id="pill-text"></span></span></div>
-            <p id="role"></p>
-            <p class="plain" id="bio"></p>
-          </div>
-        </div>
-        <h3>À propos</h3>
+      <section class="glass panel" aria-labelledby="about-title">
+        <h2 id="about-title">À propos</h2>
         <p class="plain" id="about"></p>
         <p class="hint" id="listed"></p>
-        <p><a class="button primary" id="edit-link" href="#modifier">Éditer mon profil</a></p>
       </section>
       <section class="glass panel" id="badges" aria-labelledby="badges-title">
         <h2 id="badges-title">Mes badges</h2>

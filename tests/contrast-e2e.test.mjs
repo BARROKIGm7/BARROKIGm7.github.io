@@ -19,6 +19,7 @@ const scene = (k) => `(() => {
   w.ships.forEach((ship, i) => { ship.life = 1; ship.born = w.time - 0.3 - 0.1 * i; });
   if (${k === 3}) w.jump = { born: w.time - 0.6, life: 2 };
   scrollTo(0, ${k} * Math.max(0, document.documentElement.scrollHeight - innerHeight) / 3);
+  dispatchEvent(new Event('scroll'));   // la carte du profil se cale tout de suite, comme avant l'affichage
   window.texts = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
@@ -27,16 +28,18 @@ const scene = (k) => `(() => {
     let opacity = 1; for (let up = parent; up; up = up.parentElement) opacity *= Number(getComputedStyle(up).opacity);
     const range = document.createRange(); range.selectNodeContents(node);
     for (const box of range.getClientRects()) {
+      const clip = parent.closest('.profile.stuck .profile-more')?.getBoundingClientRect();   // ligne coupée par la barre : invisible
+      if (clip && (box.top < clip.top || box.bottom > clip.bottom)) continue;
       if (box.top < 0 || box.bottom > innerHeight || box.width < 3) continue;
       const covered = Array.from({ length: 48 }, (_, i) => [1 + (i % 16) * (box.width - 2) / 15, 1 + Math.floor(i / 16) * (box.height - 2) / 2]).some(([dx, dy]) => {
         const top = document.elementFromPoint(box.x + dx, box.y + dy); return top && !top.contains(parent) && !parent.contains(top); });
       if (!covered) texts.push([box.x, box.y, box.width, box.height, getComputedStyle(parent).color, node.data.trim().slice(0, 40), opacity]);
     }
   }
-  document.adoptedStyleSheets = [clear];
+  document.adoptedStyleSheets = [still, clear];
 })(); 0`;
 
-const measure = (png) => `(() => { window.ratios = null; document.adoptedStyleSheets = [];
+const measure = (png) => `(() => { window.ratios = null; document.adoptedStyleSheets = [still];
   const image = new Image(); image.onload = () => {
     const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
     const pen = canvas.getContext('2d', { willReadFrequently: true }); pen.drawImage(image, 0, 0);
@@ -74,9 +77,12 @@ test('textes lisibles sur l’univers (pire pixel)', { skip: !CHROME && 'Chrome 
         await page.goto(`${site}${path}`);
         await page.waitFor(`location.pathname === ${JSON.stringify(path)} && document.readyState === "complete"`, path);
       }
-      await page.evaluate(`import('${module}').then(({ fond }) => { window.fond = fond; window.clear = new CSSStyleSheet();
+      await page.evaluate(`import('${module}').then(({ fond }) => { window.fond = fond; window.clear = new CSSStyleSheet(); window.still = new CSSStyleSheet();
+        still.replaceSync('*, *::before, *::after { transition: none !important }'); document.adoptedStyleSheets = [still];   // positions notées = positions photographiées
         clear.replaceSync('*, *::before, *::after, *::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important }'); window.prepared = true; }); 0`);
       await page.waitFor('window.prepared === true', 'fond');
+      // Sur la page des pilules, le texte s'écrit lettre par lettre et pousse la page : on attend sa fin.
+      if (path === '/wake.html') await page.waitFor('!!document.querySelector(".wake-text.done")', 'texte écrit');
       await sleep(1200);
       const worst = new Map();
       for (let k = 0; k < 4; k += 1) {

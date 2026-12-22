@@ -2,7 +2,7 @@
 // La base vérifie tout (0006 et 0007) : niveau du personnage, pseudo, longueurs, dossier de
 // l'image. Les textes du membre passent par textContent : jamais de HTML.
 import { requireAccount } from './guard.js';
-import { fetchMe } from './account.js';
+import { fetchMe, logout } from './account.js';
 import { supabase } from './supabase-client.js';
 import { translateError } from './lib/auth-errors.js';
 import { usernameError } from './lib/credentials.js';
@@ -10,6 +10,7 @@ import { ABOUT_MAX, BIO_MAX, IMAGE_SIZE, characterAvatar, cropSquare, encodeAvat
 import { mountSurvey, saveSurvey } from './lib/survey.js';
 import { clearState, showError, showLoading, showSuccess } from './ui.js';
 import { avatarPath, drawVerified, loadImage, showIdentity } from './identity.js';
+import { mountProfileCard } from './profile-card.js';
 import { mountGuide } from './guide.js';
 import './fond.js';
 
@@ -51,6 +52,11 @@ const guide = mountGuide($('#guide'), {
 });
 
 // --- Voir -------------------------------------------------------------------
+const card = mountProfileCard();
+$('#menu-logout').addEventListener('click', async ({ currentTarget: button }) => {
+  button.disabled = true;
+  try { await logout(); } catch (error) { showError(status, translateError(error)); status.scrollIntoView({ block: 'nearest' }); button.disabled = false; }
+});
 function show() {
   showIdentity(me, { reduced });
   $('#role').textContent = [me.character?.name, `Niveau ${me.level}`, me.title].filter(Boolean).join(' — ');
@@ -68,6 +74,7 @@ function show() {
     element('span', {}, element('strong', { textContent: me.verified ? 'Vérifié — obtenu. ' : 'Vérifié — pas encore. ' }),
       me.verified ? 'Ton compte est confirmé par Discord et tu as accepté les règles.'
         : 'Il s’obtient en entrant avec « Continuer avec Discord ». Un email seul ne suffit pas encore.')));
+  card.refresh();
   $('#loot-hint').textContent = `S’ouvre au niveau ${LOOT_LEVEL}. Tu es au niveau ${me.level}.`;
 }
 
@@ -232,7 +239,8 @@ async function openEditor() {
     showError(status, 'L’édition du profil n’est pas encore ouverte : la base de données attend une mise à jour.');
     return;
   }
-  $('#view').hidden = true;
+  $('#view').hidden = $('#card-more').hidden = true;   // pendant l'édition, la carte reste une simple barre
+  card.refresh();
   form.hidden = false;
   form.reset();
   dropFile();
@@ -275,7 +283,7 @@ async function openEditor() {
 
 function closeEditor() {
   form.hidden = true;
-  $('#view').hidden = false;
+  $('#view').hidden = $('#card-more').hidden = false;
   dropFile();
   show();
 }

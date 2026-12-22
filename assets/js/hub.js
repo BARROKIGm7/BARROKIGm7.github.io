@@ -9,6 +9,7 @@ import { typeOver } from './lib/typewriter.js';
 import { pathStates } from './lib/path.js';
 import { nextStep } from './lib/profile.js';
 import { showIdentity } from './identity.js';
+import { mountProfileCard } from './profile-card.js';
 import { mountGuide } from './guide.js';
 import { startGalaxyText } from './galaxy-text.js';
 
@@ -37,6 +38,7 @@ if (me.next_level_xp) {
 }
 
 $('#red-path').hidden = me.pill !== 'blue';
+mountProfileCard();
 
 // --- La Route : une étape par niveau (0 à 5), puis Sland, verrouillée pour tous ------
 const states = pathStates(me.level);
@@ -67,21 +69,6 @@ function firstVisit() {
 if (!reduced.matches && firstVisit()) {
   typeOver($('#path-steps'), { host: $('.path-wrap'), duration: 4000, linePause: 3 });
 }
-
-// --- Menu du profil : un clic sur l'avatar ou le pseudo --------------------------
-const opener = $('#identity');
-const menu = $('#identity-menu');
-function toggleMenu(open, { focus = false } = {}) {
-  menu.hidden = !open;
-  opener.setAttribute('aria-expanded', String(open));
-  if (focus) (open ? menu.querySelector('a') : opener).focus();
-}
-opener.addEventListener('click', () => toggleMenu(menu.hidden, { focus: menu.hidden }));
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !menu.hidden) toggleMenu(false, { focus: true }); });
-document.addEventListener('pointerdown', ({ target }) => { if (!menu.hidden && !menu.contains(target) && !opener.contains(target)) toggleMenu(false); });
-menu.addEventListener('focusout', ({ relatedTarget }) => {
-  if (relatedTarget && !menu.contains(relatedTarget) && relatedTarget !== opener) toggleMenu(false);
-});
 
 // --- Ton prochain pas et le Guide -----------------------------------------------
 const step = nextStep(me);

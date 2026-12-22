@@ -82,7 +82,8 @@ avant d'affirmer, documenter avant d'oublier.*
    un cadenas à la place du numéro, son texte caché (et absent du code). Étapes écrites façon terminal à la première arrivée
    (clé `wappity-chemin`), puis affichées directement.
    La carte montre, dans l'ordre : avatar, pseudo, badge, pilule de cristal (`assets/js/identity.js`) ;
-   un clic sur l'avatar ou le pseudo ouvre le menu du profil. « Ton prochain pas » propose une seule
+   un clic sur l'avatar ou le pseudo ouvre le menu du profil. Au défilement, elle se resserre en une barre
+   de 62 px calée en haut, dans le hub et dans Ma page (`assets/js/profile-card.js`). « Ton prochain pas » propose une seule
    action à la fois (`nextStep`, `assets/js/lib/profile.js`).
    **Ma page** (`ma-page.html`, édition par `#modifier`) : personnage ou photo, pseudo, bio, « À propos »,
    visibilité, badges, sondage. Tout passe par `save_my_profile` (0006, puis 0007 : pseudo changé une fois tous les 30 jours, ancien pseudo réservé, noms réservés) ; la photo va dans le bucket

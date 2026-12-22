@@ -72,6 +72,8 @@
 [hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* La barre du profil est calée en haut : ancres et focus clavier s'arrêtent en dessous. */
+html:has(.profile-slot) { scroll-padding-top: calc(4.75rem + env(safe-area-inset-top)); }
 
 body {
   margin: 0;
@@ -500,7 +502,11 @@ dialog.confirm h2 { margin-top: 0; color: var(--pill-red); }
 /* Le hub (assets/js/hub.js) */
 .hub { width: min(100%, 52rem); }
 .hub .glass { width: auto; margin: 0; }
-.profile { margin-bottom: 2rem !important; }
+.profile-slot { margin-bottom: 2rem; }
+.profile { display: flex; flex-direction: column; }
+.profile-more { min-height: 0; }
+.profile.big .avatar { width: 96px; height: 96px; }
+.identity .avatar { transition: width 0.2s, height 0.2s; }
 .profile p { margin: 0 0 0.5rem; }
 .profile-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; font-size: 1.2rem; }
 .profile-name strong { min-width: 0; overflow-wrap: anywhere; }
@@ -516,6 +522,19 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .red-path a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pill-red); font-size: 0.9rem; }
 /* Identité d'un membre : avatar, pseudo, badge, pilule (assets/js/identity.js) */
 .profile { position: relative; z-index: 5; }   /* le menu passe au-dessus des panneaux suivants */
+/* Calée en haut (assets/js/profile-card.js) : la hauteur suit le défilement, jusqu'à une barre de 62 px. */
+.hub .profile.stuck { position: fixed; top: var(--pin-top); left: var(--pin-left); z-index: 22; width: var(--pin-width); height: var(--pin-height); padding-block: 0; }
+.profile.stuck .profile-name { flex: none; flex-wrap: nowrap; gap: 0.25rem 0.5rem; height: 60px; }
+.profile.stuck .profile-more { flex: 0 1 auto; overflow: clip; }
+.profile.stuck .avatar { width: 44px; height: 44px; }
+.profile.stuck .crystal { width: 44px; height: 44px; }
+.profile.stuck .crystal canvas { inset: -14px; width: 72px; height: 72px; }
+.profile.stuck #username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 699px) {
+  .hub .profile.stuck { padding-inline: 0.5rem; }
+  .card-stuck .sound-volume { display: none; }   /* le bouton du son reste ; le volume revient en haut de page */
+  .card-stuck .sound { padding-right: 0; }
+}
 .profile-name { position: relative; }
 .avatar { flex: none; border: 1px solid var(--edge); border-radius: 50%; background: var(--surface); object-fit: cover; }
 .identity { display: inline-flex; align-items: center; gap: 0.75rem; min-width: 0; min-height: 44px; padding: 0.15rem 0.6rem 0.15rem 0.15rem; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -535,6 +554,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
   .hub .profile-name { gap: 0.25rem 0.4rem; }
   .identity { gap: 0.5rem; padding-right: 0.4rem; }
   .identity .avatar { width: 44px; height: 44px; }
+  .profile.big:not(.stuck) .avatar { width: 56px; height: 56px; }
   .crystal { width: 48px; height: 48px; }
   .crystal canvas { inset: -15px; width: 78px; height: 78px; }
 }
@@ -548,6 +568,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .guide .link-button.strong { color: var(--accent); font-weight: 700; }
 .help-button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--edge); border-radius: 50%; background: none; color: var(--accent); font: 700 1.1rem/1 var(--font); cursor: pointer; }
 .guide.touring { position: sticky; top: calc(3.9rem + env(safe-area-inset-top)); z-index: 20; background: rgb(5 12 9 / 0.98); box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
+.card-stuck .guide.touring { top: calc(4.6rem + env(safe-area-inset-top)); }
 .guide-target { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 16px; }
 dialog.help { margin: auto; width: min(100% - 2rem, 34rem); max-height: calc(100dvh - 2rem); overflow-y: auto; background: rgb(5 12 9 / 0.96); color: var(--ink); }
 dialog.help::backdrop { background: rgb(0 0 0 / 0.65); }
