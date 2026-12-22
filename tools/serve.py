@@ -4,6 +4,8 @@
 Comme `python3 -m http.server`, avec trois différences :
 - « Cache-Control: no-cache » : le navigateur vérifie chaque fichier avant de le réutiliser. Sans
   cela, Chrome peut mélanger un module récent et un ancien gardé en cache ; la page ne démarre plus.
+  Chaque page demande aussi d'oublier le cache (« Clear-Site-Data »), pour ce qu'un ancien serveur,
+  sans consigne, y a laissé ;
 - il n'écoute que sur cet ordinateur ;
 - il répond 404 pour private/, PRIVE-*, et tout fichier ou dossier caché (.env, .git/…), et ne
   liste jamais le contenu d'un dossier.
@@ -12,6 +14,7 @@ import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -45,6 +48,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header('Cache-Control', 'no-cache')
+        if urlsplit(self.path).path.endswith(('/', '.html')):
+            self.send_header('Clear-Site-Data', '"cache"')   # oublie ce qu'un ancien serveur a laissé
         super().end_headers()
 
 

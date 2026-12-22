@@ -54,16 +54,20 @@ export async function mockBackend(page, me) {
   return { state, calls };
 }
 
-// Ouvre la page `path` avec une session simulée déjà enregistrée dans ce navigateur.
-export async function enter(page, site, path, storage = {}) {
+// Session simulée, au format de supabase-js.
+export function session() {
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const token = `${base64url({ alg: 'HS256', typ: 'JWT' })}.${base64url({ sub: ID, exp: expires })}.c2lnbmF0dXJl`;
-  const session = { access_token: token, refresh_token: 'jeton-de-test', token_type: 'bearer', expires_in: 3600, expires_at: expires, user: { id: ID, email: 'test@test.local' } };
+  return { access_token: token, refresh_token: 'jeton-de-test', token_type: 'bearer', expires_in: 3600, expires_at: expires, user: { id: ID, email: 'test@test.local' } };
+}
+
+// Ouvre la page `path` avec une session simulée déjà enregistrée dans ce navigateur.
+export async function enter(page, site, path, storage = {}) {
   await page.goto(`${site}/404.html`);
   await page.waitFor('location.pathname === "/404.html" && document.readyState === "complete"', 'préparation');
   await page.evaluate(`(async () => {
     const { SUPABASE_URL } = await import('/assets/js/config.js');
-    localStorage.setItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token', ${JSON.stringify(JSON.stringify(session))});
+    localStorage.setItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token', ${JSON.stringify(JSON.stringify(session()))});
     for (const [key, value] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(key, value);
     window.sessionReady = true;
   })(); 0`);
