@@ -653,7 +653,7 @@ dialog.help p { margin: 0; }
 .photo-actions .hint { flex-basis: 100%; margin: 0; }
 @media (hover: none) { .drop-hint { display: none; } }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
-/* La Route : une étape par niveau, l'étape en cours en bleu, Sland verrouillée (assets/js/hub.js) */
+/* ROOT : une étape par niveau, l'étape en cours en bleu, Sland verrouillée (assets/js/hub.js) */
 .path { margin-bottom: 2rem !important; }
 .path h2 { margin-top: 0; }
 .path-wrap { position: relative; }

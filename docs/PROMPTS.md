@@ -526,10 +526,10 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
   d'XP) ou bleu (confort, plus sûr), vérifié côté serveur.
 - Profils de pirate (demande 70) : de nouveaux profils se débloquent avec le niveau et les missions ;
   le refus d'un profil verrouillé reste dans la base.
-- Niveaux et Route (demandes 74 et 101) : DEUX ÉCHELLES SÉPARÉES (décision d'Eykem, 23/12/2026) :
-  1. la Route : 7 étapes de 7 niveaux chacune ;
+- Niveaux et ROOT (demandes 74 et 101) : DEUX ÉCHELLES SÉPARÉES (décision d'Eykem, 23/12/2026) :
+  1. ROOT : 7 étapes de 7 niveaux chacune ;
   2. les niveaux du membre, de 0 à 12, affichés sous le pseudo.
-  Ne pas calculer l'une à partir de l'autre. Aujourd'hui, l'étape en bleu de la Route suit encore le niveau
+  Ne pas calculer l'une à partir de l'autre. Aujourd'hui, l'étape en bleu de ROOT suit encore le niveau
   du membre (table levels, 0 à 5) : ce lien provisoire est à remplacer à cette étape.
   AVANT de coder, Eykem écrit : les noms, les règles de passage de chaque échelle, et laquelle ouvre les
   personnages (niveaux 1, 3 et 5 aujourd'hui) et la création de butins (niveau 7). Ne rien inventer.
