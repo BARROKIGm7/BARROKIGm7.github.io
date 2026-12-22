@@ -526,10 +526,14 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
   d'XP) ou bleu (confort, plus sûr), vérifié côté serveur.
 - Profils de pirate (demande 70) : de nouveaux profils se débloquent avec le niveau et les missions ;
   le refus d'un profil verrouillé reste dans la base.
-- Niveaux et Route (demandes 74 et 101) : AVANT de coder, demander à Eykem la correspondance entre :
-  les niveaux 0 à 12 affichés sous le pseudo et leurs noms ; les 7 étapes de la Route ; les 7 niveaux que
-  contiendra chaque étape ; la table levels (aujourd'hui 0 à 5, avec leur XP) ; les personnages (niveaux
-  1, 3 et 5) et la création de butins (niveau 7). Ne rien inventer. Ensuite seulement, une migration.
+- Niveaux et Route (demandes 74 et 101) : DEUX ÉCHELLES SÉPARÉES (décision d'Eykem, 23/12/2026) :
+  1. la Route : 7 étapes de 7 niveaux chacune ;
+  2. les niveaux du membre, de 0 à 12, affichés sous le pseudo.
+  Ne pas calculer l'une à partir de l'autre. Aujourd'hui, l'étape en bleu de la Route suit encore le niveau
+  du membre (table levels, 0 à 5) : ce lien provisoire est à remplacer à cette étape.
+  AVANT de coder, Eykem écrit : les noms, les règles de passage de chaque échelle, et laquelle ouvre les
+  personnages (niveaux 1, 3 et 5 aujourd'hui) et la création de butins (niveau 7). Ne rien inventer.
+  Ensuite seulement, une migration, montrée à Eykem, qui la lance.
 - Sland (demande 101) : quand un membre la débloque, un clic sur le cadenas l'emmène dans « une autre
   dimension ». Contenu et condition à définir par Eykem. La base vérifie la condition et ne donne le texte
   qu'à ce moment-là : jamais dans le HTML ni le JavaScript.
