@@ -78,6 +78,13 @@ avant d'affirmer, documenter avant d'oublier.*
    Eykem : six étapes, une par niveau ([01] WAKE UP = niveau 0 … [06] TRANSCEND = niveau 5), l'étape
    actuelle mise en valeur (`aria-current="step"`), écrites façon terminal à la première arrivée
    (clé `wappity-chemin`), puis affichées directement.
+   La carte montre, dans l'ordre : avatar, pseudo, badge, pilule de cristal (`assets/js/identity.js`) ;
+   un clic sur l'avatar ou le pseudo ouvre le menu du profil. « Ton prochain pas » propose une seule
+   action à la fois (`nextStep`, `assets/js/lib/profile.js`).
+   **Ma page** (`ma-page.html`, édition par `#modifier`) : personnage ou photo, pseudo, bio, « À propos »,
+   visibilité, badges, sondage. Tout passe par `save_my_profile` (0006) ; la photo va dans le bucket
+   privé `avatars`, `<id>/avatar.webp`, lisible des autres seulement si le membre apparaît dans Pirates.
+   **Le Guide** (`assets/js/guide.js`) : `mountGuide(section, { world, message, tour, help })`, réutilisable.
 5. **Avec Discord** (`auth.html`, bouton « Continuer avec Discord ») : Supabase gère l'échange avec
    Discord et revient sur `auth.html` (adresse construite depuis `SITE_URL`, ou l'adresse locale
    pendant les essais). Un compte créé ainsi n'a pas encore accepté les règles

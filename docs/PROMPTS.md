@@ -312,6 +312,7 @@ update public.profiles set role = 'admin' where username = 'TON_PSEUDO';
 - Échos (table echos, migration 0004) : liste avec recherche, ajout (nos mots, ou une phrase liée à
   la couche d'un extrait WAKE_UP), éteindre ou rallumer, rendre public ou non. Les refus de la base
   (théorie sans Décodage, réponse d'énigme, doublon, plus de 90 caractères) sont expliqués en clair.
+- Images de profil signalées (demande 89) : file des signalements, retrait de l'image du bucket « avatars ».
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : admin ouvert dans un navigateur, compte de test connecté dans un autre :
