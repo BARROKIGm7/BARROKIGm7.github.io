@@ -222,6 +222,31 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
 
 ---
 
+## Étape 3d — Profil de pirate
+
+**Prompt**
+```text
+Étape 3d de docs/PROMPTS.md : chaque membre choisit son profil de pirate dans une liste. (demande 70)
+- Base (nouvelle migration, sans rien effacer) : table des profils de pirate (nom, avatar dessiné
+  pour WAPPπY, niveau requis, ordre), lisible par les comptes actifs ; colonne du profil choisi dans
+  profiles ; rpc('choose_pirate_profile') qui refuse un profil dont le niveau requis dépasse celui
+  du compte (la sécurité est dans la base, pas dans le bouton) et journalise le choix.
+- Quelques profils de départ (niveau 0) ; d'autres se débloquent avec le niveau (déblocages
+  enrichis à l'étape 10). Avatars : dessins originaux en SVG dans assets/, aucune image tierce.
+- Hub : le profil choisi s'affiche sur la carte ; écran « Choisir mon profil » : liste des profils,
+  les verrouillés visibles mais grisés avec le niveau requis ; choix modifiable à tout moment.
+- rpc('me') renvoie le profil choisi.
+- Tests SQL : un profil verrouillé est refusé, même appelé depuis la console ; un profil débloqué est
+  accepté ; le choix est journalisé.
+- Utilisable au clavier et sur mobile ; trois états visibles (chargement, succès, erreur).
+Termine par : modifié / exécuté / testé / reste à vérifier.
+```
+**Vérification** : un profil verrouillé ne peut pas être choisi, même depuis la console ; le profil
+choisi apparaît dans le hub et reste modifiable.
+Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysage.
+
+---
+
 ## Étape 4 — L'admin, version 1
 
 **Avant** : inscris-toi sur le site local, puis dans le SQL Editor de Supabase :
@@ -338,6 +363,8 @@ Tous les écrans : testé à 360 px, 768 px et 1280 px, en portrait et en paysag
 - Épreuves mises en scène (demande 62) : certaines révélations arrivent comme des événements du
   système (transmission interceptée, faux terminal, alerte, fichier caché), toujours jouables au
   clavier et sans animation.
+- Pilules des missions (demande 69) : si la piste est retenue, les jetons ont la forme de petites
+  pilules de cristal (même rendu que wake.html) ; la décision se prend à l'étape 10.
 Vérifie avec les 3 extraits de démo : compte bleu, compte rouge niveau 0, compte rouge niveau 4.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
@@ -403,6 +430,13 @@ Termine par : modifié / exécuté / testé / reste à vérifier.
 - Épreuves mises en scène (demande 62) : énigmes et quiz ancrés dans l'univers pirate et le système,
   avec du suspense dans l'interface (transmission interceptée, faux terminal, alerte, fichier caché) ;
   toujours jouables au clavier et sans animation.
+- Pilules des missions (demande 69), deux pistes à trancher avec Eykem : jetons en forme de petites
+  pilules de cristal ; aux moments clés d'une mission, un choix rouge (curiosité, plus risqué, plus
+  d'XP) ou bleu (confort, plus sûr), vérifié côté serveur.
+- Profils de pirate (demande 70) : de nouveaux profils se débloquent avec le niveau et les missions ;
+  le refus d'un profil verrouillé reste dans la base.
+- Équipage (demande 71) : pas à cette étape ; plus tard, après la mise en ligne, seulement sur
+  volontariat et caché par défaut (décision ouverte, liée au classement).
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Ensuite** : saisis toi-même les réponses de `PRIVE-reponses-enigmes.md` dans l'admin, puis publie.
