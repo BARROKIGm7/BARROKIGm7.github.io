@@ -28,9 +28,9 @@ test('les entrées invalides sont ignorées', () => {
   assert.deepEqual(feed.reserve, [item('Valide')]);
 });
 
-test('réserve plafonnée à 60 : les plus anciens sortent', () => {
+test('réserve plafonnée : les plus anciens sortent', () => {
   const feed = createEchoFeed({ fetchEchos: async () => [], log: quiet });
-  feed.merge(Array.from({ length: 50 }, (_, i) => item(`ancien ${i}`)));
+  feed.merge(Array.from({ length: RESERVE_MAX - 10 }, (_, i) => item(`ancien ${i}`)));
   feed.merge(Array.from({ length: 30 }, (_, i) => item(`nouveau ${i}`)));
   assert.equal(feed.reserve.length, RESERVE_MAX);
   assert.equal(feed.reserve[0].texte, 'ancien 20');

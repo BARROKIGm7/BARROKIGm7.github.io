@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  JUMP_SECONDS, SHIPS_MAX, WARP_SPEED,
   ECHO_ALPHA_MAX, ECHO_PX_MAX, ECHO_PX_MIN, GLYPHS, NEAR, createWorld, echoAppearance,
   MODES, mulberry32, setMode, step, wrapText,
 } from '../assets/js/galaxy-core.js';
@@ -15,7 +16,7 @@ const DT = 1 / 30;
 
 const snapshot = (world) => JSON.stringify({
   time: world.time, camZ: world.camZ, stars: world.stars, grids: world.grids,
-  galaxy: world.galaxy, echoes: world.echoes,
+  galaxy: world.galaxy, echoes: world.echoes, gates: world.gates, ships: world.ships, sights: world.sights, jump: world.jump,
 });
 
 function run(world, seconds, reserve = RESERVE, onStep = () => {}) {
@@ -177,4 +178,109 @@ test('mouvement réduit : un changement de mode s’applique d’un coup, sans m
   run(world, 5);
   assert.equal(snapshot(world), before);
   assert.throws(() => setMode(world, 'inconnu'));
+});
+
+// --- L'univers vivant ---
+const APPARITIONS = ['galaxy', 'blackhole', 'nebula', 'meteor'];
+
+// Suit chaque vaisseau et chaque apparition pendant `seconds`, une seule fois chacun.
+function watch(world, seconds, dt = DT) {
+  const seen = new Set();
+  const log = { ships: [], sights: [], jumps: [], maxShips: 0, maxSights: 0 };
+  for (let i = 0; i < Math.round(seconds / dt); i += 1) {
+    step(world, dt, RESERVE);
+    for (const [name, list] of [['ships', world.ships], ['sights', world.sights], ['jumps', world.jump ? [world.jump] : []]]) {
+      for (const item of list) if (!seen.has(item)) { seen.add(item); log[name].push(item); }
+    }
+    log.maxShips = Math.max(log.maxShips, world.ships.length);
+    log.maxSights = Math.max(log.maxSights, world.sights.length);
+    assert.ok(world.sights.filter(({ kind }) => kind === 'galaxy' || kind === 'blackhole').length <= 1, 'jamais deux au premier plan');
+  }
+  return log;
+}
+const gaps = (items) => [...new Set(items.map(({ born }) => born))].map((born, i, all) => born - (all[i - 1] ?? born)).slice(1);
+
+test('univers vivant : 10 minutes simulées, vaisseaux et apparitions bornés, aux bons rythmes', () => {
+  const kinds = new Set();
+  let squads = 0;
+  for (const seed of [1, 2, 3, 4]) {
+    const world = createWorld({ seed, stars: 60, grids: 2, echoMax: 16 });
+    const log = watch(world, 600);
+    assert.ok(log.maxShips <= SHIPS_MAX && log.maxSights <= 3, `vaisseaux ${log.maxShips}, apparitions ${log.maxSights}`);
+    assert.equal(world.gates.length, 5);
+    assert.ok(log.ships.length >= 75 && log.ships.length <= 400, `${log.ships.length} vaisseaux`);
+    for (const { life } of log.ships) assert.ok(life >= 0.5 && life <= 1.5, 'traversée de 0,5 à 1,5 s');
+    for (const gap of gaps(log.ships)) assert.ok(gap >= 3 - 1e-6 && gap <= 8 + 1e-6, `vaisseaux espacés de ${gap} s`);
+    for (const gap of gaps(log.sights)) assert.ok(gap >= 15 - 1e-6 && gap <= 40 + 1e-6, `apparitions espacées de ${gap} s`);
+    for (const { life } of log.jumps) assert.ok(life >= JUMP_SECONDS[0] && life <= JUMP_SECONDS[1]);
+    assert.ok(log.jumps.length >= 3 && log.jumps.length <= 10, `${log.jumps.length} sauts`);
+    squads += gaps(log.ships).length + 1 < log.ships.length ? 1 : 0;
+    log.sights.forEach(({ kind }) => kinds.add(kind));
+  }
+  assert.deepEqual([...kinds].sort(), [...APPARITIONS].sort(), 'toutes les sortes passent');
+  assert.equal(squads, 4, 'des escadrilles aussi');
+});
+
+test('même graine, mêmes apparitions, même quand l’appareil est plus lent', () => {
+  const trace = (dt) => {
+    const log = watch(createWorld({ seed: 77, stars: 40, grids: 2, echoMax: 16 }), 300, dt);
+    return JSON.stringify([log.ships.map(({ born, kind, from }) => [born, kind, from]), log.sights.map(({ born, kind, seed }) => [born, kind, seed]), log.jumps]);
+  };
+  assert.equal(trace(1 / 30), trace(1 / 30));
+  assert.equal(trace(1 / 60), trace(1 / 20));
+  const other = watch(createWorld({ seed: 78, stars: 40, grids: 2 }), 60);
+  assert.notEqual(JSON.stringify(other.ships), JSON.stringify(watch(createWorld({ seed: 77, stars: 40, grids: 2 }), 60).ships));
+});
+
+test('mouvement réduit : aucun vaisseau, aucune apparition, aucun saut ; une nébuleuse et une galaxie fixes', () => {
+  const world = createWorld({ seed: 5, reduced: true });
+  const log = watch(world, 600);
+  assert.deepEqual([log.ships.length, log.sights.length, log.jumps.length, world.camZ], [0, 0, 0, 0]);
+  assert.deepEqual(world.scenery.map(({ kind }) => kind), ['nebula', 'galaxy']);
+});
+
+test('téléphone : moins d’apparitions, jamais de nébuleuse', () => {
+  const count = (options) => watch(createWorld({ seed: 12, stars: 40, grids: 2, ...options }), 600);
+  const phone = count({ rare: 1.8, nebulae: false, width: 390, height: 844 });
+  const desk = count({});
+  assert.ok(phone.ships.length < desk.ships.length && phone.sights.length < desk.sights.length);
+  assert.ok(!phone.sights.some(({ kind }) => kind === 'nebula'));
+});
+
+test('échos : 10 à 16 sur ordinateur, 5 à 7 sur téléphone, une fois l’écran rempli', () => {
+  for (const [options, min, max] of [[{ echoMin: 10, echoMax: 16 }, 10, 16], [{ echoMin: 5, echoMax: 7, width: 390, height: 844 }, 5, 7]]) {
+    const world = createWorld({ seed: 8, stars: 40, grids: 2, ...options });
+    run(world, 8);
+    let low = 0;
+    let steps = 0;
+    run(world, 300, RESERVE, (w) => { steps += 1; low += w.echoes.length < min ? 1 : 0; assert.ok(w.echoes.length <= max); });
+    assert.ok(low / steps < 0.05, `sous ${min} pendant ${((low / steps) * 100).toFixed(1)} % du temps`);   // après un saut, ils reviennent en 2 s environ
+  }
+});
+
+test('saut à la vitesse de la lumière : bref, en douceur, puis retour au calme ; jamais dans le néant', () => {
+  const world = createWorld({ seed: 4, stars: 40, grids: 2 });
+  let peak = 0;
+  let previous = world.pace;
+  run(world, 200, RESERVE, (w) => {
+    peak = Math.max(peak, w.pace);
+    assert.ok(Math.abs(w.pace - previous) < WARP_SPEED * 0.2, 'pas d’à-coup');
+    previous = w.pace;
+  });
+  assert.ok(peak > WARP_SPEED * 0.8, `allure ${peak}`);
+  const calmWorld = createWorld({ seed: 4, stars: 40, grids: 2, mode: 'neant' });
+  assert.equal(watch(calmWorld, 300).jumps.length, 0);
+});
+
+test('on traverse les plans de grille l’un après l’autre, sans trou', () => {
+  const world = createWorld({ seed: 6, stars: 40, grids: 2 });
+  let crossed = 0;
+  let nearest = Math.min(...world.gates.map(({ z }) => z));
+  run(world, 60, RESERVE, (w) => {
+    const next = Math.min(...w.gates.map(({ z }) => z));
+    if (next > nearest) crossed += 1;
+    nearest = next;
+    assert.ok(next > w.camZ && next - w.camZ < 40, 'toujours un plan devant, tout proche');
+  });
+  assert.ok(crossed >= 5, `${crossed} plans en une minute`);
 });

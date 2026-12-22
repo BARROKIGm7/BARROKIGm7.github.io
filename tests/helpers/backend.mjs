@@ -62,7 +62,8 @@ export function session() {
 }
 
 // Ouvre la page `path` avec une session simulée déjà enregistrée dans ce navigateur.
-export async function enter(page, site, path, storage = {}) {
+// `sign` : ce qui prouve que la page est prête ('' pour les pages sans Guide).
+export async function enter(page, site, path, storage = {}, sign = '.guide-actions') {
   await page.goto(`${site}/404.html`);
   await page.waitFor('location.pathname === "/404.html" && document.readyState === "complete"', 'préparation');
   await page.evaluate(`(async () => {
@@ -73,5 +74,5 @@ export async function enter(page, site, path, storage = {}) {
   })(); 0`);
   await page.waitFor('window.sessionReady === true', 'session simulée');
   await page.goto(`${site}${path}`);
-  await page.waitFor(`location.pathname === ${JSON.stringify(path.split('#')[0])} && document.querySelector('#contenu')?.hidden === false && !!document.querySelector('.guide-actions')`, path);
+  await page.waitFor(`location.pathname === ${JSON.stringify(path.split('#')[0])} && document.querySelector('#contenu')?.hidden === false && ${sign ? `!!document.querySelector('${sign}')` : 'true'}`, path);
 }

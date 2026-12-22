@@ -344,6 +344,35 @@ export function buildGraph(context) {
       source.start(t);
       source.stop(t + 2.3);
     },
+    // Voyage d'entrée (7 s) : le portail, puis une onde céleste qui monte, culmine et retombe.
+    voyage() {
+      events.portal();
+      const t = context.currentTime;
+      const swell = (frequency, ratio, peak, type, x) => {
+        const osc = context.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(frequency, t + 0.6);
+        osc.frequency.exponentialRampToValueAtTime(frequency * ratio, t + 5.6);
+        osc.frequency.exponentialRampToValueAtTime(frequency * ratio * 0.75, t + 7.4);
+        const gain = context.createGain();
+        gain.gain.setValueAtTime(0.0001, t + 0.6);
+        gain.gain.exponentialRampToValueAtTime(peak, t + 5.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 7.6);
+        const panner = makePanner(context, x, 0.4, -1);
+        setPosition(panner, -x, 0.4, -0.4, t + 6);
+        osc.connect(gain).connect(panner);
+        route(panner, 0.9);
+        osc.start(t + 0.6);
+        osc.stop(t + 7.7);
+      };
+      // Une quinte et ses octaves, un peu désaccordées : un chœur plutôt qu'une sirène.
+      swell(55, 2, 0.16, 'sine', 0);
+      swell(110.4, 2, 0.07, 'triangle', -1.5);
+      swell(164.6, 2, 0.05, 'triangle', 1.5);
+      swell(329.8, 2, 0.022, 'sine', -2.5);
+      swell(494, 2, 0.012, 'sine', 2.5);
+      whistler(4.6, 1.3);
+    },
     // Tic discret du terminal.
     tick() { burst({ duration: 0.018, frequency: 3500, gain: 0.03 }); },
     // Pilules au survol ou au focus : la rouge à gauche, la bleue à droite.

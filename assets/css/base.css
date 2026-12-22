@@ -60,6 +60,9 @@
   --echo-eveil: #9ff0bf;
   --echo-personnage: #9fe3f0;
   --echo-wappity: #ece6d8;
+  /* Verre : flou, et surtout assombrissement de ce qui passe derrière (un trou noir a un anneau blanc). */
+  --glass-filter: blur(14px) saturate(160%) brightness(0.38);
+  --glass-tint: rgb(5 10 8 / 0.5);
   --logo-ink: var(--ink);
   --logo-accent: var(--accent);
   --font: 'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace;
@@ -226,11 +229,24 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   width: min(100% - 1.5rem, 32rem);
   border: 1px solid var(--edge);
   border-radius: 16px;
-  background: rgb(5 10 8 / 0.42);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   box-shadow: 0 0 28px rgb(var(--accent-rgb) / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
+/* Textes posés directement sur l'univers : une petite plaque du même verre, pour rester lisibles. */
+.has-fond .site-header a, .has-fond .site-footer nav, .has-fond .page:not(.glass) > h1, .has-fond .guide,
+.has-fond .hub-actions .button, .has-fond .page.hub a.button, .wake-actions, .pill-label, .wake-text:not(:empty) {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+.has-fond .site-header a { padding: 0 0.6rem; margin-left: -0.6rem; border-radius: 12px; }
+.has-fond .site-footer nav { width: fit-content; max-width: 100%; margin: 0 auto; padding: 0 1.25rem; border-radius: 22px; }
+.has-fond .page:not(.glass) > h1 { width: fit-content; padding: 0.1rem 0.75rem; margin-left: -0.75rem; border-radius: 12px; }
+.wake-text:not(:empty) { padding: 0.75rem 1rem; border-radius: 16px; }
+.pill-label { padding: 0.3rem 0.7rem; border-radius: 12px; }
+.wake-actions { width: fit-content; margin-inline: auto; padding: 0 1.1rem; border-radius: 22px; }
 .page.glass { width: min(100% - 1.5rem, 50rem); }
 .page.auth.glass { width: min(100% - 1.5rem, 32rem); }
 /* Continuer avec Discord : même bouton verre et néon, en pleine largeur, sous un séparateur « ou ». */
@@ -240,7 +256,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 .button.discord { width: 100%; }
 .oauth .hint { margin: 0.5rem 0 0; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: rgb(5 10 8 / 0.9); }
+  :root { --glass-tint: rgb(5 10 8 / 0.92); }
 }
 @media (max-width: 400px) { .glass { padding: 1.25rem 1rem; } }
 @keyframes blink { 50% { opacity: 0; } }
@@ -407,8 +423,14 @@ form .button { margin-top: 1.25rem; }
   transition: clip-path 1.25s cubic-bezier(0.7, 0, 0.3, 1);
 }
 .portal-veil.open { clip-path: circle(150vmax at var(--cx) var(--cy)); }
+/* Mouvement réduit : l'univers, fixe, apparaît en fondu pendant 7 s. */
+@media (prefers-reduced-motion: reduce) {
+  .portal-veil { clip-path: none; opacity: 0; }
+  .portal-veil.open { clip-path: none; opacity: 1; transition: opacity 7s linear !important; }
+}
+.travelling { overflow: hidden; }
 .portal-galaxy { display: block; width: 100%; height: 100%; }
-body.portal-fade, body.scene-fade { opacity: 0; transition: opacity 0.3s linear; }
+body.scene-fade { opacity: 0; transition: opacity 0.3s linear; }
 @keyframes spin-back { to { transform: rotate(-360deg); } }
 @keyframes breathe { 50% { opacity: 0.85; } }
 @keyframes breathe-core { 50% { opacity: 0.6; transform: scale(1.06); } }
@@ -511,7 +533,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 }
 
 /* Le Guide (assets/js/guide.js) */
-.guide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0 0 1.25rem; padding: 0.35rem 0.75rem; border-left: 2px solid var(--accent); background: rgb(5 12 9 / 0.8); font-size: 0.95rem; }
+.guide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0 0 1.25rem; padding: 0.35rem 0.75rem; border-left: 2px solid var(--accent); font-size: 0.95rem; }
 .guide-line { flex: 1 1 16rem; margin: 0; }
 .guide-line strong { color: var(--accent); }
 .guide-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
@@ -573,7 +595,7 @@ dialog.help p { margin: 0; }
 .path-steps li { position: relative; margin: 0; padding: 0.3rem 0 0.3rem 1.6rem; color: var(--muted); }
 .path-word { white-space: pre; }
 .path-steps li.done::before { content: '✓'; position: absolute; left: 0.2rem; color: var(--accent); }
-.path-steps li.next { color: #7f9a8b; }
+.path-steps li.next { color: #8ba898; }
 .path-steps li[aria-current='step'] { margin: 0.25rem 0; padding: 0.55rem 0.75rem 0.55rem 1.6rem; border-left: 2px solid var(--accent); background: rgb(var(--accent-rgb) / 0.07); color: var(--ink); }
 .path-steps li[aria-current='step']::before { content: '›'; position: absolute; left: 0.55rem; color: var(--accent); font-weight: 700; }
 .path-steps li[aria-current='step'] .path-word { color: var(--accent); font-weight: 700; text-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.45); }
@@ -602,8 +624,8 @@ dialog.help p { margin: 0; }
 .door .soon { display: inline-block; margin-top: 0.75rem; padding: 0.05rem 0.65rem; border: 1px dashed var(--edge); border-radius: 999px; color: var(--muted); font-size: 0.85rem; }
 .hub-actions { margin-top: 2rem; }
 
-/* Mouvement réduit : ni animation ni transition, sauf les fondus simples de 300 ms. */
+/* Mouvement réduit : ni animation ni transition, sauf les fondus simples. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  body.portal-fade, body.scene-fade { transition: opacity 0.3s linear !important; }
+  body.scene-fade { transition: opacity 0.3s linear !important; }
 }

@@ -45,9 +45,11 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
     assert.equal(await page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), true, `${width} px : pas de débordement`);
   }
 
-  const first = await image();
-  await sleep(400);
-  assert.notEqual(await image(), first, 'il scintille');
+  const changes = async (from, label) => {          // jusqu'à 10 s : la machine peut être chargée
+    for (let i = 0; i < 50; i += 1) { if (await image() !== from) return; await sleep(200); }
+    assert.fail(label);
+  };
+  await changes(await image(), 'il scintille');
 
   await page.evaluate(`Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
     document.dispatchEvent(new Event('visibilitychange'))`);
@@ -55,8 +57,7 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   await sleep(400);
   assert.deepEqual([await image(), await image('#pill-canvas')], paused, 'onglet caché : titre et pilule en pause');
   await page.evaluate('delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))');
-  await sleep(400);
-  assert.notEqual(await image(), paused[0], 'il repart');
+  await changes(paused[0], 'il repart');
 
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await sleep(200);

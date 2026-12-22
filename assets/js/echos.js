@@ -2,7 +2,7 @@
 // (fonction echos_flottants, migration 0004) et se renouvellent sans fin.
 // La base décide de ce que chacun voit ; le navigateur ne filtre rien lui-même.
 
-export const RESERVE_MAX = 60;
+export const RESERVE_MAX = 120;
 export const REFRESH_MS = 3 * 60 * 1000;
 export const MIN_CALL_MS = 60 * 1000;
 const PARTIES = new Set(['eveil', 'personnage', 'wappity']);
@@ -68,7 +68,7 @@ export function createEchoFeed({ fetchEchos, now = Date.now, log = console.debug
 // Appel réel à la base. Le client est chargé à la demande : s'il manque, on passe au secours.
 async function fetchFromDatabase() {
   const { supabase } = await import('./supabase-client.js');
-  const { data, error } = await supabase.rpc('echos_flottants', { p_limit: 24 });
+  const { data, error } = await supabase.rpc('echos_flottants', { p_limit: 40 });
   if (error) throw error;
   return data;
 }

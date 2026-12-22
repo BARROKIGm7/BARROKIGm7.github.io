@@ -8,11 +8,19 @@ export const GLYPHS = '01アイウエオカキクケコサシスセソタチツ�
 export const NEAR = 2;          // plus près, un objet est derrière la caméra : il renaît
 export const FAR = 120;         // profondeur où naissent étoiles et grilles
 export const HORIZON = 90;      // fin de la grille temporelle, dans la brume
-export const SPEED = 2.2;       // unités par seconde
+export const SPEED = 3.2;       // unités par seconde
 export const ECHO_PX_MIN = 11;
 export const ECHO_PX_MAX = 20;
 export const ECHO_ALPHA_MAX = 0.5;
 export const DECODE_SECONDS = 1;
+// L'univers vivant : délais en secondes, tirés au hasard entre les deux bornes.
+export const SHIP_EVERY = [3, 8];
+export const SIGHT_EVERY = [15, 40];
+export const JUMP_EVERY = [60, 180];
+export const JUMP_SECONDS = [1, 2];
+export const SHIPS_MAX = 6;
+export const WARP_SPEED = 38;     // un saut ajoute cette allure à celle du mode
+export const SHIP_KINDS = ['dard', 'raie', 'pi', 'losange'];
 export const GRID_KINDS = ['sphere', 'cube', 'ring', 'plane'];
 
 // Modes du fond : facteurs appliqués en douceur (vitesse de la caméra, grille temporelle,
@@ -22,11 +30,12 @@ export const MODES = {
   neant: { speed: 0.04, grid: 0, stars: 0.35, galaxy: 0.55, shapes: 0.2, rate: 0.8 },
   plongee: { speed: 30, grid: 0.4, stars: 1.3, galaxy: 1, shapes: 1, rate: 2.5 },
   portail: { speed: 16, grid: 0.6, stars: 1.2, galaxy: 1, shapes: 1, rate: 3 },
+  lumiere: { speed: 42, grid: 0.9, stars: 1.6, galaxy: 1, shapes: 1.2, rate: 2.2 },
 };
 
 const TAU = Math.PI * 2;
 const MAX_STEP = 0.1;           // un onglet qui revient ne fait pas sauter le monde
-const ECHO_RECENT = 8;          // un écho vu récemment attend son tour
+const ECHO_RECENT = 12;          // un écho vu récemment attend son tour
 
 // Générateur pseudo-aléatoire à graine (mulberry32) : même graine, même monde.
 export function mulberry32(seed) {
@@ -47,11 +56,13 @@ const smooth = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 
 // --- Monde -------------------------------------------------------------
 export function createWorld({ seed, width = 1280, height = 800, stars = 1200, grids = 8,
-  galaxyPoints = 420, echoMax = 6, reduced = false, mode = 'voyage' }) {
+  gates = 5, galaxyPoints = 420, echoMax = 6, echoMin = Math.ceil(echoMax * 0.7), reduced = false, mode = 'voyage',
+  rare = 1, nebulae = true }) {
   const rng = mulberry32(seed);
   const world = {
-    seed, rng, reduced, echoMax, galaxyPoints,
-    time: 0, camZ: 0, view: null,
+    seed, rng, reduced, echoMax, echoMin, galaxyPoints,
+    time: 0, camZ: 0, view: null, pace: MODES[mode].speed, warp: 0,
+    rare, nebulae,                 // téléphone : apparitions plus espacées, sans nébuleuse
     drift: {
       roll: range(rng, 0.04, 0.08), rollSpeed: range(rng, 0.03, 0.055), rollPhase: rng() * TAU,
       yaw: range(rng, 0.025, 0.05), yawSpeed: range(rng, 0.02, 0.045), yawPhase: rng() * TAU,
@@ -63,13 +74,22 @@ export function createWorld({ seed, width = 1280, height = 800, stars = 1200, gr
       waveK: range(rng, 0.05, 0.09), waveSpeed: range(rng, 0.35, 0.6), phase: rng() * TAU,
       pulsePeriod: 4, pulseTravel: 3,
     },
-    stars: [], grids: [], echoes: [], recent: [], still: false,
+    stars: [], grids: [], gates: [], echoes: [], recent: [], still: false,
+    ships: [], sights: [], jump: null, scripted: false,
     nextEchoAt: 0.8,
     mode, look: { ...MODES[mode] }, target: MODES[mode],
   };
   setView(world, width, height);
-  setDensity(world, { stars, grids });
+  setDensity(world, { stars, grids, gates });
   world.galaxy = makeGalaxy(world, true);
+  // Une suite de hasard par sorte d'apparition : elles ne dépendent ni des échos, ni de la fluidité.
+  const [ships, sights, jumps, scenery] = [1, 2, 3, 4].map((n) => mulberry32((seed ^ Math.imul(n, 0x9e3779b1)) >>> 0));
+  world.life = {
+    ships, sights, jumps,
+    shipAt: range(ships, 1.5, 4) * rare, sightAt: range(sights, 5, 14) * rare, jumpAt: range(jumps, ...JUMP_EVERY),
+  };
+  // L'image fixe du mouvement réduit : une nébuleuse et une galaxie.
+  world.scenery = ['nebula', 'galaxy'].map((kind) => makeSight(scenery, kind, 0));
   return world;
 }
 
@@ -86,11 +106,13 @@ export function setView(world, width, height) {
 }
 
 // Ajoute ou retire des objets (qualité adaptative, taille d'écran).
-export function setDensity(world, { stars, grids }) {
+export function setDensity(world, { stars, grids, gates = world.gates.length }) {
   while (world.stars.length > stars) world.stars.pop();
   while (world.stars.length < stars) world.stars.push(makeStar(world, true));
   while (world.grids.length > grids) world.grids.pop();
   while (world.grids.length < grids) world.grids.push(makeGrid(world, true));
+  while (world.gates.length > gates) world.gates.pop();
+  while (world.gates.length < gates) world.gates.push(makeGate(world));
 }
 
 // Profondeur de naissance : partout au départ, puis toujours au loin.
@@ -105,6 +127,17 @@ function makeStar(world, initial) {
     r, a: rng() * TAU, z: birthZ(world, initial, NEAR),
     w: world.vortex * (0.012 + 0.5 / (r + 8)) * range(rng, 0.7, 1.3),
     size: range(rng, 0.6, 1.6), lum: range(rng, 0.35, 1), tint: rng() < 0.15 ? 1 : 0,
+    twinkle: range(rng, 0.8, 3.2), phase: rng() * TAU,
+  };
+}
+
+// Plans de grille dressés face à la caméra : on les traverse l'un après l'autre, sans fin.
+function makeGate(world) {
+  const rng = world.rng;
+  const last = Math.max(world.camZ + 6, ...world.gates.map((gate) => gate.z));
+  return {
+    z: last + range(rng, 20, 28), roll: range(rng, -0.4, 0.4), spin: sign(rng) * range(rng, 0.004, 0.02),
+    x: range(rng, -4, 4), y: range(rng, -3, 3), spacing: range(rng, 7, 10), accent: rng() < 0.4,
   };
 }
 
@@ -161,6 +194,106 @@ function makeGalaxy(world, initial) {
 
 // Apparition et disparition douces de la galaxie (elle renaît ailleurs, autrement).
 export const galaxyFade = (galaxy) => smooth(galaxy.age / 20) * smooth((galaxy.life - galaxy.age) / 20);
+
+// --- L'univers vivant ----------------------------------------------------
+// Vaisseaux : trajets donnés dans le repère de la caméra (x, y, profondeur), traversée en 0,5 à 1,5 s.
+// Certains passent au loin, d'autres frôlent la caméra ; parfois une escadrille de 2 ou 3.
+export function launchShips(world, at = world.time) {
+  const rng = world.life.ships;
+  const count = rng() < 0.22 ? 2 + Math.floor(rng() * 2) : 1;
+  const near = rng() < 0.38;
+  const side = sign(rng);
+  const away = rng() < 0.5;
+  const life = range(rng, 0.5, 1.5);
+  const kind = SHIP_KINDS[Math.floor(rng() * SHIP_KINDS.length)];
+  const depths = near ? [range(rng, 45, 70), range(rng, 7, 11)] : [range(rng, 34, 60), range(rng, 34, 60)];
+  if (near && away) depths.reverse();
+  const heights = [range(rng, -0.75, 0.75), range(rng, -0.75, 0.75)];
+  const size = near ? range(rng, 0.8, 1.2) : range(rng, 1.1, 1.8);
+  const tint = Math.floor(rng() * 3);
+  const { width, height, focal } = world.view;
+  const point = (index, dx, dy) => {
+    const z = depths[index];
+    return [(index ? side : -side) * 1.3 * (z * width) / (2 * focal) + dx, heights[index] * (z * height) / (2 * focal) + dy, z];
+  };
+  for (let i = 0; i < count && world.ships.length < SHIPS_MAX; i += 1) {
+    const rank = Math.ceil(i / 2) * (i % 2 ? 1 : -1);          // en V derrière le premier
+    const dx = -side * Math.abs(rank) * size * 2.6;
+    const dy = rank * size * 1.7;
+    world.ships.push({ kind, size, tint, near, born: at, life, bank: range(rng, 0.55, 0.95), from: point(0, dx, dy), to: point(1, dx, dy) });
+  }
+}
+
+export function shipPosition(world, ship, back = 0) {
+  const t = (world.time - ship.born - back) / ship.life;
+  return ship.from.map((value, index) => value + (ship.to[index] - value) * t);
+}
+
+// Apparitions : place en fractions de l'écran (0 : le centre), taille en fraction du petit côté.
+function makeSight(rng, kind, at) {
+  const sight = {
+    kind, born: at, seed: Math.floor(rng() * 2 ** 31),
+    x: sign(rng) * range(rng, 0.2, 0.42), y: range(rng, -0.36, 0.36), angle: range(rng, -0.9, 0.9),
+    vx: range(rng, -0.004, 0.004), vy: range(rng, -0.003, 0.003),
+  };
+  if (kind === 'galaxy') {
+    return { ...sight, shape: rng() < 0.68 ? 'spirale' : 'elliptique', size: range(rng, 0.17, 0.34), tilt: range(rng, 0.22, 0.95),
+      spin: sign(rng) * range(rng, 0.02, 0.05), life: range(rng, 16, 26) };
+  }
+  if (kind === 'blackhole') return { ...sight, size: range(rng, 0.05, 0.085), tilt: range(rng, 0.2, 0.36), life: range(rng, 15, 24) };
+  if (kind === 'nebula') return { ...sight, x: sight.x * 0.8, size: range(rng, 1.1, 1.7), tilt: range(rng, 0.6, 0.85), hue: Math.floor(rng() * 3), life: range(rng, 38, 60) };
+  return { ...sight, size: range(rng, 0.25, 0.5), life: range(rng, 0.7, 1.1) };   // étoile filante
+}
+
+// Une nébuleuse ou une étoile filante reste à l'arrière-plan ; galaxie et trou noir sont devant.
+const isFront = (sight) => sight.kind === 'galaxy' || sight.kind === 'blackhole';
+
+export function showSight(world, kind, at = world.time) {
+  const sight = makeSight(world.life.sights, kind, at);
+  world.sights.push(sight);
+  return sight;
+}
+
+function nextSight(world, at) {
+  const draw = world.life.sights();
+  let kind = draw < 0.36 ? 'galaxy' : draw < 0.56 ? 'blackhole' : draw < 0.8 && world.nebulae ? 'nebula' : 'meteor';
+  if (isFront({ kind }) && world.sights.some(isFront)) kind = 'meteor';
+  if (kind === 'nebula' && world.sights.some((sight) => sight.kind === 'nebula')) kind = 'meteor';
+  showSight(world, kind, at);
+}
+
+export function sightFade(world, sight) {
+  if (world.reduced) return 1;
+  const age = world.time - sight.born;
+  const edge = sight.kind === 'nebula' ? 8 : sight.kind === 'meteor' ? sight.life / 2 : Math.min(2.5, sight.life / 5);
+  return smooth(age / edge) * smooth((sight.life - age) / edge);
+}
+
+function live(world) {
+  const { life, time } = world;
+  const alive = (item) => time - item.born < item.life;
+  world.ships = world.ships.filter(alive);
+  world.sights = world.sights.filter(alive);
+  while (time >= life.shipAt) { launchShips(world, life.shipAt); life.shipAt += range(life.ships, ...SHIP_EVERY) * world.rare; }
+  while (time >= life.sightAt) { if (!world.scripted) nextSight(world, life.sightAt); life.sightAt += range(life.sights, ...SIGHT_EVERY) * world.rare; }
+
+  // Le saut à la vitesse de la lumière : seulement en voyage normal.
+  while (time >= life.jumpAt) {
+    if (world.mode === 'voyage') world.jump = { born: life.jumpAt, life: range(life.jumps, ...JUMP_SECONDS) };
+    life.jumpAt += range(life.jumps, ...JUMP_EVERY);
+  }
+  if (world.jump && !alive(world.jump)) world.jump = null;
+  const age = world.jump ? time - world.jump.born : 0;
+  world.warp = world.jump ? smooth(age / 0.4) * smooth((world.jump.life - age) / 0.5) : 0;
+}
+
+// Tout s'arrête (mouvement réduit demandé en cours de route).
+export function calm(world) {
+  world.ships = [];
+  world.sights = [];
+  world.jump = null;
+  world.warp = 0;
+}
 
 // --- Caméra ------------------------------------------------------------
 export function cameraAngles(world) {
@@ -323,15 +456,26 @@ export function pickEcho(world, reserve) {
 function makeEcho(world, item, settled) {
   const rng = world.rng;
   const { width, height, focal } = world.view;
-  const depth = range(rng, 40, 60);
+  const depth = range(rng, 26, 72);                   // du proche au lointain
   const px = range(rng, 11.5, 15.5);
   const maxChars = width < 520 ? 24 : 36;
   const text = item.texte.trim().replace(/\s+/g, ' ');
+  // Parmi quelques places au hasard, la plus éloignée des échos déjà là : ils ne se couvrent pas.
+  let place = [0, 0];
+  let best = -1;
+  for (let i = 0; i < 6; i += 1) {
+    const [u, v] = [range(rng, -0.88, 0.88), range(rng, -0.88, 0.88)];
+    const gap = Math.min(9, ...world.echoes.map((echo) => {
+      const k = (2 * focal) / Math.max(echo.z - world.camZ, NEAR);
+      return Math.hypot((echo.x * k / width - u) * (width < 520 ? 0.5 : 1), (echo.y * k / height - v) * 2);
+    }));
+    if (gap > best) { best = gap; place = [u, v]; }
+  }
   return {
     text, partie: item.partie,
     lines: wrapText(text, maxChars),
-    x: range(rng, -0.8, 0.8) * (depth * width) / (2 * focal),
-    y: range(rng, -0.75, 0.75) * (depth * height) / (2 * focal),
+    x: place[0] * (depth * width) / (2 * focal),
+    y: place[1] * (depth * height) / (2 * focal),
     z: world.camZ + depth,
     size: (px * depth) / focal,                       // hauteur du texte en unités du monde
     vx: range(rng, -0.12, 0.12), vy: range(rng, -0.08, 0.08), follow: range(rng, 0.82, 0.9),
@@ -405,7 +549,9 @@ export function step(world, dt, reserve = []) {
   for (const key of ['speed', 'grid', 'stars', 'galaxy', 'shapes']) {
     world.look[key] += (world.target[key] - world.look[key]) * ease;
   }
-  const travel = SPEED * world.look.speed * delta;
+  live(world);
+  world.pace = world.look.speed + world.warp * WARP_SPEED;
+  const travel = SPEED * world.pace * delta;
   world.camZ += travel;
   const { camZ, time } = world;
 
@@ -424,6 +570,11 @@ export function step(world, dt, reserve = []) {
     if (grid.z - camZ < NEAR + grid.size * 1.8) Object.assign(grid, makeGrid(world, false));
   }
 
+  for (const gate of world.gates) {
+    gate.roll += gate.spin * delta;
+    if (gate.z - camZ < NEAR) Object.assign(gate, makeGate(world));
+  }
+
   const galaxy = world.galaxy;
   galaxy.age += delta;
   galaxy.rotation += galaxy.spin * delta;
@@ -438,7 +589,8 @@ export function step(world, dt, reserve = []) {
   world.echoes = world.echoes.filter((echo) => time - echo.born < echo.life && echo.z - camZ > NEAR);
 
   if (time >= world.nextEchoAt) {
-    world.nextEchoAt = time + range(world.rng, 2.2, 4.5);
+    // Trop peu d'échos : le suivant vient vite ; sinon, il se fait attendre un peu.
+    world.nextEchoAt = time + (world.echoes.length < world.echoMin ? range(world.rng, 0.15, 0.5) : range(world.rng, 0.6, 2));
     if (world.echoes.length < world.echoMax) spawnEcho(world, reserve);
   }
 }

@@ -58,9 +58,10 @@ avant d'affirmer, documenter avant d'oublier.*
    (`assets/js/boot.js`, passable d'un clic ou d'une touche, complet dès le départ pour les lecteurs
    d'écran, immédiat en mouvement réduit), « Prêt à entrer ? », et le **portail**
    `[ entrer ]` : anneaux de lumière concentriques qui respirent et tournent en sens contraires,
-   glyphes de la pluie en orbite. Au clic, il s'ouvre en ~1,5 s sur la galaxie (mode `portail`), puis
-   mène à la connexion, ou directement à wake/hub si une session existe. Second clic ou Échap : on
-   passe ; mouvement réduit : fondu de 300 ms (`assets/js/portal.js`).
+   glyphes de la pluie en orbite. Au clic, il s'ouvre sur un voyage de 7 s
+   (`assets/js/portal.js`) : accélération, vitesse de la lumière avec nébuleuse, galaxie, trou noir et
+   vaisseaux, ralentissement, puis la connexion, ou directement wake/hub si une session existe. Le
+   voyage ne peut pas être passé ; mouvement réduit : fondu de 7 s vers une image fixe.
 2. **Inscription** (`auth.html`) : pseudo (vérifié en direct avec `username_available`), email,
    mot de passe, case obligatoire « J'ai lu et j'accepte les règles d'utilisation » + « J'ai 18 ans
    ou plus ». La version des règles est envoyée dans les métadonnées (`policy_version`).
@@ -387,7 +388,7 @@ qu'on écoute avec un récepteur VLF :
 
 | Évènement | Nom dans `ambiance.play()` | Son | Place |
 |---|---|---|---|
-| Ouverture du portail | `portal` | onde grave qui gonfle + souffle qui s'ouvre | devant |
+| Voyage d'entrée | `voyage` | l'ouverture du portail (onde grave, souffle), puis une onde céleste qui monte pendant 5 s et retombe | autour |
 | Tic du terminal (accueil, texte tapé de wake) | `tick` | bruit très bref filtré dans l'aigu | devant |
 | Pilule rouge ciblée (survol, focus) | `pill-red` | note triangle douce | à gauche |
 | Pilule bleue ciblée (survol, focus) | `pill-blue` | note triangle douce, plus aiguë | à droite |
@@ -431,30 +432,39 @@ réduit). La page choisit le mode de départ par `<canvas id="galaxy" data-mode=
 | `voyage` | auth, hub | vitesse normale | allumée | normales | proche |
 | `neant` | wake (scène des pilules) | presque à l'arrêt (×0,04) | éteinte | rares, qui s'éloignent | lointaine |
 | `plongee` | après le choix d'une pilule | fonce (×30), étoiles en traits | faible | nombreuses | proche |
-| `portail` | intérieur du portail de l'accueil | accélère (×16) | faible | nombreuses | proche |
+| `portail` | départ du voyage d'entrée | accélère (×16) | faible | nombreuses | proche |
+| `lumiere` | cœur du voyage d'entrée | vitesse de la lumière (×42) | allumée | traits lumineux | proche |
 
-Le fond de `auth.html`, `wake.html` et `hub.html` n'est jamais figé ni fini.
+Le fond de toutes les pages de compte (`auth`, `onboarding`, `wake`, `hub`, `ma-page`) n'est jamais figé ni fini.
 - **Un monde par visite** : graine tirée avec `crypto.getRandomValues`, générateur `mulberry32`.
   La caméra avance sans fin, avec une dérive lente (roulis, lacet, tangage). Tout objet dépassé
   renaît au loin avec de nouveaux paramètres : aucune boucle, aucune répétition.
-- **Quatre couches**, du plus loin au plus proche : une galaxie à bras en spirale logarithmique
+- **L'univers vivant** : vaisseaux toutes les 3 à 8 s (traversée de 0,5 à 1,5 s, parfois en escadrille,
+  6 au plus), et toutes les 15 à 40 s une galaxie, un trou noir, une nébuleuse ou une étoile filante,
+  jamais deux au premier plan ; toutes les 1 à 3 min, un saut à la vitesse de la lumière de 1 à 2 s. Chaque
+  sorte a sa propre suite de hasard : même graine, mêmes apparitions. Sur téléphone : apparitions 1,8 fois
+  plus rares, sans nébuleuse. Images peintes une fois hors écran (`galaxy-sprites.js`).
+- **Plans traversés** : des grilles dressées face à la caméra, tous les 20 à 28 unités, qu'on dépasse l'une
+  après l'autre ; la grille temporelle a deux reflets plus lointains (parallaxe).
+- **Couches de fond**, du plus loin au plus proche : une galaxie à bras en spirale logarithmique
   (2 à 4 bras) qui tourne et renaît ailleurs après quelques minutes, et des courants d'étoiles qui
   s'enroulent autour de l'axe du voyage ; des grilles en fil de fer (sphères, cubes en treillis,
   anneaux, plans) qui tournent et dérivent ; une grille temporelle infinie qui ondule et bat comme
   une horloge ; les échos.
 - **Les échos** : mots et phrases venus de la base (`echos_flottants`, relue toutes les 3 minutes,
-  au plus un appel par minute, réserve de 60). Petits (11 à 20 px), opacité 0,5 au plus, 6 à la fois
-  sur ordinateur et 3 sur téléphone. Chacun apparaît en se décodant : les caractères de la pluie se
+  au plus un appel par minute, réserve de 120). Petits (11 à 20 px), opacité 0,5 au plus, 10 à 16 à la fois
+  sur ordinateur et 5 à 7 sur téléphone. Chacun apparaît en se décodant : les caractères de la pluie se
   stabilisent lettre par lettre en une seconde. S'éveiller, c'est décoder. Teinte selon la partie :
-  WAKE_UP vert, personnage cyan, wappity blanc cassé. Dessinés avec `fillText`, jamais en HTML. Si la
+  WAKE_UP vert, personnage cyan, wappity blanc cassé. Dessinés sur des toiles, jamais en HTML. Si la
   base ne répond pas, nos mots de secours prennent le relais.
 - **Subtil et lisible** : brume exponentielle, traits plus fins au loin, parallaxe à la souris
-  (ordinateur seulement) ; formulaire en verre, contraste du texte d'au moins 4,5:1 par-dessus le fond.
+  (ordinateur seulement) ; formulaire en verre, contraste du pire pixel d'au moins 4,5:1, vérifié par
+  `tests/contrast-e2e.test.mjs`. Le verre assombrit ce qui passe derrière lui (`--glass-filter`).
 - **Léger** : canvas 2D sans bibliothèque ; densité de pixels plafonnée (1,5 ordinateur, 1 téléphone) ;
   environ 1 200 étoiles et 8 grilles sur ordinateur, 400 et 4 sur téléphone ; si une image prend plus
   de 20 ms en moyenne sur 2 s, on allège ; pause quand l'onglet est caché.
 - **Accessible** : canvas `aria-hidden` ; bouton « Mettre le fond en pause » mémorisé ; avec
-  `prefers-reduced-motion`, une seule image fixe, échos immobiles, aucun brouillage.
+  `prefers-reduced-motion`, une seule image fixe avec une nébuleuse et une galaxie, échos immobiles, aucun brouillage.
 - Code : `assets/js/galaxy-core.js` (logique pure, testée), `galaxy.js` (dessin), `echos.js`
   (réserve), `fond.js` (branchement). Le moteur de son de l'étape 3b s'appellera `ambiance.js`.
 

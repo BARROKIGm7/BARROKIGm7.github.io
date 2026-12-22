@@ -99,6 +99,7 @@ docs/                 ARCHITECTURE, PROMPTS, REFERENCES
 - Interface en **français** ; noms de fichiers, variables et fonctions en anglais.
 - Un module = une page HTML + un fichier JS + les styles partagés.
 - Deux identités visuelles : **terminal / Matrix** pour le site, **sobre façon Apple** pour l'admin.
+- L'univers galactique est le fond de toutes les pages de compte ; les panneaux sont en verre transparent.
 - Accessibilité : contrastes suffisants, focus visible, navigation clavier,
   `prefers-reduced-motion` respecté (pluie Matrix et glitchs désactivés).
 - Tous les écrans : téléphone, tablette, ordinateur, portrait et paysage, dès 320 px ; zones tactiles

@@ -4,28 +4,13 @@
 // d'écran, et s'affiche tel quel sans JavaScript ou en contraste forcé.
 // Survol ou toucher : la matière tourne un peu. Mouvement réduit : texture fixe. Onglet caché ou
 // texte hors de l'écran : arrêt.
+import { luminance, makeNoise, mix, smooth } from './lib/noise.js';
+
 const PAD = 12;                     // place autour des lettres pour le halo
 const FRAME_MS = 66;                // dérive lente : 15 images par seconde suffisent
 const TOUCH_MS = 2500;
 const TILE = { width: 960, height: 560, scale: 3 };   // la nébuleuse est douce : calculée au tiers
 const LIGHT_MIN = 0.24;             // luminance minimale de la matière : plus de 4,5:1 sur le fond
-
-const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
-const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const luminance = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-
-// Bruit de valeur lissé, sur plusieurs échelles.
-function makeNoise() {
-  const table = Float32Array.from({ length: 4096 }, Math.random);
-  const at = (x, y) => table[((y & 63) << 6) | (x & 63)];
-  const value = (x, y) => {
-    const x0 = Math.floor(x), y0 = Math.floor(y);
-    const u = smooth(x - x0), v = smooth(y - y0);
-    return mix(mix(at(x0, y0), at(x0 + 1, y0), u), mix(at(x0, y0 + 1), at(x0 + 1, y0 + 1), u), v);
-  };
-  return (x, y) => value(x, y) * 0.53 + value(x * 2.1 + 9, y * 2.1) * 0.27 + value(x * 4.3, y * 4.3 + 5) * 0.13 + value(x * 9, y * 9) * 0.07;
-}
 
 const BLUE = [0.16, 0.42, 1], VIOLET = [0.5, 0.22, 0.98], PINK = [1, 0.3, 0.72], WHITE = [1, 0.95, 1];
 
@@ -37,7 +22,7 @@ function paintMatter(dpr) {
   cloud.height = height / scale;
   const pen = cloud.getContext('2d');
   const image = pen.createImageData(cloud.width, cloud.height);
-  const noise = makeNoise();
+  const noise = makeNoise(Math.random);
   const spirals = [[0.27, 0.5], [0.72, 0.46]].map(([x, y], index) => ({
     x: x * width, y: y * height, turn: Math.random() * 6.28, sense: index ? 1 : -1,
   }));
