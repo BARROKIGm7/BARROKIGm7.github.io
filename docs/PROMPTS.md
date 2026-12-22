@@ -534,6 +534,13 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
   AVANT de coder, Eykem écrit : les noms, les règles de passage de chaque échelle, et laquelle ouvre les
   personnages (niveaux 1, 3 et 5 aujourd'hui) et la création de butins (niveau 7). Ne rien inventer.
   Ensuite seulement, une migration, montrée à Eykem, qui la lance.
+- Terminal de ROOT (demandes 107 et 108) : l'effet existe (assets/js/root-terminal.js), avec des lignes DÉMO.
+  Pour les vraies lignes : flux RSS choisis par Eykem dans l'admin (actualité et théories), récupérés par n8n
+  ou une Edge Function, stockés en base. Seulement le titre (90 caractères au plus), le nom de la source et un
+  lien, jamais l'article. Conditions d'utilisation de chaque source vérifiées avant de l'ajouter. Filtre
+  automatique : appels à la violence, haine contre un groupe, données personnelles, conseils médicaux
+  dangereux. Dans l'admin : liste des sources et interrupteur d'arrêt. Bouton « Signaler » sur chaque ligne.
+  La base ne donne ces lignes qu'aux comptes à pilule rouge (RLS). Un titre de théorie suit la règle du Décodage.
 - Sland (demande 101) : quand un membre la débloque, un clic sur le cadenas l'emmène dans « une autre
   dimension ». Contenu et condition à définir par Eykem. La base vérifie la condition et ne donne le texte
   qu'à ce moment-là : jamais dans le HTML ni le JavaScript.

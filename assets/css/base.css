@@ -660,6 +660,7 @@ dialog.help p { margin: 0; }
 .path-steps { margin: 0; padding: 0; list-style: none; font-family: var(--font); }
 .path-steps li { position: relative; margin: 0; padding: 0.3rem 0 0.3rem 1.6rem; color: var(--muted); }
 .path-word { white-space: pre; }
+@media (min-width: 601px) { .path-line { display: flex; } }   /* un texte long passe à la ligne sous lui-même */
 .path-steps li.done::before { content: '✓'; position: absolute; left: 0.2rem; color: var(--accent); }
 .path-steps li.next { color: #8ba898; }
 .path-steps li[aria-current='step'] { margin: 0.25rem 0; padding: 0.55rem 0.75rem 0.55rem 1.6rem; border-left: 2px solid var(--pill-blue); border-radius: 0 10px 10px 0; background: linear-gradient(90deg, rgb(77 163 255 / 0.24), rgb(77 163 255 / 0.07)); box-shadow: 0 0 22px rgb(77 163 255 / 0.18); color: var(--ink); }
@@ -673,6 +674,18 @@ dialog.help p { margin: 0; }
 @media (max-width: 600px) {
   .path-text { display: block; padding-left: 5ch; }
 }
+.path-steps li.root-terminal { margin: 0.75rem auto; padding: 0; width: min(100%, 36rem); border: 1px solid rgb(255 77 94 / 0.4); border-radius: 12px; background: rgb(3 6 5 / 0.72); box-shadow: 0 0 22px rgb(255 77 94 / 0.09); overflow: hidden; }
+.root-bar { display: flex; align-items: center; gap: 0.6rem; padding-left: 0.9rem; border-bottom: 1px solid rgb(255 77 94 / 0.22); font-size: 0.8rem; }
+.root-name { color: var(--muted); }
+.root-demo { padding: 0 0.5rem; border: 1px dashed rgb(255 77 94 / 0.7); border-radius: 999px; color: #ff8a96; letter-spacing: 0.08em; }
+.root-pause { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.root-pause:focus-visible { outline-offset: -3px; }
+.root-pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .root-bar { min-height: 44px; } }
+/* Hauteur réservée : la page ne bouge pas quand le texte s'écrit. */
+.root-screen { margin: 0; padding: 0.6rem 0.9rem; min-height: calc(2 * 1.65em + 1.2rem); color: #ffc2c8; font-size: 0.9rem; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .root-screen { min-height: calc(4 * 1.65em + 1.2rem); } }
+.root-prompt { color: #ff8a96; }
 .doors-title { margin-top: 0; }
 /* Texte galactique (assets/js/galaxy-text.js) : la toile couvre le vrai texte, laissé dans la page. */
 .page .galaxy-text { position: relative; width: fit-content; color: #cbbcff; font-weight: 800; line-height: 1.2; }

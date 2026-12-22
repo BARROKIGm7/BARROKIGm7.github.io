@@ -7,6 +7,7 @@ import { showError } from './ui.js';
 import { playArrival } from './hub-arrival.js';   // avant fond.js : elle choisit la vitesse de départ
 import { fond } from './fond.js';
 import { typeOver } from './lib/typewriter.js';
+import { startRootTerminal } from './root-terminal.js';
 import { pathStates } from './lib/path.js';
 import { nextStep } from './lib/profile.js';
 import { showIdentity } from './identity.js';
@@ -57,6 +58,9 @@ for (const step of document.querySelectorAll('#path-steps li[data-level]')) {
     step.classList.add('next');
   }
 }
+
+// Réservé à la pilule rouge. Ce n'est que de l'affichage : ces lignes de démonstration n'ont rien de secret.
+if (me.pill === 'red') startRootTerminal($('#path-steps'), { reduced });
 
 function firstVisit() {
   try {

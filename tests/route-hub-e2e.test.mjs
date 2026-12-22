@@ -12,7 +12,7 @@ test('ROOT', { skip: !CHROME && 'Chrome ou Chromium absent' }, async (t) => {
   for (const level of [0, 3, 5, 12]) {
     state.me.level = level;
     await enter(page, site, '/hub.html', { 'wappity-chemin': 'vu', 'wappity-visite-hub': 'vue' });
-    const steps = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('#path-steps li')].map((li) => ({
+    const steps = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('#path-steps li:not(.root-terminal)')].map((li) => ({
       word: li.querySelector('.path-word').textContent.trim().replace(/\\s+/g, ' '), now: li.getAttribute('aria-current'), color: getComputedStyle(li).borderLeftColor, all: li.textContent })))`));
     assert.deepEqual(steps.map(({ word }) => word), ['[01] WAKE UP', '[02] QUESTION', '[03] LEARNING', '[04] BUILD', '[05] MASTER', '[06] TRANSCEND', '[] Sland']);
     assert.deepEqual(steps.flatMap(({ now }, i) => (now ? [i] : [])), [Math.min(level, 5)], `niveau ${level}`);
