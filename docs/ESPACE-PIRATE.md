@@ -104,8 +104,7 @@ De haut en bas :
    trois rangées qui défilent ensemble ; deux colonnes à l'écran, la seconde dépasse.
 6. **Échanges de ton équipage ›** : cartes horizontales (avatar, nom, valeur) ; filet ; petits avatars
    superposés, « pseudo a échangé » et « à l'instant » à droite (35).
-7. **Personnes à suivre ›** : rangée de cartes avec avatar, comme en 3.5 (les captures montrent des cartes
-   complètes).
+7. **Personnes à suivre ›** : rangée d'avatars ronds avec leur pseudo (3.5, forme A).
 8. **Meilleurs butins ›** : même modèle de mini-cartes que Tendances.
 
 L'onglet WAPPπY reprend les sections de 35 avec les créations officielles. L'onglet Butins reprend
@@ -144,15 +143,24 @@ l'écran Collection (3.6). L'onglet Épreuves reprend les sections de 35 avec le
   l'encart est remplacé par une rangée horizontale d'images carrées arrondies.
 - **Variante image seule** : une image en hauteur sous la ligne d'action ; pour un butin publié (carte 3.11) ou une
   épreuve résolue. Jamais pour un pack ni un multiplicateur de gain.
-- Entre deux cartes, de temps en temps : le carrousel Personnes à suivre.
+- Entre deux cartes, de temps en temps : les cartes Personnes à suivre (3.5, forme B).
 - N'apparaissent que les activités des membres volontaires. Un achat ou une vente n'y entre que si le
   membre l'a accepté.
 
-### 3.5 Personnes à suivre
+### 3.5 Personnes à suivre (deux formes)
+**Forme A — Accueil : rangée d'avatars** (35(1), 35(2), 36, 36(1), 37(1), 37(2))
+- Titre avec chevron « › », qui ouvre la liste Pirates.
+- Rangée qui défile : avatar rond (pastille en bas à droite si utile), pseudo et badge centrés dessous.
+  Toucher un avatar ouvre le profil, où se trouve « Suivre ».
+- Choix d'Eykem : dans ces captures, avatar et pseudo sont posés sur une carte, avec le nombre d'abonnés
+  et un bouton en partie cachés par la barre du bas ; on ne garde que l'avatar et le pseudo.
+
+**Forme B — Équipage (le fil) : cartes avec « Suivre »** (33, 33(1), début sur 33(2))
 - Titre et lien **« Tout voir »** à droite.
 - Carrousel de cartes : avatar rond centré, croix pour masquer en haut à droite, pseudo et badge,
   « 1 201 abonnés », bouton **« Suivre »** (devient « Suivi »).
-- Seuls les membres volontaires apparaissent (voir demande 71).
+
+Dans les deux formes, seuls les membres volontaires apparaissent (voir demande 71).
 
 ### 3.6 Collection
 - **Catégories ›** : grandes vignettes en largeur, éventail d'images, nom dessous.
