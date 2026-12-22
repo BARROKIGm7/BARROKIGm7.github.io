@@ -4,6 +4,13 @@ const USERNAME_PATTERN = /^[A-Za-z0-9_.-]{3,24}$/;
 const COMMON = /password|motdepasse|azerty|qwerty|123456|wappity|admin/i;
 
 export const isValidUsername = (username) => USERNAME_PATTERN.test(username);
+export const USERNAME_RULE = 'De 3 à 24 caractères : lettres sans accent, chiffres, _ . -';
+
+// Message d'erreur du pseudo ('' s'il est valable), mêmes règles que la base.
+export function usernameError(username) {
+  if (!username) return 'Choisis un pseudo.';
+  return isValidUsername(username) ? '' : USERNAME_RULE;
+}
 
 // Estimation simple, pas une garantie : la longueur compte plus que les symboles.
 export function passwordStrength(password, personal = []) {

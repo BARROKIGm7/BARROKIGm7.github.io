@@ -24,7 +24,8 @@ export function canStoreSession() {
   }
 }
 
-export const homeFor = (me) => (me.pill === 'none' ? '/wake.html' : '/hub.html');
+// Où va un compte qui vient d'entrer (finaliser son entrée, pilules ou hub) : voir lib/route.js.
+export { homeFor } from './lib/route.js';
 
 export async function logout() {
   await logEvent('logout');

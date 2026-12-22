@@ -3,11 +3,15 @@
 //   const me = await requireAccount();   // ne rend la main que si l'accès est accordé
 //   requireAccount({ route: 'wake' })   // sans pilule : ici ; avec une pilule : hub.html
 //   requireAccount({ route: 'hub' })    // avec une pilule : ici ; sans pilule : wake.html
-// Seule exception : un compte bleu qui suit le lien « prendre la pilule rouge » (wake.html#rouge).
+//   requireAccount({ route: 'onboarding' })   // règles jamais acceptées (premier passage Discord)
+// Un compte qui n'a jamais accepté les règles est envoyé sur « Finaliser ton entrée », et nulle
+// part ailleurs. Exception aux pilules : un compte bleu qui suit wake.html#rouge.
+// La logique de routage est dans lib/route.js (testée).
 import { supabase } from './supabase-client.js';
 import { POLICY_VERSION } from './config.js';
 import { fetchMe, logout } from './account.js';
 import { translateError } from './lib/auth-errors.js';
+import { routeFor } from './lib/route.js';
 import { showError, showLoading } from './ui.js';
 
 const never = () => new Promise(() => {});
@@ -109,13 +113,6 @@ async function fetchMeWithRefresh() {
 
 export const wantsRed = () => window.location.hash === '#rouge';
 
-// Rend l'adresse où ce compte doit aller, ou null s'il est déjà au bon endroit.
-export function routeFor(me, route, red = false) {
-  if (route === 'wake' && me.pill !== 'none' && !(me.pill === 'blue' && red)) return '/hub.html';
-  if (route === 'hub' && me.pill === 'none') return '/wake.html';
-  return null;
-}
-
 export async function requireAccount({ route } = {}) {
   const root = document.querySelector('#guard');
   const status = element('p');
@@ -151,7 +148,9 @@ export async function requireAccount({ route } = {}) {
       button('Se déconnecter', logout));
     return never();
   }
-  if (!me.policy_accepted_at || me.policy_version !== POLICY_VERSION) {
+  // Règles déjà acceptées, mais une nouvelle version est parue : on la fait accepter sur place.
+  // (Règles jamais acceptées : routeFor envoie sur « Finaliser ton entrée ».)
+  if (me.policy_accepted_at && me.policy_version !== POLICY_VERSION && route !== 'onboarding') {
     await askPolicy(root);
     return requireAccount({ route });
   }

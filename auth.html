@@ -45,6 +45,10 @@
       </div>
       <button class="button primary" type="submit">Se connecter</button>
       <button class="link-button" type="button" id="to-forgot">Mot de passe oublié ?</button>
+      <div class="oauth">
+        <p class="oauth-or" aria-hidden="true">ou</p>
+        <button class="button discord" type="button" data-oauth="discord">Continuer avec Discord</button>
+      </div>
     </form>
 
     <form id="signup" method="post" novalidate role="tabpanel" aria-labelledby="tab-signup" hidden>
@@ -76,6 +80,11 @@
       <label class="check"><input id="signup-adult" type="checkbox" required aria-describedby="signup-adult-error"><span>J'ai 18 ans ou plus</span></label>
       <p class="field-error" id="signup-adult-error"></p>
       <button class="button primary" type="submit">Créer mon compte</button>
+      <div class="oauth">
+        <p class="oauth-or" aria-hidden="true">ou</p>
+        <button class="button discord" type="button" data-oauth="discord" aria-describedby="signup-discord-hint">Continuer avec Discord</button>
+        <p class="hint" id="signup-discord-hint">Avec Discord, tu choisis ton pseudo et tu acceptes les règles juste après.</p>
+      </div>
     </form>
 
     <form id="forgot" method="post" novalidate aria-label="Mot de passe oublié" hidden>

@@ -15,6 +15,16 @@ const MESSAGES = {
   otp_expired: 'Ce lien a expiré ou a déjà servi. Demande un nouveau lien.',
   session_expired: 'Ta session a expiré. Reconnecte-toi.',
   session_not_found: 'Ta session a expiré. Reconnecte-toi.',
+  // Connexion avec Discord (OAuth) : codes renvoyés dans l'adresse de retour.
+  access_denied: 'Connexion avec Discord annulée ou refusée. Réessaie, ou connecte-toi avec ton email.',
+  bad_oauth_state: 'La connexion avec Discord n’a pas abouti. Réessaie depuis cette page.',
+  bad_oauth_callback: 'La connexion avec Discord n’a pas abouti. Réessaie depuis cette page.',
+  flow_state_expired: 'La connexion avec Discord a pris trop de temps. Réessaie depuis cette page.',
+  flow_state_not_found: 'La connexion avec Discord n’a pas abouti. Réessaie depuis cette page.',
+  provider_disabled: 'La connexion avec Discord n’est pas disponible pour le moment. Utilise ton email.',
+  oauth_provider_not_supported: 'La connexion avec Discord n’est pas disponible pour le moment. Utilise ton email.',
+  provider_email_needs_verification: 'Confirme d’abord ton adresse email sur Discord, puis réessaie.',
+  identity_already_exists: 'Ce compte Discord est déjà relié à un autre compte WAPPπY.',
 };
 
 // Messages de la base déjà rédigés en français pour l'utilisateur (raise exception, code P0001).

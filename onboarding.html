@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jakbuofbentosgkwjmgf.supabase.co wss://jakbuofbentosgkwjmgf.supabase.co https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Finaliser ton entrée — WAPPπY</title>
+  <meta name="description" content="Finaliser ton entrée dans WAPPπY : pseudo et règles d'utilisation.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/logo/wappity-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <script src="/assets/vendor/supabase/supabase.js" defer></script>
+  <script type="module" src="/assets/js/ambiance.js"></script>
+  <script type="module" src="/assets/js/fond.js"></script>
+  <script type="module" src="/assets/js/onboarding.js"></script>
+</head>
+<body>
+  <canvas class="galaxy" id="galaxy" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
+  <div id="guard"></div>
+  <main class="page auth glass" id="contenu" hidden>
+    <h1>Finaliser ton entrée</h1>
+    <p>Tu es connecté avec Discord. Avant d'entrer : choisis ton pseudo, puis lis et accepte les règles.</p>
+    <form id="onboarding" method="post" novalidate>
+      <div class="field">
+        <label for="username">Pseudo</label>
+        <input id="username" name="username" type="text" autocomplete="nickname" required aria-describedby="username-rule username-status username-error" maxlength="24" autocapitalize="none" spellcheck="false">
+        <p class="hint" id="username-rule">Lettres sans accent, chiffres, _ . - (3 à 24). Il sera visible des autres membres.</p>
+        <p class="hint" id="username-status" aria-live="polite"></p>
+        <p class="field-error" id="username-error"></p>
+      </div>
+      <label class="check"><input id="rules" type="checkbox" required aria-describedby="rules-error"><span>J'accepte les <a href="/regles.html" target="_blank" rel="noopener noreferrer">règles d'utilisation (nouvel onglet)</a></span></label>
+      <p class="field-error" id="rules-error"></p>
+      <label class="check"><input id="adult" type="checkbox" required aria-describedby="adult-error"><span>J'ai 18 ans ou plus</span></label>
+      <p class="field-error" id="adult-error"></p>
+      <button class="button primary" type="submit">Entrer</button>
+    </form>
+    <p id="status" hidden></p>
+    <button class="link-button" type="button" id="logout">Se déconnecter</button>
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Informations">
+      <a href="/">Accueil</a>
+      <a href="/regles.html">Règles d'utilisation</a>
+      <a href="/confidentialite.html">Confidentialité</a>
+    </nav>
+  </footer>
+</body>
+</html>

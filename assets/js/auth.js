@@ -1,15 +1,19 @@
 import { supabase } from './supabase-client.js';
-import { POLICY_VERSION } from './config.js';
+import { POLICY_VERSION, SITE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config.js';
 import { canStoreSession, dropSession, fetchMe, homeFor, logEvent } from './account.js';
 import { translateError } from './lib/auth-errors.js';
 import { PASSWORD_MIN, isValidUsername, passwordStrength } from './lib/credentials.js';
 import { clearState, showError, showLoading, showSuccess } from './ui.js';
+import { oauthRedirect } from './lib/route.js';
 
 const $ = (selector) => document.querySelector(selector);
 const status = $('#status');
 const views = { login: $('#login'), signup: $('#signup'), forgot: $('#forgot'), recovery: $('#recovery') };
 const tabs = [$('#tab-login'), $('#tab-signup')];
 const urlParams = new URLSearchParams(window.location.hash.slice(1));
+// Retour d'un lien (email ou Discord) en erreur : le code peut être dans le fragment (#) ou la requête (?).
+const queryParams = new URLSearchParams(window.location.search);
+const returnError = urlParams.get('error_code') || queryParams.get('error_code') || urlParams.get('error') || queryParams.get('error');
 const REASONS = {
   deconnexion: 'Tu es déconnecté.',
   connexion: 'Connecte-toi pour continuer. Si tu l’étais déjà, ta session a expiré.',
@@ -18,6 +22,8 @@ const REASONS = {
 const STORAGE_BLOCKED = 'Ton navigateur bloque le stockage de ce site : la connexion serait perdue à la page suivante. '
   + 'Autorise les cookies et données de site pour cette adresse, puis recharge la page.';
 let recovering = urlParams.get('type') === 'recovery';
+// Retour de Discord avec une session (fragment #access_token, ou ?code= en flux PKCE).
+const fromOAuth = !returnError && (urlParams.has('access_token') || queryParams.has('code')) && !recovering;
 
 // --- L'œil : afficher ou masquer le mot de passe -------------------------
 function setRevealed(toggle, revealed) {
@@ -242,6 +248,42 @@ onSubmit(views.recovery, async () => {
   await enter();
 });
 
+// --- Continuer avec Discord ------------------------------------------
+// Supabase gère l'échange avec Discord ; au retour sur auth.html, le client récupère la session
+// comme pour l'email. Aucun jeton Discord n'est gardé, aucun avatar n'est chargé.
+async function discordEnabled() {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+  if (!response.ok) return true;      // réglages illisibles : on laisse Supabase répondre
+  const settings = await response.json();
+  return settings?.external?.discord !== false;
+}
+
+for (const button of document.querySelectorAll('[data-oauth="discord"]')) {
+  button.addEventListener('click', async () => {
+    if (button.disabled) return;
+    if (!canStoreSession()) {
+      showError(status, STORAGE_BLOCKED);
+      return;
+    }
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    showLoading(status, 'Ouverture de Discord…');
+    try {
+      if (!(await discordEnabled())) throw Object.assign(new Error('fournisseur inactif'), { code: 'provider_disabled' });
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'discord',
+        options: { redirectTo: oauthRedirect(SITE_URL, window.location.origin) },
+      });
+      if (error) throw error;
+      // Le navigateur part vers Discord : on laisse le bouton occupé.
+    } catch (error) {
+      showError(status, translateError(error));
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
+  });
+}
+
 // --- Arrivée sur la page ---------------------------------------------
 supabase.auth.onAuthStateChange((event) => {
   if (event !== 'PASSWORD_RECOVERY') return;
@@ -254,16 +296,22 @@ async function start() {
     showError(status, STORAGE_BLOCKED);
     return;
   }
-  const linkError = urlParams.get('error_code');
   const { data: { session } } = await supabase.auth.getSession();
-  if (linkError) {
-    show('forgot');
-    showError(status, translateError({ code: linkError }));
+  if (returnError) {
+    // Lien de réinitialisation périmé : on propose d'en redemander un ; sinon (Discord), la connexion.
+    const fromRecovery = recovering || returnError === 'otp_expired';
+    show(fromRecovery ? 'forgot' : 'login');
+    showError(status, translateError({ code: returnError }));
+    history.replaceState(null, '', window.location.pathname);   // ni code ni détail ne restent dans l'adresse
   } else if (recovering) {
     show(session ? 'recovery' : 'forgot');
     if (!session) showError(status, translateError({ code: 'otp_expired' }));
   } else if (session) {
-    showLoading(status, 'Tu es déjà connecté, redirection…');
+    showLoading(status, fromOAuth ? 'Connexion avec Discord…' : 'Tu es déjà connecté, redirection…');
+    if (fromOAuth) {
+      await logEvent('login');
+      history.replaceState(null, '', window.location.pathname);   // aucun jeton ne reste dans l'adresse
+    }
     await enter().catch((error) => showError(status, translateError(error)));
   } else {
     const reason = REASONS[urlParams.get('motif')];

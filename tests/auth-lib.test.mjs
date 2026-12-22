@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { translateError } from '../assets/js/lib/auth-errors.js';
-import { isValidUsername, passwordStrength } from '../assets/js/lib/credentials.js';
+import { USERNAME_RULE, isValidUsername, passwordStrength, usernameError } from '../assets/js/lib/credentials.js';
 
 test('pseudo : mêmes règles que la base', () => {
   for (const ok of ['abc', 'A.b_c-9', 'a'.repeat(24)]) assert.ok(isValidUsername(ok), ok);
@@ -34,4 +34,21 @@ test('erreurs traduites, sans détail technique', () => {
   assert.match(translateError({ code: 'P0001', message: 'détail interne' }), /inattendue/);
   assert.doesNotMatch(translateError({ message: 'relation "x" does not exist' }), /relation/);
   assert.ok(translateError(null));
+});
+
+test('pseudo : message d’erreur de « Finaliser ton entrée »', () => {
+  assert.equal(usernameError('neo_42'), '');
+  assert.equal(usernameError(''), 'Choisis un pseudo.');
+  assert.equal(usernameError('ab'), USERNAME_RULE);
+  assert.equal(usernameError('éric'), USERNAME_RULE);
+});
+
+test('erreurs OAuth (Discord) traduites, sans détail interne', () => {
+  assert.match(translateError({ code: 'access_denied' }), /annulée ou refusée/);
+  assert.match(translateError({ code: 'bad_oauth_state' }), /n’a pas abouti/);
+  assert.match(translateError({ code: 'provider_disabled' }), /pas disponible/);
+  assert.match(translateError({ code: 'provider_email_needs_verification' }), /Confirme/);
+  const unknown = translateError({ code: 'server_error', message: 'Error getting user email from external provider' });
+  assert.match(unknown, /inattendue/);
+  assert.doesNotMatch(unknown, /external provider/);
 });
