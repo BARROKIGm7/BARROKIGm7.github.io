@@ -10,6 +10,7 @@ Décodage obligatoire pour une théorie, aucune réponse d'énigme, renouvelleme
 `60_echos_personnage.sql` vérifie 8 règles des titres « personnage » parmi les échos.
 `70_mentions_pseudos.sql` vérifie 21 règles : « modo » en mot entier (Modou est libre), mention des livres, statut des échos (seuls les validés flottent), texte modifié revérifié.
 `80_confirmation_18_ans.sql` vérifie 10 règles : date de confirmation des 18 ans, jamais inventée ni modifiable à la main.
+`90_outils_connus.sql` vérifie 7 règles : seuls les vrais outils donnent de l'XP, une fois chacun.
 Les réponses utilisées ici sont des réponses de test, jamais celles des vraies énigmes.
 
     # PostgreSQL 15 ou plus, serveur local lancé
@@ -25,6 +26,8 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0008_echos_personnage.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0009_mentions_pseudos.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0010_confirmation_18_ans.sql
+    psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0011_outils_connus.sql
+    python3 supabase/checks/generer_sante.py dbname=wappity_test   # après une nouvelle migration : réécrit sante.sql
     psql -d wappity_test -f supabase/tests/10_tests.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/20_echos.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/30_sondage.sql | grep -E "OK|ECHEC|PASSENT"
@@ -33,6 +36,7 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
     psql -d wappity_test -f supabase/tests/60_echos_personnage.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/70_mentions_pseudos.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/80_confirmation_18_ans.sql | grep -E "OK|ECHEC|PASSENT"
+    psql -d wappity_test -f supabase/tests/90_outils_connus.sql | grep -E "OK|ECHEC|PASSENT"
     dropdb wappity_test
 
 Résultat attendu : 38 lignes `OK` puis `TOUS LES TESTS PASSENT`,
@@ -42,4 +46,11 @@ puis 62 lignes `OK` puis `TOUS LES TESTS DES PROFILS PASSENT`,
 puis 41 lignes `OK` puis `TOUS LES TESTS DES PSEUDOS PASSENT`,
 puis 8 lignes `OK` puis `TOUS LES TESTS DES TITRES PASSENT`,
 puis 21 lignes `OK` puis `TOUS LES TESTS DES MENTIONS PASSENT`,
-puis 10 lignes `OK` puis `TOUS LES TESTS DES 18 ANS PASSENT`.
+puis 10 lignes `OK` puis `TOUS LES TESTS DES 18 ANS PASSENT`,
+puis 7 lignes `OK` puis `TOUS LES TESTS DES OUTILS PASSENT`.
+
+## Contrôler la vraie base
+
+`supabase/checks/sante.sql` se lance dans Supabase → SQL Editor. Un seul SELECT, en lecture seule : il compare la
+structure de la vraie base à celle attendue après la dernière migration, avec `OK` ou `MANQUE` par ligne. Il ne lit
+aucune donnée de membre.
