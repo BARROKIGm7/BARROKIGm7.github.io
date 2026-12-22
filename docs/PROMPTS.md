@@ -63,7 +63,7 @@ Lis CLAUDE.md et docs/ARCHITECTURE.md. On fait l'étape 1 de docs/PROMPTS.md : l
    img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://<projet>.supabase.co
    wss://<projet>.supabase.co https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self' —
    et meta referrer no-referrer. Aucun script ni style en ligne.
-Vérifie en lançant `python3 -m http.server 8080` et dis-moi quoi ouvrir et quoi voir.
+Vérifie en lançant `python3 tools/serve.py 8080` et dis-moi quoi ouvrir et quoi voir.
 Termine par : modifié / exécuté / testé / reste à vérifier.
 ```
 **Vérification** : http://localhost:8080 montre l'accueil et le logo ; la console du navigateur (F12)

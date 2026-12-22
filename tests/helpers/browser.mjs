@@ -10,11 +10,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 export const CHROME = process.env.CHROME ?? ['/usr/bin/chromium', '/usr/bin/google-chrome'].find(existsSync);
 
 export async function startSite(t) {
-  const server = spawn('python3', ['-u', '-m', 'http.server', '0', '--bind', '127.0.0.1'],
+  const server = spawn('python3', ['tools/serve.py', '0'],
     { cwd: new URL('../..', import.meta.url), stdio: ['ignore', 'pipe', 'ignore'] });
   t.after(() => server.kill());
   const [line] = await once(server.stdout, 'data');
-  return `http://localhost:${String(line).match(/port (\d+)/)[1]}`;
+  return `http://localhost:${String(line).match(/localhost:(\d+)/)[1]}`;
 }
 
 export async function openPage(t, preferences = {}) {

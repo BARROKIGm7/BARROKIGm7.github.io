@@ -24,7 +24,7 @@ Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
    dans le SQL Editor.
 2. Copier `assets/js/config.example.js` en `assets/js/config.js` avec l'URL du projet et la clé
    publishable (jamais la clé secrète).
-3. `python3 -m http.server 8080` puis http://localhost:8080
+3. `python3 tools/serve.py 8080` puis http://localhost:8080
 
 ## Règles
 L'utilisation est encadrée par [`POLICY.md`](POLICY.md) : on s'entraîne sur soi, sur ses systèmes
