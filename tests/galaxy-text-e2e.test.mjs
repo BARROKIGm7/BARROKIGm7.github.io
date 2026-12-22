@@ -14,7 +14,7 @@ const CONTRAST = `Math.min(...[...document.querySelectorAll('.galaxy-text')].map
   mask.width = width; mask.height = height;
   const ink = mask.getContext('2d'); ink.scale(ratio, ratio); ink.textBaseline = 'middle'; ink.lineJoin = 'round';
   ink.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily; const size = parseFloat(style.fontSize); ink.lineWidth = size > 40 ? size / 24 : 0.4;
-  ink.fillText(label.textContent, 12, canvas.clientHeight / 2); ink.strokeText(label.textContent, 12, canvas.clientHeight / 2);
+  ink.fillText(label.textContent, 26, canvas.clientHeight / 2); ink.strokeText(label.textContent, 26, canvas.clientHeight / 2);
   const read = (node) => node.getContext('2d').getImageData(0, 0, width, height).data;
   const letters = read(mask), dots = read(canvas), inside = (x, y) => letters[(y * width + x) * 4 + 3] > 127;
   const linear = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -51,7 +51,7 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
     await sleep(400);
     // L'image doit avoir été refaite pour cette taille de police, sinon on comparerait deux tailles.
     await page.waitFor(`[...document.querySelectorAll('.galaxy-text')].every((title) => title.querySelector('canvas').style.width
-      === Math.ceil(title.querySelector('.galaxy-text-label').getBoundingClientRect().width) + 24 + 'px')`, `${width} px : textes refaits`);
+      === Math.ceil(title.querySelector('.galaxy-text-label').getBoundingClientRect().width) + 52 + 'px')`, `${width} px : textes refaits`);
     const contrast = await page.evaluate(CONTRAST);
     t.diagnostic(`${width} px : contraste du pire bord ${contrast.toFixed(1)}:1`);
     assert.ok(contrast >= 4.5, `${width} px : ${contrast}`);
@@ -77,6 +77,13 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
 
   assert.deepEqual(JSON.parse(await page.evaluate('JSON.stringify([...document.querySelectorAll(".door h3")].map((name) => name.textContent + name.querySelectorAll("canvas[aria-hidden=true]").length))')),
     ['WAKE_UP1', 'La Machine1', 'Le Labyrinthe1'], 'chaque galaxie');
+
+  // Les photos se relaient en fondu, sans quitter les quatre images vérifiées ; les lettres restent lisibles.
+  const samples = [];
+  for (let i = 0; i < 6; i += 1) { samples.push(await page.evaluate(CONTRAST)); await sleep(3300); }
+  t.diagnostic(`vraies photos, pendant 20 s : pire bord ${Math.min(...samples).toFixed(1)}:1`);
+  assert.ok(Math.min(...samples) >= 4.5, samples.join());
+  assert.equal(new Set(JSON.parse(await page.evaluate(asked))).size, 4, 'aucune autre image');
 
   const changes = async (from, label) => {          // jusqu'à 10 s : la machine peut être chargée
     for (let i = 0; i < 50; i += 1) { if (await image() !== from) return; await sleep(200); }

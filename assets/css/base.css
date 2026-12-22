@@ -693,7 +693,7 @@ dialog.help p { margin: 0; }
 .door { container-type: inline-size; }
 .page .door .galaxy-text { font-size: min(12.4cqi, 2.1rem); white-space: nowrap; }
 .galaxy-text-label { display: inline-block; }
-.galaxy-text canvas { position: absolute; top: -12px; left: -12px; pointer-events: none; }
+.galaxy-text canvas { position: absolute; top: -26px; left: -26px; pointer-events: none; }
 .galaxy-text-ready .galaxy-text-label { opacity: 0; }
 @media (forced-colors: active) {
   .galaxy-text-ready .galaxy-text-label { opacity: 1; }

@@ -7,9 +7,10 @@ Licence et crédit lus le 22/12/2026 sur la page de chaque image et sur les page
 [ESA/Hubble](https://esahubble.org/copyright/) et [ESA/Webb](https://esawebb.org/copyright/).
 **Modifications** : recadrées, réduites à 1024 px de large, un peu éclaircies, couleurs renforcées,
 converties en WebP ; le Cigare est aussi tourné à l'horizontale.
+Dans le hub, elles se relaient dans chaque texte, en rotation et en fondu, avec des étoiles dessinées par-dessus.
 Aucun logo n'est repris. Ni la NASA ni l'ESA ne soutiennent WAPPπY.
 
-| Fichier | Où | Image et source | Crédit |
+| Fichier | Première photo de | Image et source | Crédit |
 |---|---|---|---|
 | `tourbillon.webp` | « Galaxies » | [Galaxie du Tourbillon, M51](https://esahubble.org/images/heic0506a/) | NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA) |
 | `falaises-cosmiques.webp` | « WAKE_UP » | [Falaises cosmiques, nébuleuse de la Carène](https://esawebb.org/images/weic2205a/) | NASA, ESA, CSA, and STScI |
