@@ -2,7 +2,8 @@
 
 # WAPPπY
 
-Plateforme open source d'**éveil** et de **cybersécurité défensive**, par Eykem (Wapiti Studio).
+Plateforme open source d'**éveil** et de **cybersécurité défensive**, par Eykem (Wapiti Studio) :
+cybersécurité défensive, open source, on vérifie, on décode.
 
 - **WAKE_UP** — des textes révélés par couches, avec un *Décodage* qui sépare le documenté, le
   symbolique et le faux. Pilule bleue : la surface. Pilule rouge : tout, et c'est définitif.
