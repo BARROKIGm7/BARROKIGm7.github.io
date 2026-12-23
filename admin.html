@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jakbuofbentosgkwjmgf.supabase.co wss://jakbuofbentosgkwjmgf.supabase.co https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WAPPπY</title>
+  <link rel="icon" href="/assets/logo/wappity-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+  <script src="/assets/vendor/supabase/supabase.js" defer></script>
+  <script type="module" src="/assets/js/return.js"></script>
+  <script type="module" src="/assets/js/admin/main.js"></script>
+</head>
+<body class="observatory">
+  <!-- Cette page ne protège rien : la base vérifie le rôle et le code à chaque appel (migration 0012). -->
+  <canvas class="galaxy" id="galaxy" aria-hidden="true"></canvas>
+  <svg class="sprite" aria-hidden="true"><symbol id="i-astrolabe" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><circle cx="12" cy="13" r="5.4"/><path d="M12 4.5V2M10.5 2h3M12 13l5.2-4.6M12 13l-3.4 4M3.5 13h2M18.5 13h2M12 19.5v2"/><circle cx="12" cy="13" r="1"/></symbol><symbol id="i-cle" viewBox="0 0 24 24"><circle cx="7.5" cy="8" r="4.5"/><path d="M7.5 5.8l1.9 3.3H5.6zM10.8 11.2L20 20.4M16.2 16.6l2.3-2.3M18.6 19l1.9-1.9"/></symbol><symbol id="i-sablier" viewBox="0 0 24 24"><path d="M6 2.5h12M6 21.5h12M7.5 2.5c0 5 3.5 6.5 3.5 9.5s-3.5 4.5-3.5 9.5M16.5 2.5c0 5-3.5 6.5-3.5 9.5s3.5 4.5 3.5 9.5M9.5 6.5h5M12 12v3M9.5 19.5l2.5-2.5 2.5 2.5"/></symbol><symbol id="i-alambic" viewBox="0 0 24 24"><path d="M9 3.5h4M10 3.5v5a5.8 5.8 0 1 0 4 0"/><path d="M12.5 5c4.5-1 6.5 1.5 7 5.5l.5 5"/><path d="M18.3 15.5h3.4v4a1.7 1.7 0 0 1-3.4 0zM6.5 15h11"/><circle cx="10.5" cy="17.5" r=".7"/><circle cx="13.5" cy="18" r=".7"/></symbol><symbol id="i-athanor" viewBox="0 0 24 24"><path d="M4 21.5V11l3-3h10l3 3v10.5zM9 8V3.5M15 8V3.5M8 3.5h2M14 3.5h2M2.5 21.5h19"/><path d="M8.5 21.5V17a3.5 3.5 0 0 1 7 0v4.5M12 21.5c-1.8-1.2-1-2.7 0-4 1 1.3 1.8 2.8 0 4z"/></symbol><symbol id="i-cristal" viewBox="0 0 24 24"><path d="M12 2l5.5 6L12 22 6.5 8zM6.5 8h11M12 2L9.8 8 12 22l2.2-14z"/><path d="M3.5 14l1.8 4M20.5 14l-1.8 4"/></symbol><symbol id="i-parchemin" viewBox="0 0 24 24"><path d="M6 3h11.5a2 2 0 0 1 2 2v2H16M6 3a2 2 0 0 1 2 2v14a2 2 0 0 0 2 2h8.5a2 2 0 0 0 2-2v-1.5H12M6 3a2 2 0 0 0-2 2v2h4M16 7v10.5M10.5 9.5h3M10.5 13h3"/></symbol><symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2 13c3-5 6.3-7 10-7s7 2 10 7c-3 4.5-6.3 6.5-10 6.5S5 17.5 2 13z"/><circle cx="12" cy="12.8" r="3.4"/><path d="M12 11.3l1.3 2.4h-2.6zM12 3.5V1.5M6.5 4.8l-1-1.8M17.5 4.8l1-1.8"/></symbol><symbol id="i-engrenage" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 5.5v-3M12 21.5v-3M5.5 12h-3M21.5 12h-3M7.4 7.4L5.3 5.3M18.7 18.7l-2.1-2.1M16.6 7.4l2.1-2.1M5.3 18.7l2.1-2.1M14.8 9.3a3.7 3.7 0 1 0 0 5.4 4.5 4.5 0 0 1 0-5.4z"/></symbol><symbol id="i-touche" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M6.5 9.5L9.5 12l-3 2.5M12 15h5.5"/></symbol><symbol id="i-alerte" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19zM12 9.5v5M12 17v.6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol></svg>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <div id="guard"></div>
+  <main id="contenu" hidden>
+    <section class="gate glass" id="gate"><p class="state" role="status">Chargement…</p></section>
+    <div class="layout" id="observatory" hidden>
+      <nav class="rail glass" id="rail" aria-label="Sections de l'admin">
+        <a class="rail-logo" href="/hub.html" aria-label="WAPPITY, retour au hub">WAPP<span class="pi">π</span>Y</a>
+        <p class="rail-title">L'observatoire</p>
+        <ul role="list">
+          <li><a href="#tableau"><svg class="icon" aria-hidden="true"><use href="#i-astrolabe"/></svg><span>Tableau de bord</span></a></li>
+          <li><a href="#connectes"><svg class="icon" aria-hidden="true"><use href="#i-touche"/></svg><span>Connectés</span></a></li>
+          <li><a href="#journal"><svg class="icon" aria-hidden="true"><use href="#i-sablier"/></svg><span>Journal</span></a></li>
+          <li><a href="#membres"><svg class="icon" aria-hidden="true"><use href="#i-cle"/></svg><span>Membres</span></a></li>
+          <li><a href="#alertes"><svg class="icon" aria-hidden="true"><use href="#i-alerte"/></svg><span>Alertes</span></a></li>
+          <li><a href="#outils"><svg class="icon" aria-hidden="true"><use href="#i-touche"/></svg><span>Outils</span></a></li>
+          <li><a href="#echos"><svg class="icon" aria-hidden="true"><use href="#i-alambic"/></svg><span>Échos</span></a></li>
+          <li><a href="#sources"><svg class="icon" aria-hidden="true"><use href="#i-athanor"/></svg><span>Sources</span></a></li>
+          <li><a href="#signalements"><svg class="icon" aria-hidden="true"><use href="#i-oeil"/></svg><span>Signalements</span></a></li>
+          <li><a href="#fragments"><svg class="icon" aria-hidden="true"><use href="#i-cristal"/></svg><span>Fragments et énigmes</span></a></li>
+          <li><a href="#regles"><svg class="icon" aria-hidden="true"><use href="#i-parchemin"/></svg><span>Règles et versions</span></a></li>
+          <li><a href="#reglages"><svg class="icon" aria-hidden="true"><use href="#i-engrenage"/></svg><span>Réglages</span></a></li>
+          <li><a href="#systeme"><svg class="icon" aria-hidden="true"><use href="#i-engrenage"/></svg><span>État du système</span></a></li>
+        </ul>
+      </nav>
+      <div class="board">
+        <header class="top" id="tableau" tabindex="-1">
+          <div class="top-title"><h1>L'observatoire</h1><p>de l'Alchimiste du Système</p></div>
+          <fieldset class="periods" id="periods"><legend>Période des chiffres, des courbes et des outils</legend></fieldset>
+          <button class="button" type="button" id="logout">Se déconnecter</button>
+        </header>
+        <section class="guide" id="guide" aria-label="Guide"></section>
+        <section class="card glass hero" id="hero" aria-labelledby="hero-titre">
+          <svg class="astrolabe" id="astrolabe" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+          <div class="hero-text"><h2 id="hero-titre">Connectés maintenant</h2><p class="hero-number" id="online-count">…</p><p class="sub"><span id="total"></span> Autour de l'astrolabe : les connexions des 24 dernières heures.</p></div>
+        </section>
+        <section class="kpis" id="chiffres" aria-labelledby="kpis-titre"><header class="card-head sr-only"><h2 id="kpis-titre">Chiffres clés</h2></header><ul id="kpis" role="list"></ul></section>
+        <section class="card glass w7" id="alertes" aria-labelledby="alertes-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-alerte"/></svg><h2 id="alertes-titre">Alertes</h2></header>
+          <p class="sub">Repérées automatiquement, jamais sanctionnées automatiquement : c’est toi qui décides.</p>
+          <ul class="alerts" id="alerts" role="list"></ul>
+        </section>
+        <section class="card glass w5" id="connectes" aria-labelledby="connectes-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-touche"/></svg><h2 id="connectes-titre">Connectés maintenant</h2></header>
+          <p class="sub">Page en cours et durée. Cette présence n’est pas gardée.</p>
+          <ul class="rows people" id="online" role="list"></ul>
+        </section>
+        <section class="card glass w7" id="journal" aria-labelledby="journal-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-sablier"/></svg><h2 id="journal-titre">Journal en temps réel</h2></header>
+          <p class="sub"><span id="live-state" role="status"></span></p>
+          <form class="filters" id="journal-filters">
+            <label>Membre <input type="search" name="member" placeholder="Tous" autocomplete="off" maxlength="24"></label>
+            <label>Type <select name="type"><option value="">Tous</option></select></label>
+            <label>Période <select name="span"><option value="1">Dernière heure</option><option value="24" selected>24 heures</option><option value="168">7 jours</option><option value="720">30 jours</option><option value="8760">12 mois</option></select></label>
+            <button class="button" type="button" id="live" aria-pressed="true">Mettre en pause</button>
+          </form>
+          <ol class="rows journal" id="events" role="list"></ol>
+          <button class="button more" type="button" id="more" hidden>Afficher plus</button>
+        </section>
+        <section class="card glass w5" id="membres" aria-labelledby="membres-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-cle"/></svg><h2 id="membres-titre">Membres</h2></header>
+          <p class="sub">Rôle, statut, suspension avec motif, historique.</p>
+          <form class="filters" id="member-filters">
+            <label>Pseudo ou email <input type="search" name="search" placeholder="Tous" autocomplete="off" maxlength="80"></label>
+            <label>Afficher <select name="status"><option value="">Tous</option><option value="active">Actifs</option><option value="suspended">Suspendus</option><option value="admin">Admins</option></select></label>
+          </form>
+          <p class="sub" id="member-count" role="status"></p>
+          <ul class="rows people" id="member-list" role="list"></ul>
+          <button class="button more" type="button" id="member-more" hidden>Afficher plus</button>
+        </section>
+        <section class="stats" aria-labelledby="stats-titre"><h2 class="band" id="stats-titre">Statistiques et évolution</h2>
+          <section class="card glass chart-card" aria-labelledby="c-signups"><header class="card-head"><h3 id="c-signups">Inscriptions</h3></header><p class="sub" data-period></p><div data-chart="signups"></div></section>
+          <section class="card glass chart-card" aria-labelledby="c-active"><header class="card-head"><h3 id="c-active">Membres actifs</h3></header><p class="sub" data-period></p><div data-chart="active"></div></section>
+          <section class="card glass chart-card" aria-labelledby="c-logins"><header class="card-head"><h3 id="c-logins">Connexions</h3></header><p class="sub" data-period></p><div data-chart="logins"></div></section>
+          <section class="card glass chart-card" aria-labelledby="c-echos"><header class="card-head"><h3 id="c-echos">Échos validés</h3></header><p class="sub" data-period></p><div data-chart="echos"></div></section>
+          <section class="card glass chart-card" aria-labelledby="c-alerts"><header class="card-head"><h3 id="c-alerts">Alertes</h3></header><p class="sub" data-period></p><div data-chart="alerts"></div></section>
+          <section class="card glass chart-card" aria-labelledby="c-split"><header class="card-head"><h3 id="c-split">Pilules et niveaux</h3></header><p class="sub">Tous les membres, aujourd'hui</p><h4>Pilules</h4><div id="pills"></div><h4>Niveaux</h4><div id="levels"></div></section>
+        </section>
+        <section class="card glass w7" id="echos" aria-labelledby="echos-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-alambic"/></svg><h2 id="echos-titre">Échos</h2></header>
+          <p class="sub">Rien ne flotte sans ta validation. Choisis plusieurs lignes pour les traiter d’un coup.</p>
+          <form class="filters" id="echo-filters"><label>Afficher <select name="statut"><option value="propose">À valider</option><option value="valide">Validés</option><option value="refuse">Refusés</option></select></label></form>
+          <div class="toolbar">
+            <label class="check"><input type="checkbox" id="echo-all"><span>Tout choisir</span></label>
+            <button class="button primary" type="button" id="echo-approve" disabled>Valider le lot</button>
+            <button class="button danger" type="button" id="echo-refuse" disabled>Refuser le lot</button>
+            <button class="button" type="button" id="echo-add">Ajouter une phrase</button>
+          </div>
+          <p class="sub" id="echo-count" role="status"></p>
+          <ul class="review" id="echo-list" role="list"></ul>
+          <button class="button more" type="button" id="echo-more" hidden>Afficher plus</button>
+        </section>
+        <section class="card glass w5" id="sources" aria-labelledby="sources-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-athanor"/></svg><h2 id="sources-titre">Sources</h2></header>
+          <p class="sub">Les quatre œuvres : où en est chaque livre. Les PDF restent dans un espace privé.</p>
+          <p><button class="button" type="button" id="source-add">Déposer une source</button></p>
+          <ul class="works" id="source-list" role="list"></ul>
+        </section>
+        <section class="card glass w7" id="outils" aria-labelledby="outils-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-touche"/></svg><h2 id="outils-titre">Outils</h2></header>
+          <p class="sub"><span data-period></span></p>
+          <div id="tools"></div>
+          <div data-chart="tools"></div>
+        </section>
+        <section class="card glass w5" id="signalements" aria-labelledby="signalements-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-oeil"/></svg><h2 id="signalements-titre">Signalements d’images</h2></header>
+          <p class="sub">Photos de profil signalées par des membres.</p>
+          <ul class="rows people" id="report-list" role="list"></ul>
+        </section>
+        <section class="card glass w4" id="sondage" aria-labelledby="sondage-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-touche"/></svg><h2 id="sondage-titre">Totaux du sondage</h2></header>
+          <p class="sub">Plusieurs réponses possibles. Totaux seulement, jamais la réponse d’un membre.</p>
+          <div id="survey"></div>
+        </section>
+        <section class="card glass w4" id="fragments" aria-labelledby="fragments-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-cristal"/></svg><h2 id="fragments-titre">Fragments et énigmes</h2></header>
+          <p class="sub">Contenus publiés et brouillons.</p>
+          <div id="content"></div>
+        </section>
+        <section class="card glass w4" id="regles" aria-labelledby="regles-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-parchemin"/></svg><h2 id="regles-titre">Règles et versions</h2></header>
+          <p class="sub">Ce que les membres ont accepté, et ce que le journal garde.</p>
+          <div id="policy"></div>
+          <p class="sub"><a class="act" href="/regles.html#surveillance">Lire les règles</a></p>
+        </section>
+        <section class="card glass w8" id="reglages" aria-labelledby="reglages-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-engrenage"/></svg><h2 id="reglages-titre">Réglages</h2></header>
+          <p class="sub">Chaque changement est noté au journal.</p>
+          <label class="check"><input type="checkbox" role="switch" id="root-switch"><span>Terminal de ROOT allumé dans le hub (pilule rouge)</span></label>
+          <h3>Ses futures sources</h3>
+          <ul class="plain" id="feed-list" role="list"></ul>
+          <p><button class="button" type="button" id="feed-add">Ajouter une source</button></p>
+          <h3>Mes appareils de double authentification</h3>
+          <ul class="plain" id="device-list" role="list"></ul>
+          <p class="sub" id="device-hint"></p>
+          <p><button class="button" type="button" id="device-add">Ajouter un appareil</button></p>
+        </section>
+        <section class="card glass w4" id="systeme" aria-labelledby="systeme-titre" tabindex="-1">
+          <header class="card-head"><svg class="icon" aria-hidden="true"><use href="#i-engrenage"/></svg><h2 id="systeme-titre">État du système</h2></header>
+          <p class="sub">Mesuré à l’instant par cette page et par la base.</p>
+          <div id="system"></div>
+        </section>
+        <p class="toast" id="toast" role="status"></p>
+      </div>
+    </div>
+  </main>
+  <nav class="tabbar" id="tabbar" aria-label="Raccourcis de l'admin" hidden>
+    <a href="#tableau"><svg class="icon" aria-hidden="true"><use href="#i-astrolabe"/></svg><span>Tableau</span></a><a href="#journal"><svg class="icon" aria-hidden="true"><use href="#i-sablier"/></svg><span>Journal</span></a><a href="#membres"><svg class="icon" aria-hidden="true"><use href="#i-cle"/></svg><span>Membres</span></a><a href="#echos"><svg class="icon" aria-hidden="true"><use href="#i-alambic"/></svg><span>Échos</span></a><button type="button" id="all-sections" aria-expanded="false" aria-controls="rail"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><span>Tout</span></button>
+  </nav>
+  <dialog class="glass sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+  <noscript><p class="state">Cette page a besoin de JavaScript.</p></noscript>
+</body>
+</html>

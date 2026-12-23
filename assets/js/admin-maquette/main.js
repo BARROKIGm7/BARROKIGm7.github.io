@@ -2,7 +2,7 @@
 import { startGalaxy } from '../galaxy.js';
 import { mountGuide } from '../guide.js';
 import { HOUR, MOTIFS, PERIODS, TOOLS, TYPES, buckets, createDemo } from './data.js';
-import { bars, h, number, s, spark, timeChart } from './charts.js';
+import { bars, h, number, s, spark, timeChart } from '../admin/charts.js';
 
 const $ = (id) => document.getElementById(id);
 const demo = createDemo();

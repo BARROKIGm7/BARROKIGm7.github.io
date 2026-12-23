@@ -22,15 +22,16 @@ test('chiffres de démo cohérents entre eux', () => {
   for (const list of [demo.pills, demo.levels]) assert.equal(sum(list.map(({ value }) => value)), demo.total);
 });
 
-test('page fermée au réseau, non indexée ; règles annoncées partout comme proposées', () => {
+test('page fermée au réseau, non indexée ; règles expliquées partout de la même façon', () => {
   const page = read('admin-maquette.html');
   assert.match(page, /connect-src 'none'/);
   assert.match(page, /noindex/);
   assert.doesNotMatch(page, /supabase\.(co|js)/);
   for (const path of ['POLICY.md', 'regles.html', 'confidentialite.html']) {
     const text = read(path);
-    assert.match(text, /Surveillance des outils \(proposé, pas encore en vigueur\)/, path);
-    for (const word of ['90 jours', 'double authentification', 'Ma page', 'contester', 'mots de passe']) assert.ok(text.includes(word), `${path} : ${word}`);
+    assert.match(text, /Ce qui est journalisé, et qui le lit/, path);
+    for (const word of ['90 jours', 'double authentification', 'Ma page', 'contester', 'mots de passe', '12 mois', 'IP']) assert.ok(text.includes(word), `${path} : ${word}`);
+    assert.doesNotMatch(text, /proposé, pas encore en vigueur/, path);
   }
 });
 

@@ -1,4 +1,4 @@
-/* MAQUETTE de l'accueil de l'admin : l'observatoire. S'ajoute à base.css, n'est chargée que par admin-maquette.html. */
+/* L’observatoire de l’Alchimiste du Système : admin.html, et sa maquette admin-maquette.html. S’ajoute à base.css. */
 .observatory {
   --data: #00a888;                 /* une seule série par graphique : une seule couleur (contraste 3:1 vérifié) */
   --critical: #ff8f90;
@@ -219,3 +219,27 @@ a.act { display: inline-flex; align-items: center; margin-left: -0.5rem; }
 @media (forced-colors: active) {
   .bar-fill, .steps .on { forced-color-adjust: none; }
 }
+
+/* La vraie page (admin.html) : porte à code, membres, réglages */
+.gate { margin: 2rem auto; width: min(100% - 1.5rem, 32rem); }
+.gate h1 { margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.3; }
+.gate img.qr { display: block; margin: 1rem auto; padding: 0.75rem; width: min(100%, 15rem); height: auto; border-radius: 12px; background: #fff; }
+.gate ol { padding-left: 1.3rem; }
+.secret { display: block; padding: 0.6rem 0.8rem; border: 1px solid var(--edge); border-radius: 10px; background: #0b120e; overflow-wrap: anywhere; font-family: inherit; user-select: all; }
+.observatory .code { display: block; width: 100%; max-width: 14rem; min-height: 52px; padding: 0.4rem 0.8rem; border: 1px solid rgb(var(--muted-rgb) / 0.55); border-radius: 10px; background: #0b120e; color: var(--ink); font: inherit; font-size: 1.6rem; letter-spacing: 0.3em; }
+.observatory input[type='text'], .observatory input[type='url'], .observatory input[type='file'] { display: block; width: 100%; min-height: 44px; padding: 0.4rem 0.7rem; border: 1px solid rgb(var(--muted-rgb) / 0.55); border-radius: 10px; background: #0b120e; color: var(--ink); font: inherit; font-size: 1rem; }
+.observatory textarea { resize: vertical; }
+.observatory .card .state { margin: 0.5rem 0; }
+.observatory .card .check { margin: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0.6rem 0; }
+.toolbar .button, .sheet .confirm-actions .button { margin: 0; min-height: 44px; }
+.review .check { align-items: start; }
+.review .refused { color: var(--critical); font-size: 0.85rem; }
+.review .bad { border-left: 3px solid var(--critical); padding-left: 0.75rem; }
+.report-image { width: 96px; height: 96px; border-radius: 12px; object-fit: cover; }
+.board [aria-busy='true'] { opacity: 0.65; }
+.sheet textarea, .sheet select, .sheet input { margin-bottom: 0.4rem; }
+.observatory [hidden] { display: none !important; }
+.observatory .button { min-height: 44px; }
+.observatory .top .button { margin: 0; }
+.sheet .reason label:has(input, select, textarea) { font-weight: 700; }
