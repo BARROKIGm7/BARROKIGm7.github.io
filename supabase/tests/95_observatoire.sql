@@ -66,6 +66,11 @@ select pg_temp.check(not public.is_admin(), 'admin sans code : pas admin');
 select pg_temp.check((select count(*) from public.activity_log where user_id is distinct from auth.uid()) = 0, 'admin sans code : journal des autres fermé');
 select pg_temp.check((select count(*) from storage.objects where bucket_id in ('sources', 'avatars')) = 0, 'admin sans code : aucun fichier');
 reset role;
+select set_config('request.jwt.claim.totp_at', (extract(epoch from now())::bigint - 13 * 3600)::text, true);
+select pg_temp.as_user('ab000000-0000-0000-0000-00000000000a', 'aal2');
+select pg_temp.check(not public.is_admin(), 'admin, dernier code il y a 13 heures : refusé');
+reset role;
+select set_config('request.jwt.claim.totp_at', '', true);
 update public.profiles set status = 'suspended' where username = 'obs_chef';
 select pg_temp.as_user('ab000000-0000-0000-0000-00000000000a', 'aal2');
 select pg_temp.check(pg_temp.admin_leaks('Réservé à l''admin, avec double authentification.') = '', 'admin suspendu, même avec un code : tout est refusé');
@@ -120,6 +125,9 @@ select public.admin_update_user('cb000000-0000-0000-0000-00000000000c', p_role =
 select count(*) from public.admin_member_history('bb000000-0000-0000-0000-00000000000b');
 select count(*) from public.admin_member_history('bb000000-0000-0000-0000-00000000000b');
 select pg_temp.check((select count(*) from public.activity_log where detail = 'historique consulté' and target_id = 'bb000000-0000-0000-0000-00000000000b') = 1, 'historique consulté : noté une fois par heure');
+
+select pg_temp.check(public.admin_reset_link('cb000000-0000-0000-0000-00000000000c') = 'obs-autre@test.local'
+  and pg_temp.trace('lien de réinitialisation envoyé', 'cb000000-0000-0000-0000-00000000000c'), 'lien de réinitialisation : noté, sans mot de passe');
 
 -- échos
 reset role;

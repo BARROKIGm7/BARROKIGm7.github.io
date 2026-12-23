@@ -8,7 +8,11 @@ create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as
   $$ select jsonb_build_object('sub', nullif(current_setting('request.jwt.claim.sub', true), ''),
-                               'aal', coalesce(nullif(current_setting('request.jwt.claim.aal', true), ''), 'aal1')) $$;
+                               'aal', coalesce(nullif(current_setting('request.jwt.claim.aal', true), ''), 'aal1'),
+       -- l'heure du dernier code : maintenant, sauf si le test en donne une autre
+       'amr', jsonb_build_array(jsonb_build_object('method', 'password', 'timestamp', extract(epoch from now())::bigint))
+              || case when current_setting('request.jwt.claim.aal', true) = 'aal2' then jsonb_build_array(jsonb_build_object('method', 'totp',
+                   'timestamp', coalesce(nullif(current_setting('request.jwt.claim.totp_at', true), '')::bigint, extract(epoch from now())::bigint))) else '[]' end) $$;
 create schema storage;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid, created_at timestamptz default now(), metadata jsonb, unique (bucket_id, name));

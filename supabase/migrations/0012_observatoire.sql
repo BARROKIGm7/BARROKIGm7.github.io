@@ -3,7 +3,7 @@
 --  Où l'exécuter : après 0011_outils_connus.sql, dans Supabase → SQL Editor.
 --  Peut être relancé sans risque. Ensuite, ne relance JAMAIS une migration plus ancienne (0001 à 0011).
 --
---   1. Être admin = rôle « admin » + compte actif + double authentification (aal2 dans le jeton).
+--   1. Être admin = rôle « admin » + compte actif + double authentification (aal2 dans le jeton), code de moins de 12 h.
 --   2. Chaque action de l'admin laisse une ligne au journal. Plus aucune écriture directe dans les contenus.
 --   3. Suspension avec motif, montré au membre. Chacun lit son propre historique.
 --   4. Usages d'outils : 90 jours, puis effacés ; il ne reste que des totaux par jour, sans nom.
@@ -23,9 +23,12 @@ end $$;
 -- ---------------------------------------------------------------------
 -- 1. QUI EST ADMIN : toutes les règles RLS et toutes les fonctions admin passent par ici
 -- ---------------------------------------------------------------------
+-- « amr » est écrit dans le jeton par Supabase Auth : il donne l'heure du dernier code à 6 chiffres accepté.
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+     and exists (select 1 from jsonb_path_query(auth.jwt(), '$.amr[*] ? (@.method == "totp").timestamp') t(quand)
+                  where t.quand #>> '{}' ~ '^\d{1,12}$' and to_timestamp((t.quand #>> '{}')::bigint) > now() - interval '12 hours')
      and exists (select 1 from public.profiles
                   where id = auth.uid() and role = 'admin' and status = 'active');
 $$;
@@ -367,6 +370,19 @@ begin
    where id = p_id and status = 'suspended';
   if not found then raise exception 'Membre introuvable ou déjà actif.'; end if;
   perform public._log_admin('réactivation', p_id);
+end $$;
+
+-- Le mot de passe d'un membre n'est jamais visible : l'admin peut seulement lui faire envoyer le lien habituel.
+-- Note l'action et rend l'adresse ; l'envoi est fait par Supabase Auth.
+create or replace function public.admin_reset_link(p_id uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare v_email text;
+begin
+  perform public._require_admin();
+  select u.email::text into v_email from auth.users u join public.profiles p on p.id = u.id where u.id = p_id;
+  if v_email is null then raise exception 'Membre introuvable, ou sans adresse email.'; end if;
+  perform public._log_admin('lien de réinitialisation envoyé', p_id);
+  return v_email;
 end $$;
 
 -- Comme en 0001 (null = ne pas toucher), avec le détail au journal. Le statut passe par les deux fonctions ci-dessus.

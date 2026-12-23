@@ -11,7 +11,7 @@ Décodage obligatoire pour une théorie, aucune réponse d'énigme, renouvelleme
 `70_mentions_pseudos.sql` vérifie 21 règles : « modo » en mot entier (Modou est libre), mention des livres, statut des échos (seuls les validés flottent), texte modifié revérifié.
 `80_confirmation_18_ans.sql` vérifie 10 règles : date de confirmation des 18 ans, jamais inventée ni modifiable à la main.
 `90_outils_connus.sql` vérifie 7 règles : seuls les vrais outils donnent de l'XP, une fois chacun.
-`95_observatoire.sql` vérifie 87 règles de l'admin : rôle ET double authentification partout, journal, suspension, échos par lot, PDF, signalements, réglages, chiffres, effacement à 90 jours.
+`95_observatoire.sql` vérifie 89 règles de l'admin : rôle ET double authentification partout, journal, suspension, échos par lot, PDF, signalements, réglages, chiffres, effacement à 90 jours.
 Les réponses utilisées ici sont des réponses de test, jamais celles des vraies énigmes.
 
     # PostgreSQL 15 ou plus, serveur local lancé
@@ -51,7 +51,7 @@ puis 8 lignes `OK` puis `TOUS LES TESTS DES TITRES PASSENT`,
 puis 21 lignes `OK` puis `TOUS LES TESTS DES MENTIONS PASSENT`,
 puis 10 lignes `OK` puis `TOUS LES TESTS DES 18 ANS PASSENT`,
 puis 7 lignes `OK` puis `TOUS LES TESTS DES OUTILS PASSENT`,
-puis 87 lignes `OK` puis `TOUS LES TESTS DE L'OBSERVATOIRE PASSENT`.
+puis 89 lignes `OK` puis `TOUS LES TESTS DE L'OBSERVATOIRE PASSENT`.
 
 ## Contrôler la vraie base
 
