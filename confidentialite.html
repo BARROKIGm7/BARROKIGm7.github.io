@@ -18,7 +18,7 @@
   <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
   <main class="page" id="contenu">
     <h1>Confidentialité</h1>
-    <p>Cette page explique quelles données WAPPπY enregistre, pourquoi, et quels sont tes droits. Elle complète les <a href="/regles.html">règles d'utilisation</a>, version 2026-12-22, encore à l'état de brouillon.</p>
+    <p>Cette page explique quelles données WAPPπY enregistre, pourquoi, et quels sont tes droits. Elle complète les <a href="/regles.html">règles d'utilisation</a>, version 2026-12-23, encore à l'état de brouillon.</p>
     <h2>Les données de ton compte</h2>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Tableau des données"><table>
       <tr><th>Donnée</th><th>Pourquoi</th></tr>
@@ -27,6 +27,9 @@
       <tr><td>Mot de passe</td><td><strong>jamais lisible</strong> : seule une empreinte (hachage) est stockée par Supabase</td></tr>
       <tr><td>Pilule, niveau, XP, privilèges</td><td>ta progression</td></tr>
       <tr><td>Journal : inscription, connexions, choix de pilule et de personnage, extraits lus, énigmes tentées et résolues, outils ouverts, avec la date et l'heure</td><td>sécurité, lutte contre les abus, progression</td></tr>
+      <tr><td>Page ouverte en ce moment, et depuis quand</td><td>voir qui est connecté ; effacée quelques minutes après ton départ</td></tr>
+      <tr><td>Si ton compte est suspendu : le motif et la date</td><td>te l'expliquer, et te permettre de contester</td></tr>
+      <tr><td>Si tu signales une photo de profil : ton signalement et son motif</td><td>permettre à l'admin de décider, et éviter les signalements abusifs</td></tr>
       <tr><td>Date et version des règles acceptées</td><td>preuve de ton accord</td></tr>
       <tr><td>Date où tu as confirmé avoir 18 ans ou plus</td><td>preuve de ta déclaration ; ni ton âge ni ta date de naissance ne sont enregistrés</td></tr>
       <tr><td>Si tu entres avec Discord : identifiant Discord, nom d'utilisateur, adresse de l'avatar, adresse email</td><td>reçus par Supabase pour relier ton compte Discord à ton compte WAPPπY. WAPPπY n'affiche <strong>ni ton email ni ton avatar Discord</strong>, ne garde aucun jeton Discord et <strong>ne publie rien sur Discord</strong></td></tr>
@@ -52,19 +55,19 @@
     </ul>
     <p>Comme tout service web, ils voient ton adresse IP lors d'une connexion et peuvent tenir leurs propres journaux techniques, selon leurs politiques de confidentialité.</p>
     <h2>Durée de conservation</h2>
-    <p>Le journal est gardé 12 mois ; le compte, jusqu'à sa suppression.</p>
-    <h2 id="surveillance">Surveillance des outils (proposé, pas encore en vigueur)</h2>
-    <p>Cette partie décrit une fonction qui n'existe pas encore. Elle s'appliquera seulement avec une nouvelle version des règles, que tu devras accepter.</p>
+    <p>Le journal est gardé 12 mois, et les usages d'outils 90 jours ; le compte, jusqu'à sa suppression.</p>
+    <h2 id="surveillance">Ce qui est journalisé, et qui le lit</h2>
     <ul>
-      <li><strong>Pourquoi</strong> : prévenir les abus des outils (recherche sur une personne privée, automatisation, usage illégal). Jamais pour la publicité ni pour te noter.</li>
-      <li><strong>Ce qui est gardé</strong> : qui, quel outil, quand, le type d'action et les seuls paramètres utiles pour repérer un abus (par exemple le nombre de requêtes, ou « la cible ressemble à une personne »).</li>
-      <li><strong>Ce qui n'est jamais gardé</strong> : tes mots de passe, tes fichiers, tes images, le texte que tu traites, ni aucune donnée sans rapport avec un abus. Les outils continuent de travailler dans ton navigateur.</li>
-      <li><strong>Combien de temps</strong> : 90 jours, puis effacement automatique. Il ne reste ensuite que des totaux par jour, sans nom. Le reste du journal garde sa durée de 12 mois.</li>
-      <li><strong>Présence</strong> : l'admin peut voir qui est connecté, sur quelle page et depuis quand. Cette information n'est pas gardée.</li>
-      <li><strong>Qui lit</strong> : seulement l'admin, avec double authentification. Chaque action de l'admin est elle-même notée.</li>
-      <li><strong>Toi</strong> : tu vois ton propre historique dans « Ma page ».</li>
-      <li><strong>Alertes</strong> : un usage suspect peut être repéré automatiquement, mais aucune sanction n'est automatique : une personne décide.</li>
-      <li><strong>Suspension</strong> : tu reçois le motif et tu peux contester la décision par le contact en bas de cette page.</li>
+      <li><strong>Pourquoi</strong> : protéger les membres et prévenir les abus des outils (recherche sur une personne privée, automatisation, usage illégal). Jamais pour la publicité ni pour te noter.</li>
+      <li><strong>Ce qui est gardé</strong> : ton inscription, tes connexions et déconnexions, l'acceptation des règles, ton choix de pilule et de personnage, les extraits lus, les énigmes tentées et résolues, et les outils ouverts : qui, quel outil, quand.</li>
+      <li><strong>Ce qui n'est jamais gardé</strong> : tes mots de passe, tes fichiers, tes images de travail, le texte que tu traites, ce que tu cherches avec un outil, ni ton adresse IP. Les outils travaillent dans ton navigateur.</li>
+      <li><strong>Combien de temps</strong> : les usages d'outils sont effacés automatiquement après 90 jours ; il ne reste ensuite que des totaux par jour, sans nom. Le reste du journal est effacé après 12 mois.</li>
+      <li><strong>Présence</strong> : l'admin peut voir qui est connecté, sur quelle page et depuis quand. Cette information est effacée quelques minutes après ton départ.</li>
+      <li><strong>Qui lit</strong> : seulement l'admin, avec double authentification. Chaque action de l'admin est elle-même notée, y compris la lecture de ton historique.</li>
+      <li><strong>Toi</strong> : tu vois ton propre historique dans « Ma page », avec ce que l'admin a fait sur ton compte.</li>
+      <li><strong>Alertes</strong> : un usage suspect pourra être repéré automatiquement, mais aucune sanction n'est automatique : une personne décide.</li>
+      <li><strong>Signalements</strong> : si un membre signale ta photo de profil, l'admin peut la regarder, la retirer ou classer le signalement. On ne te dit pas qui a signalé.</li>
+      <li><strong>Suspension</strong> : tu lis le motif à ta prochaine visite et tu peux contester la décision par le contact en bas de cette page.</li>
     </ul>
     <h2>Tes droits</h2>
     <p>Tu peux demander l'accès à tes données, leur rectification, ou la suppression de ton compte et de tes données.</p>

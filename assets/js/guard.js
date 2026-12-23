@@ -14,6 +14,7 @@ import { translateError } from './lib/auth-errors.js';
 import { confirmAdult } from './lib/adult.js';
 import { routeFor } from './lib/route.js';
 import { mountSurvey, saveSurvey } from './lib/survey.js';
+import { startPresence } from './presence.js';
 import { showError, showLoading } from './ui.js';
 
 const never = () => new Promise(() => {});
@@ -215,14 +216,16 @@ export async function requireAccount({ route } = {}) {
   }
   if (me.status === 'suspended') {
     showPanel(root, 'Compte suspendu',
-      element('p', { textContent: 'Ton compte est suspendu. Pour en savoir plus, utilise le contact indiqué dans les règles, section 10.' }),
+      element('p', { textContent: `Ton compte WAPPπY est suspendu. ${me.suspended_reason ? `Motif : ${me.suspended_reason}` : 'Aucun motif n’est enregistré.'}` }),
+      element('p', { textContent: 'Tu peux contester cette décision : explique ta situation par le contact indiqué dans les règles, section 10.' }),
       element('p', {}, element('a', { href: '/regles.html', textContent: 'Lire les règles d’utilisation' })),
       button('Se déconnecter', logout));
     return never();
   }
   // Règles déjà acceptées, mais une nouvelle version est parue : on la fait accepter sur place.
   // (Règles jamais acceptées : routeFor envoie sur « Finaliser ton entrée ».)
-  if (me.policy_accepted_at && me.policy_version !== POLICY_VERSION && route !== 'onboarding') {
+  // La version en vigueur est celle de la base ; avant la migration 0012, me() ne la dit pas et rien n'est demandé.
+  if (me.policy_accepted_at && me.policy_current && me.policy_version !== me.policy_current && route !== 'onboarding') {
     await askPolicy(root);
     return requireAccount({ route });
   }
@@ -239,6 +242,7 @@ export async function requireAccount({ route } = {}) {
   // false seulement : tant que 0005 n'est pas lancée, me() ne dit rien et rien n'est demandé.
   if (route !== 'onboarding' && me.survey_answered === false) await askSurvey(root);
 
+  if (me.policy_current && me.policy_accepted_at) startPresence();
   root.replaceChildren();
   document.querySelector('#contenu').hidden = false;
   return me;

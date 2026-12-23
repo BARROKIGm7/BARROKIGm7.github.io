@@ -12,6 +12,7 @@ import { clearState, showError, showLoading, showSuccess } from './ui.js';
 import { avatarPath, drawVerified, loadImage, showIdentity } from './identity.js';
 import { mountProfileCard } from './profile-card.js';
 import { mountGuide } from './guide.js';
+import { describe } from './lib/events.js';
 import './fond.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -77,6 +78,32 @@ function show() {
   card.refresh();
   $('#loot-hint').textContent = `S’ouvre au niveau ${LOOT_LEVEL}. Tu es au niveau ${me.level}.`;
 }
+
+// --- Mon historique : mes lignes du journal, et les actions de l'admin sur mon compte --------
+const moment = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+let oldest = null;
+async function loadHistory() {
+  const more = $('#history-more');
+  more.disabled = true;
+  showLoading($('#history-status'));
+  const { data, error } = await supabase.rpc('my_history', oldest ? { p_before: oldest } : {});
+  more.disabled = false;
+  if (error) {
+    showError($('#history-status'), translateError(error));
+    more.textContent = 'Réessayer';
+    more.hidden = false;
+    return;
+  }
+  clearState($('#history-status'));
+  $('#history-list').append(...data.map((line) => element('li', {}, element('time', { dateTime: line.created_at, textContent: moment.format(new Date(line.created_at)) }),
+    element('span', { textContent: line.by_admin ? `Action de l’admin sur ton compte : ${line.detail}` : describe(line) }))));
+  if (!oldest && !data.length) $('#history-list').append(element('li', { className: 'empty', textContent: 'Rien pour le moment.' }));
+  oldest = data.at(-1)?.created_at ?? oldest;
+  more.textContent = 'Voir plus ancien';
+  more.hidden = data.length < 20;
+}
+$('#history-more').addEventListener('click', loadHistory);
+if (me.policy_current) loadHistory(); else $('#history').hidden = true;   // la fonction arrive avec la migration 0012
 
 $('#create-loot').addEventListener('click', () => {
   guide.say(`un butin est une création que tu publies et signes. Ça s’ouvrira au niveau ${LOOT_LEVEL}, dans une prochaine version ; tu es au niveau ${me.level}. D’ici là, gagne de l’XP : une connexion par jour, puis les extraits, les outils et les énigmes.`);

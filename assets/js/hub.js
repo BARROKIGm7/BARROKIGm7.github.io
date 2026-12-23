@@ -60,7 +60,8 @@ for (const step of document.querySelectorAll('#path-steps li[data-level]')) {
 }
 
 // Réservé à la pilule rouge. Ce n'est que de l'affichage : ces lignes de démonstration n'ont rien de secret.
-if (me.pill === 'red') startRootTerminal($('#path-steps'), { reduced });
+// L'admin peut l'éteindre pour tout le monde (admin.html, Réglages).
+if (me.pill === 'red' && me.root_terminal !== false) startRootTerminal($('#path-steps'), { reduced });
 
 function firstVisit() {
   try {

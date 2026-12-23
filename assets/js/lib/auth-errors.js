@@ -27,6 +27,17 @@ const MESSAGES = {
   provider_disabled: 'La connexion avec Discord n’est pas disponible pour le moment. Utilise ton email.',
   oauth_provider_not_supported: 'La connexion avec Discord n’est pas disponible pour le moment. Utilise ton email.',
   provider_email_needs_verification: 'Confirme d’abord ton adresse email sur Discord, puis réessaie.',
+  // Double authentification (admin.html)
+  mfa_verification_failed: 'Ce code n’est pas le bon. Attends le prochain et réessaie ; vérifie aussi l’heure de ton téléphone.',
+  mfa_verification_rejected: 'Code refusé. Réessaie dans un instant.',
+  mfa_challenge_expired: 'Ce code a trop attendu. Entre le nouveau code affiché.',
+  mfa_ip_address_mismatch: 'Ta connexion internet a changé pendant la vérification. Réessaie.',
+  mfa_factor_not_found: 'Cet appareil n’est plus enregistré. Recharge la page.',
+  mfa_factor_name_conflict: 'Un appareil porte déjà ce nom. Choisis-en un autre.',
+  mfa_totp_enroll_not_enabled: 'La double authentification est coupée dans Supabase : Authentication, puis Multi-Factor.',
+  mfa_totp_verify_not_enabled: 'La double authentification est coupée dans Supabase : Authentication, puis Multi-Factor.',
+  too_many_enrolled_mfa_factors: 'Trop d’appareils enregistrés. Retires-en un d’abord.',
+  insufficient_aal: 'Entre d’abord un code à 6 chiffres.',
   identity_already_exists: 'Ce compte Discord est déjà relié à un autre compte WAPPπY.',
 };
 

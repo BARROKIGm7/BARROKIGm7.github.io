@@ -1,6 +1,6 @@
 # Règles d'utilisation de WAPPπY
 
-**Version 2026-12-22 — brouillon à faire relire par une personne compétente en droit avant
+**Version 2026-12-23 — brouillon à faire relire par une personne compétente en droit avant
 l'ouverture au public.** En t'inscrivant, tu acceptes ces règles. Si elles changent, une nouvelle
 acceptation te sera demandée.
 
@@ -74,21 +74,21 @@ WAPPπY sert à **comprendre**, pas à nuire.
   **dans ton navigateur** : rien n'est envoyé. Seule exception documentée : la vérification de mot de
   passe envoie les 5 premiers caractères d'une empreinte à Have I Been Pwned (méthode du k-anonymat :
   ton mot de passe ne quitte jamais ton appareil).
-- Conservation : le journal est gardé 12 mois ; le compte, jusqu'à sa suppression.
+- Conservation : le journal est gardé 12 mois (90 jours pour les usages d'outils) ; le compte, jusqu'à sa suppression.
 - Tes droits : accès, rectification, suppression de ton compte et de tes données — écris au contact de
   la section 10.
 
-### Surveillance des outils (proposé, pas encore en vigueur)
-Cette partie décrit une fonction qui n'existe pas encore. Elle s'appliquera seulement avec une nouvelle version des règles, que tu devras accepter.
-- **Pourquoi** : prévenir les abus des outils (recherche sur une personne privée, automatisation, usage illégal). Jamais pour la publicité ni pour te noter.
-- **Ce qui est gardé** : qui, quel outil, quand, le type d'action et les seuls paramètres utiles pour repérer un abus (par exemple le nombre de requêtes, ou « la cible ressemble à une personne »).
-- **Ce qui n'est jamais gardé** : tes mots de passe, tes fichiers, tes images, le texte que tu traites, ni aucune donnée sans rapport avec un abus. Les outils continuent de travailler dans ton navigateur.
-- **Combien de temps** : 90 jours, puis effacement automatique. Il ne reste ensuite que des totaux par jour, sans nom. Le reste du journal garde sa durée de 12 mois.
-- **Présence** : l'admin peut voir qui est connecté, sur quelle page et depuis quand. Cette information n'est pas gardée.
-- **Qui lit** : seulement l'admin, avec double authentification. Chaque action de l'admin est elle-même notée.
-- **Toi** : tu vois ton propre historique dans « Ma page ».
-- **Alertes** : un usage suspect peut être repéré automatiquement, mais aucune sanction n'est automatique : une personne décide.
-- **Suspension** : tu reçois le motif et tu peux contester la décision par le contact de la section 10.
+### Ce qui est journalisé, et qui le lit
+- **Pourquoi** : protéger les membres et prévenir les abus des outils (recherche sur une personne privée, automatisation, usage illégal). Jamais pour la publicité ni pour te noter.
+- **Ce qui est gardé** : ton inscription, tes connexions et déconnexions, l'acceptation des règles, ton choix de pilule et de personnage, les extraits lus, les énigmes tentées et résolues, et les outils ouverts : qui, quel outil, quand.
+- **Ce qui n'est jamais gardé** : tes mots de passe, tes fichiers, tes images de travail, le texte que tu traites, ce que tu cherches avec un outil, ni ton adresse IP. Les outils travaillent dans ton navigateur.
+- **Combien de temps** : les usages d'outils sont effacés automatiquement après 90 jours ; il ne reste ensuite que des totaux par jour, sans nom. Le reste du journal est effacé après 12 mois.
+- **Présence** : l'admin peut voir qui est connecté, sur quelle page et depuis quand. Cette information est effacée quelques minutes après ton départ.
+- **Qui lit** : seulement l'admin, avec double authentification. Chaque action de l'admin est elle-même notée, y compris la lecture de ton historique.
+- **Toi** : tu vois ton propre historique dans « Ma page », avec ce que l'admin a fait sur ton compte.
+- **Alertes** : un usage suspect pourra être repéré automatiquement, mais aucune sanction n'est automatique : une personne décide.
+- **Signalements** : si un membre signale ta photo de profil, l'admin peut la regarder, la retirer ou classer le signalement. On ne te dit pas qui a signalé.
+- **Suspension** : tu lis le motif à ta prochaine visite et tu peux contester la décision par le contact de la section 10.
 
 ## 7. Sanctions
 En cas de non-respect de ces règles, ton compte peut être **suspendu ou supprimé**, sans préavis si

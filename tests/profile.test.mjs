@@ -52,6 +52,6 @@ test('image envoyée : WebP d’abord, JPEG sinon, jamais plus de 256 Ko', async
 
 test('version des règles : la même dans le site, les textes et la base', () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-  assert.ok(read('supabase/migrations/0007_regles_pseudos.sql').includes(`select '${POLICY_VERSION}'::text`), '_policy_version() de la base');
+  assert.ok(read('supabase/migrations/0012_observatoire.sql').includes(`select '${POLICY_VERSION}'::text`), '_policy_version() de la base');
   for (const path of ['POLICY.md', 'regles.html', 'confidentialite.html', 'assets/js/config.example.js']) assert.ok(read(path).includes(POLICY_VERSION), path);
 });
