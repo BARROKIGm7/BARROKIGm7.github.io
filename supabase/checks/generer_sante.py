@@ -32,6 +32,11 @@ INVENTORY = r"""
                        where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
                          and not has_table_privilege(r.role, c.oid, 'UPDATE')
                          and has_column_privilege(r.role, c.oid, a.attnum, 'UPDATE')), '')
+         || coalesce((select ' ; colonnes lisibles : ' || string_agg(a.attname, ', ' order by a.attname)
+                        from pg_attribute a
+                       where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+                         and not has_table_privilege(r.role, c.oid, 'SELECT')
+                         and has_column_privilege(r.role, c.oid, a.attnum, 'SELECT')), '')
     from pg_class c cross join (values ('anon'), ('authenticated')) r(role)
    where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'v', 'p', 'm')
   union all

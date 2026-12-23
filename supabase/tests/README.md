@@ -11,6 +11,7 @@ Décodage obligatoire pour une théorie, aucune réponse d'énigme, renouvelleme
 `70_mentions_pseudos.sql` vérifie 21 règles : « modo » en mot entier (Modou est libre), mention des livres, statut des échos (seuls les validés flottent), texte modifié revérifié.
 `80_confirmation_18_ans.sql` vérifie 10 règles : date de confirmation des 18 ans, jamais inventée ni modifiable à la main.
 `90_outils_connus.sql` vérifie 7 règles : seuls les vrais outils donnent de l'XP, une fois chacun.
+`95_observatoire.sql` vérifie 87 règles de l'admin : rôle ET double authentification partout, journal, suspension, échos par lot, PDF, signalements, réglages, chiffres, effacement à 90 jours.
 Les réponses utilisées ici sont des réponses de test, jamais celles des vraies énigmes.
 
     # PostgreSQL 15 ou plus, serveur local lancé
@@ -27,6 +28,7 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0009_mentions_pseudos.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0010_confirmation_18_ans.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0011_outils_connus.sql
+    psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0012_observatoire.sql
     python3 supabase/checks/generer_sante.py dbname=wappity_test   # après une nouvelle migration : réécrit sante.sql
     psql -d wappity_test -f supabase/tests/10_tests.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/20_echos.sql | grep -E "OK|ECHEC|PASSENT"
@@ -37,6 +39,7 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
     psql -d wappity_test -f supabase/tests/70_mentions_pseudos.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/80_confirmation_18_ans.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/90_outils_connus.sql | grep -E "OK|ECHEC|PASSENT"
+    psql -d wappity_test -f supabase/tests/95_observatoire.sql 2>&1 | grep -E "OK|ECHEC|PASSENT"
     dropdb wappity_test
 
 Résultat attendu : 38 lignes `OK` puis `TOUS LES TESTS PASSENT`,
@@ -47,7 +50,8 @@ puis 41 lignes `OK` puis `TOUS LES TESTS DES PSEUDOS PASSENT`,
 puis 8 lignes `OK` puis `TOUS LES TESTS DES TITRES PASSENT`,
 puis 21 lignes `OK` puis `TOUS LES TESTS DES MENTIONS PASSENT`,
 puis 10 lignes `OK` puis `TOUS LES TESTS DES 18 ANS PASSENT`,
-puis 7 lignes `OK` puis `TOUS LES TESTS DES OUTILS PASSENT`.
+puis 7 lignes `OK` puis `TOUS LES TESTS DES OUTILS PASSENT`,
+puis 87 lignes `OK` puis `TOUS LES TESTS DE L'OBSERVATOIRE PASSENT`.
 
 ## Contrôler la vraie base
 

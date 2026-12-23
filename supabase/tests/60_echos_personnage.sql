@@ -2,7 +2,7 @@
 -- Tests de la migration 0008 : titres « personnage » parmi les échos. À lancer après toutes les migrations.
 
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
-begin perform set_config('request.jwt.claim.sub', p::text, true); execute 'set local role authenticated'; end $$;
+begin perform set_config('request.jwt.claim.sub', p::text, true), set_config('request.jwt.claim.aal', 'aal2', true); execute 'set local role authenticated'; end $$;
 create or replace function pg_temp.as_anon() returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', '', true); execute 'set local role anon'; end $$;
 create or replace function pg_temp.expect_error(sql text, label text) returns void language plpgsql as $$
@@ -14,7 +14,7 @@ create or replace function pg_temp.check(cond boolean, label text) returns void 
 begin if cond then raise notice 'OK  %', label; else raise exception 'ECHEC: %', label; end if; end $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a8000000-0000-0000-0000-00000000000a','titres@test.local','{"username":"titres_un","policy_version":"2026-12-22"}');
+ ('a8000000-0000-0000-0000-00000000000a','titres@test.local','{"username":"titres_un","policy_version":"2026-12-23"}');
 delete from public.echos where partie = 'eveil';
 insert into public.enigmes (id, title, statement) values ('enigme-titres', 'Une énigme', 'Énoncé') on conflict do nothing;
 insert into public.enigme_secrets (enigme_id, salt, answer_hashes)

@@ -4,7 +4,7 @@
 -- Aucune vraie réponse d'énigme ici : seulement des réponses de test.
 
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
-begin perform set_config('request.jwt.claim.sub', p::text, true); execute 'set local role authenticated'; end $$;
+begin perform set_config('request.jwt.claim.sub', p::text, true), set_config('request.jwt.claim.aal', 'aal2', true); execute 'set local role authenticated'; end $$;
 create or replace function pg_temp.as_anon() returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', '', true); execute 'set local role anon'; end $$;
 create or replace function pg_temp.expect_error(sql text, label text) returns void language plpgsql as $$
@@ -21,9 +21,9 @@ create or replace function pg_temp.seen(p_texte text) returns boolean language s
 
 -- Comptes de test
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a0000000-0000-0000-0000-00000000000a','echo-admin@test.local','{"username":"echo_admin","policy_version":"2026-12-22"}'),
- ('b0000000-0000-0000-0000-00000000000b','echo-bleu@test.local','{"username":"echo_bleu","policy_version":"2026-12-22"}'),
- ('c0000000-0000-0000-0000-00000000000c','echo-rouge@test.local','{"username":"echo_rouge","policy_version":"2026-12-22"}'),
+ ('a0000000-0000-0000-0000-00000000000a','echo-admin@test.local','{"username":"echo_admin","policy_version":"2026-12-23"}'),
+ ('b0000000-0000-0000-0000-00000000000b','echo-bleu@test.local','{"username":"echo_bleu","policy_version":"2026-12-23"}'),
+ ('c0000000-0000-0000-0000-00000000000c','echo-rouge@test.local','{"username":"echo_rouge","policy_version":"2026-12-23"}'),
  ('d0000000-0000-0000-0000-00000000000d','echo-sans@test.local','{"username":"echo_sans"}');
 update public.profiles set role = 'admin', pill = 'red' where username = 'echo_admin';
 update public.profiles set pill = 'blue' where username = 'echo_bleu';
@@ -59,6 +59,7 @@ select pg_temp.check((select count(*) from public.echos where partie = 'eveil')
 -- ===== Admin : écrire des échos =====
 begin;
 select pg_temp.as_user('a0000000-0000-0000-0000-00000000000a');
+reset role;   -- depuis 0012, aucun contenu ne s'écrit en direct depuis un compte : on l'écrit comme le SQL Editor
 insert into public.echos (texte, partie, fragment_id, couche) values
  ('ECHO-SURFACE bleu',     'eveil', 'test-echo-f1', 0),
  ('ECHO-SOURCE rouge',     'eveil', 'test-echo-f1', 1),

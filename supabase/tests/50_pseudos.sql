@@ -2,7 +2,7 @@
 -- Tests de la migration 0007 : version des règles, photos JPEG, pseudos. À lancer après toutes les migrations.
 
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
-begin perform set_config('request.jwt.claim.sub', p::text, true); execute 'set local role authenticated'; end $$;
+begin perform set_config('request.jwt.claim.sub', p::text, true), set_config('request.jwt.claim.aal', 'aal2', true); execute 'set local role authenticated'; end $$;
 create or replace function pg_temp.as_anon() returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', '', true); execute 'set local role anon'; end $$;
 create or replace function pg_temp.expect_error(sql text, label text) returns void language plpgsql as $$
@@ -14,11 +14,11 @@ create or replace function pg_temp.check(cond boolean, label text) returns void 
 begin if cond then raise notice 'OK  %', label; else raise exception 'ECHEC: %', label; end if; end $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a7000000-0000-0000-0000-00000000000a','un@test.local','{"username":"Trinite","policy_version":"2026-12-22"}'),
- ('b7000000-0000-0000-0000-00000000000b','deux@test.local','{"username":"Morphee","policy_version":"2026-12-22"}'),
+ ('a7000000-0000-0000-0000-00000000000a','un@test.local','{"username":"Trinite","policy_version":"2026-12-23"}'),
+ ('b7000000-0000-0000-0000-00000000000b','deux@test.local','{"username":"Morphee","policy_version":"2026-12-23"}'),
  ('c7000000-0000-0000-0000-00000000000c','vieux@test.local','{"username":"vieilles_regles","policy_version":"2026-12-21"}'),
- ('d7000000-0000-0000-0000-00000000000d','faux@test.local','{"username":"4dm1n","policy_version":"2026-12-22"}'),
- ('e7000000-0000-0000-0000-00000000000e','chef@test.local','{"username":"chef_test","policy_version":"2026-12-22"}');
+ ('d7000000-0000-0000-0000-00000000000d','faux@test.local','{"username":"4dm1n","policy_version":"2026-12-23"}'),
+ ('e7000000-0000-0000-0000-00000000000e','chef@test.local','{"username":"chef_test","policy_version":"2026-12-23"}');
 update public.profiles set role = 'admin' where username = 'chef_test';
 
 -- ===== 1. Règles =====
@@ -32,7 +32,7 @@ select pg_temp.expect_error($q$ select public.save_my_profile('vieilles_regles',
 select pg_temp.expect_error($q$ select public.accept_policy('2026-12-21') $q$, 'réaccepter l''ancienne version');
 select pg_temp.expect_error($q$ select public.accept_policy('9999-01-01') $q$, 'accepter une version inventée');
 select pg_temp.expect_error($q$ select public.accept_policy(null) $q$, 'accepter une version vide');
-select public.accept_policy('2026-12-22');
+select public.accept_policy('2026-12-23');
 select pg_temp.check(public.is_active_user(), 'nouvelle version acceptée : actif');
 commit;
 
@@ -86,7 +86,7 @@ select pg_temp.as_user('b7000000-0000-0000-0000-00000000000b');
 select pg_temp.check(not public.username_available('trinite'), 'ancien pseudo annoncé indisponible aux autres');
 select pg_temp.expect_error($q$ select public.save_my_profile('TRINITE', null, '', '', false) $q$, 'ancien pseudo réservé à son ancien propriétaire');
 commit;
-insert into auth.users (id, email, raw_user_meta_data) values ('f7000000-0000-0000-0000-00000000000f','voleur@test.local','{"username":"trinite","policy_version":"2026-12-22"}');
+insert into auth.users (id, email, raw_user_meta_data) values ('f7000000-0000-0000-0000-00000000000f','voleur@test.local','{"username":"trinite","policy_version":"2026-12-23"}');
 select pg_temp.check((select username from public.profiles where id = 'f7000000-0000-0000-0000-00000000000f') like 'trinite\_%', 'réservé aussi à l''inscription');
 update public.profiles set username_changed_at = now() - interval '29 days' where username = 'Trinity';
 begin;

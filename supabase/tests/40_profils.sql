@@ -2,7 +2,7 @@
 -- Tests des profils de pirate et des avatars (migration 0006). À lancer après toutes les migrations.
 
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
-begin perform set_config('request.jwt.claim.sub', p::text, true); execute 'set local role authenticated'; end $$;
+begin perform set_config('request.jwt.claim.sub', p::text, true), set_config('request.jwt.claim.aal', 'aal2', true); execute 'set local role authenticated'; end $$;
 create or replace function pg_temp.as_anon() returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', '', true); execute 'set local role anon'; end $$;
 create or replace function pg_temp.expect_error(sql text, label text) returns void language plpgsql as $$
@@ -14,8 +14,8 @@ create or replace function pg_temp.check(cond boolean, label text) returns void 
 begin if cond then raise notice 'OK  %', label; else raise exception 'ECHEC: %', label; end if; end $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a6000000-0000-0000-0000-00000000000a','profil-un@test.local','{"username":"profil_un","policy_version":"2026-12-22"}'),
- ('b6000000-0000-0000-0000-00000000000b','profil-deux@test.local','{"username":"profil_deux","policy_version":"2026-12-22","provider":"discord","verified":true}'),
+ ('a6000000-0000-0000-0000-00000000000a','profil-un@test.local','{"username":"profil_un","policy_version":"2026-12-23"}'),
+ ('b6000000-0000-0000-0000-00000000000b','profil-deux@test.local','{"username":"profil_deux","policy_version":"2026-12-23","provider":"discord","verified":true}'),
  ('c6000000-0000-0000-0000-00000000000c','profil-sans@test.local','{"username":"profil_sans"}');
 insert into auth.identities (user_id, provider) values
  ('a6000000-0000-0000-0000-00000000000a', 'email'), ('a6000000-0000-0000-0000-00000000000a', 'discord'),

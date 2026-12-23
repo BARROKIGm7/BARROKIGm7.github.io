@@ -2,7 +2,7 @@
 -- Tests de la migration 0010 : date de confirmation des 18 ans. À lancer après toutes les migrations.
 
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
-begin perform set_config('request.jwt.claim.sub', p::text, true); execute 'set local role authenticated'; end $$;
+begin perform set_config('request.jwt.claim.sub', p::text, true), set_config('request.jwt.claim.aal', 'aal2', true); execute 'set local role authenticated'; end $$;
 create or replace function pg_temp.as_anon() returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', '', true); execute 'set local role anon'; end $$;
 create or replace function pg_temp.expect_error(sql text, label text) returns void language plpgsql as $$
@@ -14,10 +14,10 @@ create or replace function pg_temp.check(cond boolean, label text) returns void 
 begin if cond then raise notice 'OK  %', label; else raise exception 'ECHEC: %', label; end if; end $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
- ('aa000000-0000-0000-0000-00000000000a','oui@test.local','{"username":"majeur_oui","policy_version":"2026-12-22","adult":true}'),
- ('ba000000-0000-0000-0000-00000000000b','ancien@test.local','{"username":"membre_ancien","policy_version":"2026-12-22"}'),
- ('ca000000-0000-0000-0000-00000000000c','non@test.local','{"username":"case_vide","policy_version":"2026-12-22","adult":false}'),
- ('da000000-0000-0000-0000-00000000000d','texte@test.local','{"username":"case_texte","policy_version":"2026-12-22","adult":"true"}'),
+ ('aa000000-0000-0000-0000-00000000000a','oui@test.local','{"username":"majeur_oui","policy_version":"2026-12-23","adult":true}'),
+ ('ba000000-0000-0000-0000-00000000000b','ancien@test.local','{"username":"membre_ancien","policy_version":"2026-12-23"}'),
+ ('ca000000-0000-0000-0000-00000000000c','non@test.local','{"username":"case_vide","policy_version":"2026-12-23","adult":false}'),
+ ('da000000-0000-0000-0000-00000000000d','texte@test.local','{"username":"case_texte","policy_version":"2026-12-23","adult":"true"}'),
  ('ea000000-0000-0000-0000-00000000000e','discord@test.local','{"full_name":"Par Discord"}');
 select pg_temp.check((select adult_confirmed_at is not null and policy_accepted_at is not null from public.profiles where username = 'majeur_oui'), 'inscription, case cochée : date enregistrée');
 select pg_temp.check((select count(*) = 4 from public.profiles where id::text ~ '^[bcde]a0' and adult_confirmed_at is null), 'case absente, fausse ou mal formée, et Discord : rien n''est inventé');

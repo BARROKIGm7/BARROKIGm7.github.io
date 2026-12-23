@@ -2,7 +2,7 @@
 -- Tests de la migration 0009 : pseudos « modo », mention et statut des échos. À lancer après toutes les migrations.
 
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
-begin perform set_config('request.jwt.claim.sub', p::text, true); execute 'set local role authenticated'; end $$;
+begin perform set_config('request.jwt.claim.sub', p::text, true), set_config('request.jwt.claim.aal', 'aal2', true); execute 'set local role authenticated'; end $$;
 create or replace function pg_temp.as_anon() returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', '', true); execute 'set local role anon'; end $$;
 create or replace function pg_temp.expect_error(sql text, label text) returns void language plpgsql as $$
@@ -28,8 +28,8 @@ end $$;
 select pg_temp.check(not coalesce(public._is_reserved_username(null), false) and not public._is_reserved_username(''), 'pseudo vide : pas « réservé », le format le refuse');
 
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a9000000-0000-0000-0000-00000000000a','modou@test.local','{"username":"Modou","policy_version":"2026-12-22"}'),
- ('b9000000-0000-0000-0000-00000000000b','modo@test.local','{"username":"modo1","policy_version":"2026-12-22"}');
+ ('a9000000-0000-0000-0000-00000000000a','modou@test.local','{"username":"Modou","policy_version":"2026-12-23"}'),
+ ('b9000000-0000-0000-0000-00000000000b','modo@test.local','{"username":"modo1","policy_version":"2026-12-23"}');
 select pg_temp.check((select username from public.profiles where id = 'a9000000-0000-0000-0000-00000000000a') = 'Modou', 'inscription de Modou acceptée telle quelle');
 select pg_temp.check((select username from public.profiles where id = 'b9000000-0000-0000-0000-00000000000b') like 'user\_%', 'inscription de modo1 : nom remplacé');
 begin;
@@ -65,9 +65,8 @@ end $$;
 begin;
 select pg_temp.as_user('a9000000-0000-0000-0000-00000000000a');
 select pg_temp.check(not pg_temp.flotte('Une idée de test avec sa mention.'), 'proposé : ne flotte pas');
-update public.echos set statut = 'valide';
+select pg_temp.expect_error($q$ update public.echos set statut = 'valide' $q$, 'un membre ne peut rien valider');
 commit;
-select pg_temp.check((select statut = 'propose' from public.echos where mention = 'inspiré de Livre, Test'), 'un membre ne peut rien valider');
 update public.echos set statut = 'refuse' where mention = 'inspiré de Livre, Test';
 begin;
 select pg_temp.as_user('a9000000-0000-0000-0000-00000000000a');

@@ -2,7 +2,7 @@
 -- Tests du sondage (migration 0005). À lancer après les migrations 0001 à 0005.
 
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
-begin perform set_config('request.jwt.claim.sub', p::text, true); execute 'set local role authenticated'; end $$;
+begin perform set_config('request.jwt.claim.sub', p::text, true), set_config('request.jwt.claim.aal', 'aal2', true); execute 'set local role authenticated'; end $$;
 create or replace function pg_temp.as_anon() returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', '', true); execute 'set local role anon'; end $$;
 create or replace function pg_temp.expect_error(sql text, label text) returns void language plpgsql as $$
@@ -14,9 +14,9 @@ create or replace function pg_temp.check(cond boolean, label text) returns void 
 begin if cond then raise notice 'OK  %', label; else raise exception 'ECHEC: %', label; end if; end $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
- ('a5000000-0000-0000-0000-00000000000a','sondage-admin@test.local','{"username":"sondage_admin","policy_version":"2026-12-22"}'),
- ('b5000000-0000-0000-0000-00000000000b','sondage-un@test.local','{"username":"sondage_un","policy_version":"2026-12-22"}'),
- ('c5000000-0000-0000-0000-00000000000c','sondage-deux@test.local','{"username":"sondage_deux","policy_version":"2026-12-22"}'),
+ ('a5000000-0000-0000-0000-00000000000a','sondage-admin@test.local','{"username":"sondage_admin","policy_version":"2026-12-23"}'),
+ ('b5000000-0000-0000-0000-00000000000b','sondage-un@test.local','{"username":"sondage_un","policy_version":"2026-12-23"}'),
+ ('c5000000-0000-0000-0000-00000000000c','sondage-deux@test.local','{"username":"sondage_deux","policy_version":"2026-12-23"}'),
  ('d5000000-0000-0000-0000-00000000000d','sondage-sans@test.local','{"username":"sondage_sans"}');
 update public.profiles set role = 'admin' where username = 'sondage_admin';
 
