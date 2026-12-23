@@ -49,3 +49,19 @@ corrections, traductions. Aucun secret, aucun PDF, aucune réponse d'énigme dan
 - Code : MIT (`LICENSE`). Textes originaux de WAPPπY : CC BY-SA 4.0 (proposé).
 - Les œuvres citées restent la propriété de leurs auteurs (résumés et courtes citations uniquement).
 - Structure inspirée de cod3xdecode.github.io — merci au collègue qui l'a créé.
+
+## Admin : l'observatoire
+
+`admin.html` demande le rôle admin et un code à 6 chiffres (TOTP). C'est la base qui vérifie les deux, à chaque appel.
+Ajoute un second appareil dans Réglages : c'est la vraie solution si tu perds ton téléphone.
+
+**Téléphone perdu, et pas de second appareil** : dans Supabase, SQL Editor, retire l'ancien appareil, puis rouvre
+`admin.html` pour en relier un nouveau. Remplace `ton_pseudo` :
+
+```sql
+delete from auth.mfa_factors
+ where user_id = (select id from public.profiles where lower(username) = 'ton_pseudo');
+```
+
+Si `pg_cron` n'est pas disponible, l'effacement du journal se fait à chaque connexion d'un membre. Une tâche n8n peut
+aussi le lancer chaque nuit, avec un accès direct à la base : `select public._purge_logs();`.

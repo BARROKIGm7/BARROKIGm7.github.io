@@ -12,8 +12,8 @@ Pages, comptes et règles d'accès dans Supabase.
 | Étape | État |
 |---|---|
 | 1 à 3d : socle, comptes, Discord, univers, portail, pilules, hub, Ma page | codées et testées avec un Supabase simulé ; essais réels à finir |
-| 4a : maquette de l'admin | faite, **à valider par Eykem** |
-| 4b et 4c : admin réelle | pas commencées |
+| 4a : maquette de l'admin | faite, remplacée par `admin.html` |
+| 4b et 4c : admin réelle | faites en local, **0012 à lancer par Eykem** |
 | 5 : Dork Builder | pas commencée |
 | 6 : mise en ligne | pas commencée ; aucun dépôt distant, rien n'a été poussé |
 | 7 à 12, puis l'espace pirate | pas commencées |
@@ -32,10 +32,10 @@ navigateur ── pages HTML + modules ES (assets/js), sans build
 ```
 | Dossier | Contenu |
 |---|---|
-| `*.html` | accueil, connexion, finaliser, pilules, hub, Ma page, règles, confidentialité, 404, maquette de l'admin |
+| `*.html` | accueil, connexion, finaliser, pilules, hub, Ma page, règles, confidentialité, 404, admin, maquette de l'admin |
 | `assets/js/` | un fichier par page ou par panneau ; logique pure et testée dans `lib/` |
-| `assets/css/` | `base.css` pour tout le site, `admin-maquette.css` |
-| `supabase/migrations/` | 0001 à 0011, à lancer dans l'ordre, une seule fois chacune |
+| `assets/css/` | `base.css` pour tout le site, `admin.css` pour l'observatoire |
+| `supabase/migrations/` | 0001 à 0012, à lancer dans l'ordre, une seule fois chacune |
 | `supabase/checks/` | `sante.sql` : la vraie base est-elle comme prévu ? Lecture seule |
 | `supabase/tests/`, `tests/` | tests SQL ; tests Node et navigateur |
 | `tools/` | serveur local, extraction des échos |
@@ -53,7 +53,7 @@ navigateur ── pages HTML + modules ES (assets/js), sans build
 | Gravité | Problème | Quand |
 |---|---|---|
 | important | l'XP se gagne en inventant des noms d'outils | lancer `0011_outils_connus.sql` |
-| important | l'admin ne demande pas encore de second code | étape 4b, avant d'utiliser l'admin |
+| important | l'admin ne demande pas encore de second code | fait : lancer `0012_observatoire.sql` |
 | important | l'adresse email de l'auteur est dans l'historique git | avant le premier push |
 | important | imports non versionnés : risque de mélanger deux versions | avant la mise en ligne |
 | mineur | Guide et « ? » absents de l'accueil, de la connexion et des pilules | demande 77 |
@@ -85,7 +85,7 @@ séparées ; rien ne flotte sans la validation d'Eykem.
 Rien de tout cela n'est fait.
 
 **Avant de pousser**
-- [ ] Migrations lancées jusqu'à 0011, puis `sante.sql` sans MANQUE.
+- [ ] Migrations lancées jusqu'à 0012, puis `sante.sql` sans MANQUE.
 - [ ] Version finale des règles relue ; si elle change, nouvelle version dans la base **et** dans `config.js`.
 - [ ] Imports versionnés (demande 86) : GitHub Pages garde les fichiers en cache quelques minutes.
 - [ ] Adresse email de l'auteur git décidée.
@@ -97,13 +97,13 @@ Rien de tout cela n'est fait.
 - [ ] « Confirm email » réactivé, avec un vrai envoi d'emails (SMTP) : sans lui, très peu d'emails partent.
 - [ ] Site URL `https://barrokigm7.github.io` et Redirect URL `https://barrokigm7.github.io/**`.
 - [ ] Limites d'inscription et de connexion relues ; CAPTCHA si besoin.
-- [ ] Double authentification de l'admin (étape 4b) avant toute admin en ligne.
+- [ ] Double authentification activée dans `admin.html`, avec un second appareil.
 - [ ] Comptes de test supprimés, par Eykem.
 
 **Dans GitHub**
 - [ ] Pages : branche `main`, dossier racine ; HTTPS forcé.
 - [ ] « Private vulnerability reporting » activé : `security.txt` et les règles y renvoient.
-- [ ] Admin non indexée : `noindex` sur ses pages, et `/admin/` retiré de `robots.txt` pour qu'il soit lu.
+- [x] Admin non indexée : `noindex`, et `/admin/` retiré de `robots.txt`.
 
 **Après**
 - [ ] Une adresse fausse montre bien la page 404.
@@ -111,5 +111,5 @@ Rien de tout cela n'est fait.
 - [ ] Aucune erreur dans la console.
 
 ## Prochaine action
-Eykem lance `supabase/migrations/0011_outils_connus.sql`, puis `supabase/checks/sante.sql`, et valide la maquette de
-l'admin. Ensuite : étape 4b, la double authentification.
+Eykem lance `0011_outils_connus.sql`, `0012_observatoire.sql`, puis `supabase/checks/sante.sql` (331 lignes OK), se donne
+le rôle admin et active son code dans `admin.html`. Ensuite : étape 5, La Machine.
