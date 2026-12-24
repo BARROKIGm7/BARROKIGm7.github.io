@@ -62,8 +62,8 @@ navigateur ── pages HTML + modules ES (assets/js), sans build
 
 ## Décisions prises
 Voir la fin de [CLAUDE.md](../CLAUDE.md). Les plus structurantes : Supabase plutôt qu'un serveur ; la sécurité dans la
-base ; pilule rouge sans retour ; pas de recherche sur une personne ; ROOT et les niveaux 0 à 12 sont deux échelles
-séparées ; rien ne flotte sans la validation d'Eykem.
+base ; pilule rouge sans retour ; pas de recherche sur une personne ; ROOT et les niveaux 0 à 12 sont reliés
+(24/12, voir docs/NIVEAUX.md) ; rien ne flotte sans la validation d'Eykem.
 
 ## Décisions qui reviennent à Eykem
 | Sujet | Recommandation |
@@ -71,7 +71,7 @@ séparées ; rien ne flotte sans la validation d'Eykem.
 | **Niveaux 0 à 12** : noms et passages | garder l'XP pour cette échelle, avec des paliers qui montent doucement ; les six titres actuels restent les premiers |
 | **7 niveaux par étape de ROOT** | les faire passer par des actions (lire, vérifier, construire), pas par l'XP : sinon les deux échelles diraient la même chose |
 | **Ce qui ouvre les personnages** (1, 3, 5) | l'échelle 0 à 12 : rien ne change pour les membres |
-| **Niveau 7 des butins** | le rattacher au niveau 7 de l'échelle 0 à 12, plus le badge « Vérifié » |
+| **Niveau 7 des butins** | décidé le 25/12 : niveau 7 et compte confirmé. L'ancienne exigence du badge « Vérifié » est **remplacée le 25/12** ; « droit de créer » donné par l'admin pendant le test |
 | **Sland et l'autre dimension** | l'ouvrir quand les six étapes de ROOT sont finies ; condition et texte donnés par la base |
 | **Base ou Polygon** | Base Sepolia pour l'essai ; frais et outils à comparer de nouveau avant de choisir. Aucun argent réel sans avis d'un juriste |
 | **Maquette de l'admin**, sombre ou clair | valider, et rester en sombre : l'univers en fond est sombre |

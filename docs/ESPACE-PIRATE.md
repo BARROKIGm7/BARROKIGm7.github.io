@@ -9,6 +9,15 @@ d'un butin, page des niveaux, Ma page…).
 Avant chaque étape de l'espace pirate : relire ce fichier **et** les captures. À la fin : comparer chaque
 écran côte à côte avec sa capture (demande 78).
 
+**Décisions du 24 décembre 2026 (Eykem)**, qui passent avant le reste de ce fichier :
+- un butin affiche une **cote de popularité** en points, jamais un prix ; là où les fiches ci-dessous disent
+  « prix », « valeur » ou « acheté 0,02 ETH », lire « cote » jusqu'à la phase P6 (détail en partie 9) ;
+- « Personnes à suivre » s'appelle **« Pirates à suivre »** ;
+- le plan est en sept phases, P1 à P7 (partie 9). Maquette : `pirate-maquette.html`, en attente de validation.
+
+> **Ajout du 24 décembre 2026** : ROOT et les niveaux sont reliés, et Certifié devient possible au niveau 10.
+> En cas de différence avec le §9.5, docs/NIVEAUX.md l'emporte.
+
 ## 1. Les captures
 43 images dans `private/inspiration/` (ignoré par git, **jamais commitées ni publiées**).
 Référence courte : `27(4)` = le fichier dont le nom finit par `13.58.27 (4).jpeg`.
@@ -307,3 +316,225 @@ gardent leur propre présentation.
 - **Icônes** : Explorer en boussole et Recherche en longue-vue, ou Explorer en longue-vue et Recherche en
   loupe.
 - **Avis d'un juriste** : obligatoire avant le réseau principal (demande 76).
+
+## 9. Le plan en sept phases (24 décembre 2026)
+Rien n'est construit avant « Je valide la maquette pirate ». Ordre fixé par l'Ajout 4 : **P1**, puis **données des membres
+et accord** (§10.2 et §10.3), puis **butins** (P4, avancé). **[À VALIDER]** = règle proposée, pas encore décidée.
+
+| Phase | Contenu | Dépend de |
+|---|---|---|
+| **P1** | liste Pirates, page publique, « Signaler la photo », recherche Ctrl+K et « / » | migrations 0011 et 0012 lancées |
+| **P2** | amis, abonnements, en ligne, discussion, avertissements, connexions dans l'observatoire | P1, nouvelle version des règles |
+| **P3** | instants de 24 h ; quiz facultatifs et correspondances (§11) | P2 |
+| **P4** | registre des butins, validation par l'admin, cote de popularité | P1 et données des membres ; « droit de créer » pendant le test, niveau 7 ensuite |
+| **P5** | missions tirées des sources validées | étapes 7 à 10 |
+| **P6** | portefeuille et NFT, sur réseau de test seulement | P4 |
+| **P7** | argent réel | avis écrit d'un juriste **et** validation d'Eykem |
+
+### 9.1 Butins et registre (P4)
+- Un membre de **niveau 7** dépose une image. La **base** vérifie le niveau, calcule le SHA-256, refuse un doublon
+  exact et donne l'identifiant. L'admin valide ou refuse (droits sur l'image, contenu), avec un motif.
+- Le registre est lisible par tous : créations et transferts. Chaque entrée contient l'empreinte de la précédente ;
+  chacun peut recalculer la chaîne dans son navigateur. On voit le créateur et le détenteur.
+- **Remplacé par §10.1** pour les empreintes, le doublon visuel et le droit de créer pendant le test.
+- **Limite 1, l'empreinte** : une fonction SQL ne lit pas un fichier de Storage. L'image passera donc par une fonction
+  qui reçoit ses octets et les hache elle-même. Une empreinte calculée par le navigateur ne prouve rien.
+- **Limite 2, le doublon** : une image recadrée ou réenregistrée a une autre empreinte. Il faut aussi une comparaison
+  visuelle, qui prévient l'admin sans décider.
+- **Limite 3, « pas même l'admin »** : aucun compte du site, admin compris, ne pourra modifier une entrée. Mais le
+  propriétaire du projet Supabase garde un accès SQL total. Pour que toute réécriture **se voie**, la dernière
+  empreinte sera publiée hors de la base (dépôt public, puis réseau de test en P6).
+- L'identifiant court reste celui de 3.11 (`#` et 6 caractères de l'empreinte), affiché à côté du pseudo du créateur.
+
+### 9.2 Cote de popularité (P4)
+- Visites uniques réelles : un membre compte une fois par jour et par butin. Aucun hasard, aucun réglage à la main.
+- Formule **[À VALIDER]** : total des visites uniques des 30 derniers jours ; ▲ ou ▼ compare à la même mesure il y a
+  1, 7 ou 30 jours.
+- Écartés **[À VALIDER]** : comptes de moins de 7 jours, visites du créateur et du détenteur, rythmes trop réguliers.
+- Affichée en points, avec « ni prix, ni placement ». Qui a visité n'est jamais montré.
+- Un futur prix de vente ne sera fixé que par le vendeur et l'acheteur.
+
+### 9.3 Missions (P5)
+- Questions rédigées pour WAPPπY à partir de sources et de PDF **validés**, relues par l'admin. Une théorie est posée
+  avec son Décodage. Pas de page de livre copiée.
+- Réponses hachées et XP donnée par la base, une seule fois, comme les énigmes.
+
+### 9.4 Social (P2, P3)
+- **Amis** : demande acceptée des deux côtés. **Suivre** reste à sens unique et n'ouvre pas la discussion.
+- **En ligne** : entre amis seulement, désactivable. Le couper cache aussi les autres **[À VALIDER]**.
+- **Discussion** : bloquer et signaler sur chaque message. Les messages ne sont pas chiffrés de bout en bout, et le
+  site le dit. L'admin ne lit que les messages signalés. Conservation de 12 mois **[À VALIDER]**.
+- **Instants** : effacés après 24 h ; un instant signalé est gardé jusqu'à la décision **[À VALIDER]**.
+- **Distance** : même ville, même pays, loin. Coupée par défaut, visible seulement si les deux l'activent, jamais de GPS.
+  Ville et pays choisis par le membre dans une liste, rien n'est déduit de l'appareil **[À VALIDER]**.
+
+### 9.5 Règles du pirate et discipline (P2)
+- Code de conduite : POLICY.md §2, §3, §4 et §10.
+- Sanctions : avertissement, suspension avec motif, suppression ; contestation par le contact des règles. La suspension
+  avec motif existe (0012) ; l'avertissement est à créer.
+- **[À VALIDER]** : un avertissement compte 90 jours ; 30 jours pour contester ; réponse sous 14 jours.
+- « Certifié » devient possible au niveau 10 ; « Vérifié » se demande et n'est exigé pour aucun niveau (NIVEAUX.md).
+- **[À VALIDER]** : au niveau 6, brouillons de butins sans publication.
+- L'observatoire montre signalements, alertes, butins à valider, connexions et décisions. Rien n'est automatique.
+
+### 9.6 Connexions dans l'observatoire (P2)
+- Type d'appareil, système et navigateur : lus dans le navigateur, donc falsifiables. Jamais la version exacte ni une
+  empreinte d'appareil.
+- Pays : déduit par la base à la connexion ; l'adresse IP n'est écrite dans aucune table de WAPPπY (Supabase, lui, la garde : §10.2). La base sait lire les en-têtes d'une
+  requête (documentation Supabase, « Securing your API »). **Non vérifié** : que l'en-tête du pays arrive jusqu'à elle.
+  À essayer sur le projet avant de coder ; sinon, « inconnu ».
+- Un VPN fausse le pays : il aide la sécurité, mais ne suffit pas à dire où une vente est permise (P7, juriste).
+- Gardé 12 mois, comme les connexions du journal. Avant de commencer : POLICY.md, regles.html et confidentialite.html
+  mis à jour, avec une nouvelle version acceptée par tous.
+
+### 9.7 À trancher par Eykem pour P1
+- **La pilule dans Pirates** : les règles acceptées citent pseudo, badge, niveau, personnage, bio, « À propos » et photo,
+  mais **pas la pilule**. La montrer demande de compléter les règles, avec une nouvelle version à accepter.
+- **Deux barres en bas du téléphone** : proposé, la barre pirate remplace celle du site dans cet espace, et le menu de
+  l'avatar mène au Hub, à Ma page, aux Galaxies et aux Règles.
+- **Icônes** : proposé, Explorer en boussole et Recherche en longue-vue.
+
+## 10. Ajout 4 : butins, données des membres, accord (plan et maquette)
+Écrans de la maquette : `#publier`, `#mes-butins`, `#butin`, `#accord`, `#mes-donnees`, et les onglets Connexions, Droits, Pays et
+En ligne de `#observatoire`. **POLICY.md, regles.html et confidentialite.html** n'ont reçu que la correction sur l'adresse IP : ils décrivent
+ce que le site fait aujourd'hui, et leur version doit changer en même temps que la base. Le texte prêt est en §10.3.
+
+### 10.1 Butins (P4, avancé)
+- **Droit de créer** : donné par l'admin pendant le test, avec motif et journal. Le niveau 7 prendra le relais.
+- **Image** : PNG, JPEG ou WebP, 512 px au moins, réencodée en WebP dans le navigateur. Bucket privé `butins`, WebP
+  seulement, 5 Mo au plus, liens signés. Un navigateur qui ne sait pas créer de WebP reçoit un message clair.
+- **Empreintes du fichier stocké** : SHA-256 et empreinte visuelle de 64 bits (9 × 8 zones, chaque bit compare deux
+  voisines). La base refuse un SHA-256 connu, et une empreinte visuelle trop proche.
+- **Seuil : 10 bits différents ou moins, sur 64** **[À VALIDER]**. L'empreinte fait bien 64 bits, soit environ 1,8 × 10¹⁹
+  valeurs ; 10 est le nombre de bits qui peuvent changer. Une copie recompressée ou un peu retouchée change quelques bits ;
+  deux empreintes tirées au hasard diffèrent de 32 bits en moyenne et n'ont qu'environ une chance sur cent millions d'être à
+  10 ou moins. Les vraies images ne sont pas du hasard : le seuil sera mesuré sur de vrais butins avant P4.
+- **Ce que l'empreinte visuelle rate** : une image retournée, tournée ou très recadrée. Elle peut aussi confondre deux dessins
+  très simples. La validation humaine reste donc nécessaire.
+- **À la validation**, le navigateur de l'admin recalcule tout. SHA-256 : égalité stricte. Empreinte visuelle : **2 bits
+  d'écart tolérés** **[À VALIDER]**, car deux navigateurs peuvent décoder une image avec une infime différence.
+- **Registre** : ajout seulement, avec un déclencheur contre toute modification ou suppression. Aujourd'hui création et validation ;
+  transfert et publication prévus. Hébergé par nous, **pas décentralisé** : voir [CHAINE-BUTINS.md](CHAINE-BUTINS.md).
+- **Suppression d'un compte** : le registre ne pouvant pas changer, il ne doit contenir qu'un **numéro tiré au hasard**.
+  Le lien entre ce numéro et le compte est dans une autre table, effacée avec le compte.
+- **Cote** : calculée une fois par jour ; un membre compte une fois par jour ; ni le créateur, ni l'admin, ni les comptes de
+  moins de 7 jours. La base garde qui a visité seulement le temps du calcul, puis le total.
+
+### 10.2 Connexions et pays (P2)
+- Enregistré : compte, date, type d'appareil, système, navigateur, langue, fuseau, pays, et le site d'origine à la première
+  arrivée (gardé dans l'onglet jusqu'à l'accord, puis envoyé). Effacé après 12 mois.
+- **Le pays : à vérifier avant de coder.** La documentation de Supabase lit la première adresse de `x-forwarded-for`. Or un
+  navigateur peut écrire lui-même cette première valeur, et les suivantes sont ajoutées derrière. Il ne faut donc pas s'y fier.
+  La documentation de Cloudflare ne dit pas si un `cf-ipcountry` envoyé par le navigateur est remplacé.
+- **L'essai, avec un compte de test** : une fonction temporaire, réservée à ce compte, rend les **noms** des en-têtes reçus et
+  `cf-ipcountry`. On l'appelle normalement, puis avec de faux `cf-ipcountry` et `x-forwarded-for`. Si la fausse valeur passe,
+  l'en-tête est rejeté. Le SQL sera montré à Eykem, qui le lance, puis la fonction est supprimée.
+- **Si aucun en-tête n'est fiable** : arrêt, puis choix d'Eykem. Solution probable : le pays déclaré par le membre.
+- **Adresse IP : ce qui est vraiment gardé** (documentation Supabase, lue le 25/12)
+
+| Où | Contient l'IP ? | Combien de temps |
+|---|---|---|
+| Tables de WAPPπY | non | — |
+| `auth.sessions`, **dans notre base**, gérée par Supabase | oui, colonne `ip` | jusqu'à la déconnexion. **Sans limite** sinon : limiter la durée d'une session demande l'offre Pro |
+| `auth.audit_log_entries`, si l'option est active | pour certaines actions seulement (double authentification, liaison d'un compte, codes de secours) ; vide pour la plupart des connexions | durée non documentée : à lire dans notre base |
+| Journaux Supabase, hors de la base | oui, possible | dépend de l'offre : **à lire dans le tableau de bord** |
+
+  On ne peut donc pas écrire « notre base n'enregistre jamais votre adresse IP » : `auth` en fait partie. POLICY.md,
+  regles.html et confidentialite.html sont corrigés. La phrase sur le pays s'ajoutera en P2 : rien ne le déduit aujourd'hui.
+- **À lire par Eykem** (SQL Editor, lecture seule, aucun nom ni IP affichés) :
+
+```sql
+select 'sessions' as quoi, count(*) as lignes, count(ip) as avec_ip, min(created_at) as plus_ancienne from auth.sessions
+union all
+select 'journal', count(*), count(nullif(ip_address, '')), min(created_at) from auth.audit_log_entries;
+```
+
+  Puis Authentication → Audit Logs : l'option « Write audit logs to the database » est-elle active ?
+- **Purge possible, proposée et non lancée** : (1) couper cette option, Supabase garde alors son journal hors de la base ;
+  (2) effacer du journal en base ce qui a plus de 90 jours ; (3) effacer les sessions sans activité depuis 90 jours, ce qui
+  **déconnecte** ces membres. Les droits nécessaires sur `auth` sont à vérifier ; le SQL sera montré avant.
+- **Restrictions par pays** : l'admin autorise ou bloque une fonction, avec un motif lu par le membre. Le pays « inconnu » a
+  ses propres réglages. Chaque décision et chaque consultation sont journalisées, avec double authentification.
+
+### 10.3 Le nouvel accord (P2)
+Rien de nouveau n'est collecté avant l'accord. Nouvelle version des règles, proposée à la connexion suivante. Texte prêt pour
+POLICY.md et confidentialite.html :
+
+| Donnée | Pourquoi | Combien de temps | Qui la voit |
+|---|---|---|---|
+| Date et heure de connexion | sécurité de ton compte | 12 mois | toi, l'admin |
+| Type d'appareil, système, navigateur | repérer une connexion qui n'est pas la tienne | 12 mois | toi, l'admin |
+| Langue et fuseau horaire | repérer une connexion inhabituelle | 12 mois | toi, l'admin |
+| Pays (indicatif, un VPN le change) | appliquer les règles de ton pays | 12 mois | toi, l'admin |
+| Site d'où tu viens, à ta première arrivée | savoir comment WAPPπY est trouvé | 12 mois | toi, l'admin |
+| Ville approximative, si tu l'actives | proximité entre amis | jusqu'à ce que tu la coupes | toi ; tes amis voient « même ville » |
+
+> **Adresse IP, texte de P2** : « WAPPπY n'écrit ton adresse IP dans aucune de ses tables. Elle sert seulement, au moment de la
+> connexion, à déduire ton pays. Supabase, notre service d'authentification, la garde de son côté avec ta session et dans son
+> journal, pour la sécurité de ton compte. »
+
+**Droit applicable, à vérifier par un juriste** : au Burkina Faso, loi n° 037-2026/ALP, promulguée le 22 septembre 2026, qui
+abroge la loi n° 001-2021/AN ; autorité : ARCOD. Pour les membres en Europe : RGPD. POLICY.md §3 cite encore la CIL. Trois
+réserves : ces numéros viennent de la presse et de sites spécialisés, pas du Journal officiel ; selon l'un d'eux, la CIL reste
+compétente jusqu'à l'installation de l'ARCOD ; un délai de mise en conformité de six mois est mentionné.
+
+« Mes données » : ses connexions, téléchargement, demande de suppression.
+
+### 10.4 En ligne et proximité
+L'admin voit « en ligne », « vu il y a… » et le pays, jamais la distance entre deux membres. Côté membres : avec les amis (P2),
+et un mode invisible. Proximité : les deux l'activent, « même ville », « même pays » ou « loin ».
+
+### 10.5 Certification et paiement (plan)
+Bouton « Demander la certification » : l'admin répond avec un motif visible. Des paiements seulement en P7. Un paiement pourra
+aider à vérifier une identité, **jamais** acheter un niveau, de l'XP ou un badge.
+
+## 11. Ajout 5 : quiz et correspondances (P3, plan et maquette)
+Écrans : `#quiz`, la section du hub dans `#root`, l'onglet Quiz de `#observatoire`. Il remplace l'idée de quiz de l'Ajout 4.
+- **Facultatif** : une planche à part, sans rappel, ni XP, ni butin. Chaque question peut être passée.
+- **Trois réglages par réponse** : tout le monde, mes amis, personne (par défaut). « Effacer mes réponses » supprime tout.
+- **Jamais** : santé, religion, politique, vie sexuelle, origine ethnique, syndicat. L'admin est seul à écrire les questions.
+- **L'arbre vit dans des tables** : `quiz_domains` (avec un parent, donc sans limite de profondeur), `quiz_questions`,
+  `quiz_choices`, `quiz_answers`. L'admin ajoute, range et désactive sans nouveau déploiement.
+- **Deux sortes de questions** : profil (affinités) et connaissance (score privé, sans classement ni temps limité, avec une source
+  validée). La bonne réponse reste dans la base.
+- **Correspondances** : calculées par la base, seulement entre membres qui ont répondu et accepté. Un membre bloqué n'apparaît
+  jamais. La base rend le pourcentage et les points communs, jamais une réponse.
+- **Éviter les déductions** : avec une seule réponse comparable, 100 % révélerait la réponse. Il en faut **trois au moins**
+  **[À VALIDER]**. Une réponse « personne » ne compte ni dans le pourcentage, ni dans le total.
+- **Conséquence à connaître** : tout étant caché par défaut, un membre qui ne change aucun réglage n'aura aucune
+  correspondance. L'écran le dit.
+- **À trancher** : « pays » vient de l'Ajout 4, pas du quiz ; « pilule » n'est montrée que si le membre la rend visible.
+
+## 12. Ajouts 6 à 10
+- **Ajout 6** : [CHAINE-BUTINS.md](CHAINE-BUTINS.md). Base Sepolia recommandé, racine publiée à la main par Eykem.
+- **Ajout 7** (P2) : [FICHIERS-PARTAGES.md](FICHIERS-PARTAGES.md). Liste blanche, type vérifié par le serveur, bucket privé, une
+  seule carte partout, entre amis d'abord. Vidéo à remettre à plus tard : l'offre gratuite n'a que 1 Go.
+- **Ajout 8** : [NIVEAUX.md](NIVEAUX.md), parties 3 et 7.
+- **Ajout 9** : [SONS-ET-NOTIFICATIONS.md](SONS-ET-NOTIFICATIONS.md). Sons coupés par défaut, fabriqués sans fichier.
+- **Ajout 10** : [IDEES-BIG-BANG.md](IDEES-BIG-BANG.md), « Dix propositions du 24/12 ».
+
+## 13. Durée des sessions (Correctif B, à régler par Eykem)
+Aujourd'hui, une session dure jusqu'à la déconnexion. **Proposition [À VALIDER]** :
+
+| Qui | Durée maximale | Sans activité |
+|---|---|---|
+| Membre | **30 jours**, puis reconnexion | 14 jours |
+| Admin | **12 heures**, comme le code TOTP | 1 heure |
+
+Trente jours évitent de redemander le mot de passe trop souvent sur un téléphone, et limitent la durée d'une session volée.
+
+**Dans le tableau de bord** : Authentication → Sessions, « Time-box user sessions » (720 heures) et « Inactivity timeout »
+(336 heures). Deux limites :
+- ces réglages demandent l'**offre Pro**. Sur l'offre gratuite, ils ne sont pas disponibles ;
+- ils valent pour tout le projet : pas de durée à part pour l'admin.
+
+**Sur l'offre gratuite, recommandé** : une migration en P2, montrée à Eykem avant.
+1. Une tâche quotidienne efface les sessions de plus de 30 jours, ou inactives depuis 14 jours. Elle **efface aussi l'adresse IP**
+   gardée avec elles : c'est la purge du §10.2. Le droit d'effacer dans `auth.sessions` est à vérifier.
+2. Pour l'admin, la base exige déjà un code de moins de 12 heures à chaque action. On ajoute la déconnexion côté page à 12 heures
+   ou après 1 heure sans activité.
+
+Un jeton déjà donné reste valable jusqu'à sa fin (1 heure par défaut). Le membre voit : « Ta session a expiré, reconnecte-toi. »
+Le texte sur l'adresse IP pourra alors dire « 30 jours au plus » pour la session.
+
+Source : [Supabase, sessions](https://supabase.com/docs/guides/auth/sessions).

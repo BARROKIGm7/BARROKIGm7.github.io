@@ -526,14 +526,9 @@ Guidage : le guidage de l'écran est en place (Guide, ?, écran jamais vide).
   d'XP) ou bleu (confort, plus sûr), vérifié côté serveur.
 - Profils de pirate (demande 70) : de nouveaux profils se débloquent avec le niveau et les missions ;
   le refus d'un profil verrouillé reste dans la base.
-- Niveaux et ROOT (demandes 74 et 101) : DEUX ÉCHELLES SÉPARÉES (décision d'Eykem, 23/12/2026) :
-  1. ROOT : 7 étapes de 7 niveaux chacune ;
-  2. les niveaux du membre, de 0 à 12, affichés sous le pseudo.
-  Ne pas calculer l'une à partir de l'autre. Aujourd'hui, l'étape en bleu de ROOT suit encore le niveau
-  du membre (table levels, 0 à 5) : ce lien provisoire est à remplacer à cette étape.
-  AVANT de coder, Eykem écrit : les noms, les règles de passage de chaque échelle, et laquelle ouvre les
-  personnages (niveaux 1, 3 et 5 aujourd'hui) et la création de butins (niveau 7). Ne rien inventer.
-  Ensuite seulement, une migration, montrée à Eykem, qui la lance.
+- Niveaux et ROOT (demandes 74, 101 et 120) : échelles RELIÉES (décision d'Eykem, 24/12/2026, qui remplace
+  « deux échelles séparées »). Suivre docs/NIVEAUX.md une fois validé par Eykem : l'étape de ROOT suit le
+  niveau, 7 épreuves par étape, passage vérifié par la base. Une migration, montrée à Eykem, qui la lance.
 - Terminal de ROOT (demandes 107 et 108) : l'effet existe (assets/js/root-terminal.js), avec des lignes DÉMO.
   Pour les vraies lignes : flux RSS choisis par Eykem dans l'admin (actualité et théories), récupérés par n8n
   ou une Edge Function, stockés en base. Seulement le titre (90 caractères au plus), le nom de la source et un
