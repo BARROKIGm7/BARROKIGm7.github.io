@@ -1,0 +1,187 @@
+// Maquette de l'espace pirate : données inventées, aucune connexion possible, tout au clavier.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CHROME, openPage, startSite } from './helpers/browser.mjs';
+import { ago, chain, change, compact, find, firstBroken, gap, look, match, shortId } from '../assets/js/pirate-maquette/lib.js';
+import { isQuiet } from '../assets/js/pirate-maquette/sons.js';
+import { BUTINS, LEVELS, ROOT, SOUNDS, TITLES, cote, stepOf } from '../assets/js/pirate-maquette/data.js';
+
+const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire'];
+const clean = (text) => text.replace(/[\u202f\u00a0]/g, ' ');
+
+test('nombres, variation et temps', () => {
+  assert.equal(clean(compact(1284)), '1 284');
+  assert.equal(clean(compact(81_500_000)), '81,5 M');
+  assert.deepEqual([change(2.6), change(-1.4), change(0)].map(({ way, text }) => [way, text]), [['up', '▲ +2,6 %'], ['down', '▼ −1,4 %'], ['flat', '= 0 %']]);
+  assert.deepEqual([0, 25, 140, 2900].map(ago), ['maintenant', 'il y a 25 min', 'il y a 2 h', 'il y a 2 j']);
+  assert.deepEqual(BUTINS.map((b) => cote(b)), BUTINS.map((b) => cote(b)), 'cote sans hasard');
+});
+
+test('ROOT suit les niveaux 0 à 12, sept épreuves par étape, exigences qui montent', () => {
+  assert.equal(TITLES.length, 13);
+  assert.deepEqual(TITLES.map((_, n) => stepOf(n)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]);
+  assert.ok(ROOT.slice(0, 6).every(({ trials }) => trials.length === 7));
+  assert.equal(ROOT[6].text, null, 'le texte de Sland reste caché');
+  for (let n = 1; n < 13; n += 1) {
+    assert.ok(LEVELS[n].xp > LEVELS[n - 1].xp && LEVELS[n].days >= LEVELS[n - 1].days, `niveau ${n}`);
+    assert.ok(LEVELS[n].days === 0 || LEVELS[n].xp / 60 <= LEVELS[n].days, `niveau ${n} : atteignable avec 60 XP par jour`);
+  }
+});
+
+test('recherche tolérante aux fautes et aux accents', () => {
+  assert.equal(match('meteo', 'Météo'), 0);
+  assert.equal(match('lira', 'demo_lyra'), 2);
+  assert.equal(match('boussolle', 'Boussole du Néant'), 2);
+  assert.equal(match('l', 'demo_lyra'), -1);
+  assert.equal(match('zzzz', 'demo_lyra'), -1);
+  assert.deepEqual(find('sextan', ['Clé', 'Sextant fantôme'], (x) => x), ['Sextant fantôme']);
+});
+
+test('registre : une entrée réécrite se voit, même si le tricheur refait son empreinte', async () => {
+  const list = await chain([1, 2, 3].map((i) => ({ date: `2027-01-0${i}`, action: 'création', butin: `b${i}`, from: null, to: 'c1' })));
+  assert.equal(await firstBroken(list), 0);
+  assert.equal(await firstBroken(list.map((x, i) => (i === 1 ? { ...x, to: 'c9' } : x))), 2);
+  const [redone] = await chain([{ date: 'x', action: 'création', butin: 'b1', from: null, to: 'c9' }]);
+  assert.equal(await firstBroken([redone, ...list.slice(1)]), 2, 'la suite ne colle plus');
+  assert.match(shortId(list[0].print), /^#[0-9A-F]{6}$/);
+});
+
+test('empreinte visuelle : stable si l’image est éclaircie ou agrandie, différente sinon', () => {
+  const draw = (size, light) => { const p = new Uint8ClampedArray(size * size * 4); for (let i = 0; i < size * size; i += 1) { const [x, y] = [Math.floor(((i % size) / size) * 9), Math.floor((Math.floor(i / size) / size) * 8)]; p.fill(((x * 53 + y * 31) % 97) * 2 + light, i * 4, i * 4 + 4); } return p; };
+  const base = look(draw(144, 0), 144, 144);
+  assert.match(base, /^[0-9a-f]{16}$/);
+  assert.ok(gap(base, look(draw(144, 20), 144, 144)) <= 2, 'éclaircie');
+  assert.ok(gap(base, look(draw(288, 0), 288, 288)) <= 2, 'agrandie');
+  assert.ok(gap(base, look(draw(144, 0).reverse(), 144, 144)) > 10, 'retournée : une autre image pour cette empreinte');
+});
+
+test('sons courts, avec un équivalent visible ; heures calmes à cheval sur minuit', () => {
+  for (const { id, ms, sees } of SOUNDS) { assert.ok(ms <= 200 || ['etape', 'niveau'].includes(id), id); assert.ok(sees.length > 5, id); }
+  assert.deepEqual(['21:59', '22:00', '03:00', '07:00'].map((now) => isQuiet(now, '22:00', '07:00')), [false, true, true, false]);
+  assert.deepEqual(['11:00', '13:00', '14:00'].map((now) => isQuiet(now, '12:00', '14:00')), [false, true, false]);
+});
+
+test('page fermée au réseau, non indexée, sans marque ni prix', () => {
+  const page = readFileSync(new URL('../pirate-maquette.html', import.meta.url), 'utf8');
+  assert.match(page, /connect-src 'none'/);
+  assert.match(page, /noindex/);
+});
+
+test('la maquette dans le navigateur', { skip: !CHROME && 'Chrome ou Chromium absent' }, async (t) => {
+  const site = await startSite(t);
+  // Deux largeurs à la fois : quatre navigateurs de plus fausseraient les tests qui mesurent des durées.
+  for (const pair of [[320, 1280], [390, 768]]) await Promise.all(pair.map((width) => t.test(`${width} px`, async (t) => {
+      const page = await openPage(t);
+      const errors = [];
+      const outside = [];
+      page.on('Runtime.exceptionThrown', ({ exceptionDetails }) => errors.push(exceptionDetails.exception?.description));
+      page.on('Network.requestWillBeSent', ({ request }) => { if (!request.url.startsWith(site) && !/^(data|blob):/.test(request.url)) outside.push(request.url); });
+      await page.send('Runtime.enable');
+      await page.send('Network.enable');
+      await page.send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 700 });
+      if (width === 390) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await page.goto(`${site}/pirate-maquette.html`);
+      await page.waitFor('document.body.dataset.ready === "oui"', 'maquette prête');
+      const is = async (expression, label) => assert.equal(await page.evaluate(expression), true, label);
+      const key = async (name, code = name, modifiers = 0) => { for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: name, code, modifiers, windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowDown: 40, ArrowRight: 39 }[name] ?? name.toUpperCase().charCodeAt(0), ...(type === 'keyDown' && name === 'Enter' ? { text: '\r' } : {}) }); };
+
+      for (const id of SCREENS) {
+        await page.evaluate(`location.hash = '${id}'`);
+        await page.waitFor(`!document.getElementById('${id}').hidden && document.getElementById('titre-${id}') !== null`, id);
+        const tabs = await page.evaluate(`document.querySelectorAll('#${id} [role=tab]').length`);
+        for (let i = 0; i < Math.max(1, tabs); i += 1) {
+          if (tabs) await page.evaluate(`document.querySelectorAll('#${id} [role=tab]')[${i}].click()`);
+          assert.equal(await page.evaluate(`Math.max(innerWidth, document.documentElement.scrollWidth) <= ${width}`), true, `${id} ${i} : débordement`);
+          assert.equal(await page.evaluate(`[...document.querySelectorAll('.px-screen:not([hidden]) :is(button, select, a.button, summary, a.px-row, input[type=text], textarea), .px-bar a, .px-bar button, .px-banner button')].filter((e) => e.checkVisibility() && (e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)).map((e) => e.textContent + e.className).join('|')`), '', `${id} ${i} : cibles de 44 px`);
+          assert.equal(await page.evaluate(`[...document.querySelectorAll('.px-screen:not([hidden]) :is(button, a)')].filter((e) => !(e.textContent.trim() || e.getAttribute('aria-label') || e.querySelector('img[alt]:not([alt=""])'))).length`), 0, `${id} ${i} : tout a un nom`);
+          await is(`document.querySelector('#${id}').textContent.includes('DÉMO') || '${id}' === 'publier'`, `${id} ${i} : marqué DÉMO`);
+          assert.equal(await page.evaluate(`document.querySelector('#${id}').innerText.match(/\\$|€|\\bETH\\b/)`), null, `${id} ${i} : jamais de prix`);
+        }
+      }
+      // Recherche : Ctrl+K, faute de frappe, flèche, Entrée, puis « / » et Échap qui rend le focus.
+      await page.evaluate(`location.hash = 'accueil'`);
+      await page.waitFor(`!document.getElementById('accueil').hidden`, 'accueil');
+      await key('k', 'KeyK', 2);
+      await is(`document.querySelector('#dialog').open && document.activeElement.type === 'search'`, 'Ctrl+K');
+      await page.send('Input.insertText', { text: 'altaire' });
+      await is(`document.querySelector('#dialog .px-row').textContent.includes('demo_altair')`, 'faute de frappe');
+      await key('ArrowDown');
+      await is(`document.activeElement.matches('#dialog a.px-row')`, 'flèche');
+      await key('Enter');
+      await page.waitFor(`location.hash === '#pirate' && document.querySelector('#pirate').textContent.includes('demo_altair') && !document.querySelector('#dialog').open`, 'Entrée ouvre');
+      await page.evaluate(`document.querySelector('#open-search').focus()`);
+      await key('/', 'Slash');
+      await is(`document.querySelector('#dialog').open`, 'barre oblique');
+      await key('Escape');
+      await is(`!document.querySelector('#dialog').open && document.activeElement.id === 'open-search'`, 'Échap rend le focus');
+
+      // Registre : intact, puis triche détectée.
+      await page.evaluate(`location.hash = 'butin'`);
+      await page.waitFor(`!document.getElementById('butin').hidden`, 'butin');
+      const press = (text) => page.evaluate(`[...document.querySelectorAll('.px-screen:not([hidden]) button, #dialog button')].find((b) => b.textContent.trim() === ${JSON.stringify(text)} && b.checkVisibility()).click()`);
+      await press('Vérifier la chaîne');
+      await page.waitFor(`/chaîne est intacte/.test(document.querySelector('#butin').textContent)`, 'intacte');
+      await press('Simuler une triche');
+      await page.waitFor(`/Chaîne cassée/.test(document.querySelector('#butin').textContent)`, 'triche vue');
+
+      // Dépôt : refusé sans le droit, copie refusée, case des droits exigée, puis visible dans « Mes butins ».
+      await page.evaluate(`location.hash = 'publier'`);
+      await page.waitFor(`document.querySelector('#publier [aria-disabled=true]') !== null`, 'grisé sans le droit');
+      await press('avec le droit de créer');
+      await press('Essayer un doublon');
+      await page.waitFor(`/déjà au registre/.test(document.querySelector('#publier [role=alert]').textContent)`, 'copie refusée');
+      await press('Image d’exemple');
+      await page.waitFor(`/#[0-9A-F]{6} · identifiant court/.test(document.querySelector('#publier').textContent)`, 'empreinte');
+      await page.evaluate(`(() => { document.querySelector('#butin-nom').value = 'Essai'; })()`);
+      await press('Envoyer à la validation (démo)');
+      await is(`/tu en as les droits/.test(document.querySelector('#publier [role=alert]').textContent)`, 'droits exigés');
+      await page.evaluate(`document.querySelector('#butin-droits').click()`);
+      await press('Envoyer à la validation (démo)');
+      await page.waitFor(`/Essai.*En attente/.test(document.querySelector('#mes-butins').textContent)`, 'en attente dans Mes butins');
+      await is(`/Motif : Image prise/.test(document.querySelector('#mes-butins').textContent)`, 'motif du refus visible');
+
+      // Quiz : une réponse cachée ne compte jamais ; seuls les membres d'accord et non bloqués apparaissent.
+      await page.evaluate(`location.hash = 'root'`);
+      await page.waitFor(`!document.getElementById('root').hidden`, 'hub');
+      await is(`!document.querySelector('#correspondances')`, 'pas de section sans réponse');
+      await page.evaluate(`location.hash = 'quiz'`);
+      await page.waitFor(`!document.getElementById('quiz').hidden`, 'quiz');
+      const answer = (id, value, who) => page.evaluate(`(() => { document.querySelectorAll('#quiz input[name=${id}]')[${value}].click(); const s = document.querySelector('#qui-${id}'); s.value = '${who}'; s.dispatchEvent(new Event('change')); })()`);
+      await is(`document.querySelector('#qui-age').value === 'personne'`, 'caché par défaut');
+      for (const [id, value, who] of [['age', 1, 'personne'], ['ville', 0, 'tous'], ['langue', 0, 'tous'], ['rythme', 1, 'tous']]) await answer(id, value, who);
+      await page.evaluate(`document.querySelectorAll('#quiz [role=tab]')[2].click(); document.querySelector('#quiz input[type=checkbox]').click(); location.hash = 'root'`);
+      await page.waitFor(`!!document.querySelector('#correspondances')`, 'section présente');
+      const matched = await page.evaluate(`document.querySelector('[aria-labelledby=correspondances]').textContent`);
+      assert.match(matched, /demo_lyra.*même ville, même langue, même rythme.*100 %/);
+      assert.doesNotMatch(matched, /demo_nova|demo_cassio|âge|Ouagadougou/, 'ni refus, ni bloqué, ni réponse cachée');
+      await press('Me retirer des comparaisons');
+      await is(`!document.querySelector('[aria-labelledby=correspondances]').textContent.includes('demo_lyra')`, 'retiré');
+
+      // Cloche et sons : coupés au départ, tout marquer comme lu, l'interrupteur se voit.
+      await is(`document.querySelector('#sound').getAttribute('aria-pressed') === 'false'`, 'sons coupés au départ');
+      await page.evaluate(`location.hash = 'notifications'`);
+      await page.waitFor(`!document.getElementById('notifications').hidden`, 'cloche');
+      await press('Simuler une arrivée');
+      await is(`/4 messages de demo_lyra/.test(document.querySelector('#notifications').textContent)`, 'fil regroupé');
+      await press('Tout marquer comme lu');
+      await is(`document.querySelector('#bell').getAttribute('aria-label') === 'Notifications : 0 non lue'`, 'tout lu');
+
+      // Accord : rien sans la case.
+      await page.evaluate(`location.hash = 'accord'`);
+      await page.waitFor(`!document.getElementById('accord').hidden`, 'accord');
+      await press('Accepter et continuer');
+      await is(`location.hash === '#accord' && document.activeElement.id === 'accord' && /Coche la case/.test(document.querySelector('#accord [role=alert]').textContent)`, 'accord exigé');
+
+      // Discipline : motif obligatoire, décision au journal.
+      await page.evaluate(`location.hash = 'observatoire'`);
+      await page.waitFor(`!document.getElementById('observatoire').hidden`, 'observatoire');
+      await press('Avertir');
+      await page.evaluate(`document.querySelector('#dialog .button.primary').click()`);
+      await is(`document.querySelector('#dialog').open && document.activeElement.id === 'motif'`, 'motif exigé');
+      await page.evaluate(`(() => { document.querySelector('#motif').value = 'Essai de motif'; document.querySelector('#dialog .button.primary').click(); document.querySelectorAll('#observatoire [role=tab]')[4].click(); })()`);
+      await is(`document.querySelector('#observatoire').textContent.includes('avertir · demo_cassio · « Essai de motif »')`, 'journalisé');
+      assert.deepEqual(errors, []);
+      assert.deepEqual(outside, []);
+    })));
+});
