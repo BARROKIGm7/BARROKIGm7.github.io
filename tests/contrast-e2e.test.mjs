@@ -100,3 +100,50 @@ test('textes lisibles sur l’univers (pire pixel)', { skip: !CHROME && 'Chrome 
     }
   })));
 });
+
+// Titres de page : plusieurs mondes tirés (graines fixées, donc reproductibles), avec la nébuleuse et le trou noir
+// amenés sous le titre, puis un fond tout blanc, pire que tout monde possible : seul un voile fixe le supporte.
+const SEEDS = [1, 7, 42, 1234, 99_991, 3_000_000_019];
+const behindTitle = (k) => `(() => {
+  const w = fond.world, range = document.createRange(); range.selectNodeContents(document.querySelector('main h1')); const box = range.getBoundingClientRect(); w.sights = []; w.ships = []; w.jump = null;
+  const x = (box.x + box.width / 2 - innerWidth / 2) / innerWidth, y = (box.y + box.height / 2 - innerHeight / 2) / innerHeight;
+  Object.assign(fond.show(${k === 1} ? 'blackhole' : 'nebula'), { x, y, life: 60, born: w.time - 20, ...(${k === 1} ? { size: 0.085 } : {}) });
+  document.querySelector('canvas.galaxy').style.filter = ${k === 2} ? 'brightness(0) invert(1)' : '';   // k = 2 : fond tout blanc
+  scrollTo(0, 0);
+  window.texts = [[box.x, box.y, box.width, box.height, getComputedStyle(document.querySelector('main h1')).color, 'titre', 1]];
+  document.adoptedStyleSheets = [still, clear];
+})(); 0`;
+test('titres de page lisibles sur plusieurs mondes tirés', { skip: !CHROME && 'Chrome ou Chromium absent' }, async (t) => {
+  const site = await startSite(t);
+  await Promise.all([[1280, 800, false], [360, 740, true]].map(([width, height, mobile]) => t.test(`${width} px`, async (t) => {
+    const page = await openPage(t);
+    await mockBackend(page, member({ bio: 'Une bio' }));
+    await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+    await page.send('Page.enable');
+    const worst = [];
+    let script = null;
+    for (const seed of SEEDS) {
+      if (script) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script });
+      ({ result: { identifier: script } } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const real = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = (a) => { real(a); if (a instanceof Uint32Array && a.length === 1) a[0] = ${seed}; return a; }; }` }));
+      for (const path of ['/ma-page.html', '/hub.html']) {
+        await enter(page, site, path, seen);
+        await page.evaluate(`import('/assets/js/fond.js').then(({ fond }) => { window.fond = fond; window.clear = new CSSStyleSheet(); window.still = new CSSStyleSheet();
+          still.replaceSync('*, *::before, *::after { transition: none !important }');
+          clear.replaceSync('* { color: transparent !important; text-shadow: none !important; transition: none !important }'); window.prepared = true; }); 0`);
+        await page.waitFor('window.prepared === true', 'fond');
+        assert.equal(await page.evaluate('fond.world.seed'), seed, 'monde choisi par le test');
+        for (const k of [0, 1, 2]) {
+          await page.evaluate(behindTitle(k));
+          await sleep(80);
+          const { result } = await page.send('Page.captureScreenshot', { format: 'png' });
+          await page.evaluate(measure(result.data));
+          await page.waitFor('!!window.ratios', 'mesure');
+          worst.push([JSON.parse(await page.evaluate('window.ratios'))[0][1], path, k === 2 ? 'fond blanc' : `graine ${seed}`]);
+        }
+      }
+    }
+    worst.sort((a, b) => a[0] - b[0]);
+    t.diagnostic(`${SEEDS.length} mondes : pire titre ${worst[0][0].toFixed(1)}:1 (${worst[0][1]}, ${worst[0][2]})`);
+    assert.ok(worst[0][0] >= MIN, JSON.stringify(worst.filter(([ratio]) => ratio < MIN)));
+  })));
+});

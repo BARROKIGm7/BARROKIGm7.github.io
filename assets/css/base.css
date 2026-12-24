@@ -270,7 +270,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   box-shadow: 0 0 28px rgb(var(--accent-rgb) / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 /* Textes posés directement sur l'univers : une petite plaque du même verre, pour rester lisibles. */
-.has-fond .site-header a, .has-fond .site-footer nav, .has-fond .page:not(.glass) > h1, .has-fond .guide,
+.has-fond .site-header a, .has-fond .site-footer nav, .has-fond .page:not(.glass) > h1, .has-fond .page-top h1, .has-fond .guide,
 .has-fond .hub-actions .button, .has-fond .page.hub a.button, .wake-actions, .pill-label, .wake-text:not(:empty) {
   background: var(--glass-tint);
   -webkit-backdrop-filter: var(--glass-filter);
@@ -278,7 +278,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 }
 .has-fond .site-header a { padding: 0 0.6rem; margin-left: -0.6rem; border-radius: 12px; }
 .has-fond .site-footer nav { width: fit-content; max-width: 100%; margin: 0 auto; padding: 0 1.25rem; border-radius: 22px; }
-.has-fond .page:not(.glass) > h1 { width: fit-content; padding: 0.1rem 0.75rem; margin-left: -0.75rem; border-radius: 12px; }
+.has-fond .page:not(.glass) > h1, .has-fond .page-top h1 { width: fit-content; padding: 0.1rem 0.75rem; margin-left: -0.75rem; border-radius: 12px; }
 .wake-text:not(:empty) { padding: 0.75rem 1rem; border-radius: 16px; }
 .pill-label { padding: 0.3rem 0.7rem; border-radius: 12px; }
 .wake-actions { width: fit-content; margin-inline: auto; padding: 0 1.1rem; border-radius: 22px; }

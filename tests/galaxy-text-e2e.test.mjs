@@ -99,8 +99,10 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   await page.evaluate('delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))');
   await changes(paused[0], 'il repart');
 
+  // On attend que la page ait reçu le réglage : 139 ms sur une machine libre, 5,5 s sur un processeur ralenti 20 fois.
+  await page.evaluate(`matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => setTimeout(() => { window.calm = true; }, 100)); 0`);
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await sleep(200);
+  await page.waitFor('window.calm === true', 'réglage reçu');
   const still = await image();
   await page.evaluate('document.querySelector("#galaxies").dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }))');
   await sleep(400);
