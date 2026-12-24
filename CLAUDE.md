@@ -135,7 +135,7 @@ d'Eykem y reçoit une ligne.
 - Pilule : bleue → rouge possible, rouge → bleue impossible.
 - Contenus WAKE_UP et outils de La Machine réservés aux comptes connectés ayant accepté les règles.
 - Le journal enregistre : inscription, connexions, choix de pilule, extraits lus, énigmes, outils ouverts.
-  Pas d'adresse IP stockée par WAPPπY.
+  Aucune adresse IP dans les tables de WAPPπY ; Supabase la garde dans `auth.sessions` (à dire aux membres).
 - Extraits révélés par couches (clic, survol, temps, superposition) selon pilule et niveau.
 - Livres de théories (ex. Jan van Helsing) : Décodage obligatoire ; passages dangereux exclus.
 - Recherche sur des personnes : version « exposition personnelle » uniquement.

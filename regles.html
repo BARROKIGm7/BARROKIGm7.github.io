@@ -71,7 +71,7 @@
       <tr><td>Badge « Vérifié »</td><td>dire que ton compte est confirmé par Discord et que tu as accepté les règles. Calculé à chaque affichage, il ne contrôle pas ton identité</td></tr>
     </table></div>
     <ul>
-      <li>WAPPπY n'enregistre <strong>pas ton adresse IP</strong> dans sa base. Les hébergeurs techniques (GitHub Pages pour le site, Supabase pour les comptes et la base, en région Europe) peuvent tenir leurs propres journaux techniques, selon leurs politiques de confidentialité.</li>
+      <li><strong>Adresse IP</strong> : WAPPπY n'écrit ton adresse IP dans <strong>aucune de ses propres tables</strong>, et l'admin ne la voit pas dans l'observatoire. Mais le service d'authentification que nous utilisons, Supabase, la garde dans la partie de la base qu'il gère : avec ta session, jusqu'à ta déconnexion ou plus longtemps si tu ne te déconnectes pas, et dans son journal d'authentification pour certaines actions de sécurité. Cela sert à protéger ton compte. Les hébergeurs (GitHub Pages pour le site, Supabase pour les comptes et la base, en région Europe) la voient aussi à chaque visite et peuvent la garder dans leurs journaux techniques, selon leurs politiques de confidentialité.</li>
       <li>Les outils de La Machine qui travaillent sur tes fichiers (images, mots de passe, textes) le font <strong>dans ton navigateur</strong> : rien n'est envoyé. Seule exception documentée : la vérification de mot de passe envoie les 5 premiers caractères d'une empreinte à Have I Been Pwned (méthode du k-anonymat : ton mot de passe ne quitte jamais ton appareil).</li>
       <li>Conservation : le journal est gardé 12 mois (90 jours pour les usages d'outils) ; le compte, jusqu'à sa suppression.</li>
       <li>Tes droits : accès, rectification, suppression de ton compte et de tes données — écris au contact de la section 10.</li>
@@ -80,7 +80,7 @@
     <ul>
       <li><strong>Pourquoi</strong> : protéger les membres et prévenir les abus des outils (recherche sur une personne privée, automatisation, usage illégal). Jamais pour la publicité ni pour te noter.</li>
       <li><strong>Ce qui est gardé</strong> : ton inscription, tes connexions et déconnexions, l'acceptation des règles, ton choix de pilule et de personnage, les extraits lus, les énigmes tentées et résolues, et les outils ouverts : qui, quel outil, quand.</li>
-      <li><strong>Ce qui n'est jamais gardé</strong> : tes mots de passe, tes fichiers, tes images de travail, le texte que tu traites, ce que tu cherches avec un outil, ni ton adresse IP. Les outils travaillent dans ton navigateur.</li>
+      <li><strong>Ce qui n'est jamais gardé</strong> : tes mots de passe, tes fichiers, tes images de travail, le texte que tu traites, ni ce que tu cherches avec un outil. Les outils travaillent dans ton navigateur.</li>
       <li><strong>Combien de temps</strong> : les usages d'outils sont effacés automatiquement après 90 jours ; il ne reste ensuite que des totaux par jour, sans nom. Le reste du journal est effacé après 12 mois.</li>
       <li><strong>Présence</strong> : l'admin peut voir qui est connecté, sur quelle page et depuis quand. Cette information est effacée quelques minutes après ton départ.</li>
       <li><strong>Qui lit</strong> : seulement l'admin, avec double authentification. Chaque action de l'admin est elle-même notée, y compris la lecture de ton historique.</li>

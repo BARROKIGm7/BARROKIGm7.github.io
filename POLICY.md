@@ -67,9 +67,7 @@ WAPPπY sert à **comprendre**, pas à nuire.
 | Photo de profil (facultative) | te reconnaître. Elle est découpée et réencodée **dans ton navigateur** en une image de 256 pixels, sans ses données cachées (position GPS, appareil, date) ; l'original n'est jamais envoyé. Gardée dans un espace privé de Supabase, visible des autres membres seulement si tu choisis d'apparaître dans Pirates ; tu peux la remplacer ou la supprimer à tout moment |
 | Badge « Vérifié » | dire que ton compte est confirmé par Discord et que tu as accepté les règles. Calculé à chaque affichage, il ne contrôle pas ton identité |
 
-- WAPPπY n'enregistre **pas ton adresse IP** dans sa base. Les hébergeurs techniques (GitHub Pages
-  pour le site, Supabase pour les comptes et la base, en région Europe) peuvent tenir leurs propres
-  journaux techniques, selon leurs politiques de confidentialité.
+- **Adresse IP** : WAPPπY n'écrit ton adresse IP dans **aucune de ses propres tables**, et l'admin ne la voit pas dans l'observatoire. Mais le service d'authentification que nous utilisons, Supabase, la garde dans la partie de la base qu'il gère : avec ta session, jusqu'à ta déconnexion ou plus longtemps si tu ne te déconnectes pas, et dans son journal d'authentification pour certaines actions de sécurité. Cela sert à protéger ton compte. Les hébergeurs (GitHub Pages pour le site, Supabase pour les comptes et la base, en région Europe) la voient aussi à chaque visite et peuvent la garder dans leurs journaux techniques, selon leurs politiques de confidentialité.
 - Les outils de La Machine qui travaillent sur tes fichiers (images, mots de passe, textes) le font
   **dans ton navigateur** : rien n'est envoyé. Seule exception documentée : la vérification de mot de
   passe envoie les 5 premiers caractères d'une empreinte à Have I Been Pwned (méthode du k-anonymat :
@@ -81,7 +79,7 @@ WAPPπY sert à **comprendre**, pas à nuire.
 ### Ce qui est journalisé, et qui le lit
 - **Pourquoi** : protéger les membres et prévenir les abus des outils (recherche sur une personne privée, automatisation, usage illégal). Jamais pour la publicité ni pour te noter.
 - **Ce qui est gardé** : ton inscription, tes connexions et déconnexions, l'acceptation des règles, ton choix de pilule et de personnage, les extraits lus, les énigmes tentées et résolues, et les outils ouverts : qui, quel outil, quand.
-- **Ce qui n'est jamais gardé** : tes mots de passe, tes fichiers, tes images de travail, le texte que tu traites, ce que tu cherches avec un outil, ni ton adresse IP. Les outils travaillent dans ton navigateur.
+- **Ce qui n'est jamais gardé** : tes mots de passe, tes fichiers, tes images de travail, le texte que tu traites, ni ce que tu cherches avec un outil. Les outils travaillent dans ton navigateur.
 - **Combien de temps** : les usages d'outils sont effacés automatiquement après 90 jours ; il ne reste ensuite que des totaux par jour, sans nom. Le reste du journal est effacé après 12 mois.
 - **Présence** : l'admin peut voir qui est connecté, sur quelle page et depuis quand. Cette information est effacée quelques minutes après ton départ.
 - **Qui lit** : seulement l'admin, avec double authentification. Chaque action de l'admin est elle-même notée, y compris la lecture de ton historique.

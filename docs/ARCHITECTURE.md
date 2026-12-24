@@ -355,7 +355,7 @@ Détail complet et commenté : `supabase/migrations/0001_init.sql` (testé sur P
 - `referrer` : `no-referrer` ; liens externes en `rel="noopener noreferrer"`.
 - **Limites** : 5 tentatives d'énigme par minute, 30 événements de journal par minute ;
   Supabase Auth limite déjà les tentatives de connexion.
-- **Minimisation** : pas d'IP stockée par WAPPπY ; le journal garde l'utilisateur, l'événement,
+- **Minimisation** : aucune IP dans les tables de WAPPπY (Supabase la garde dans `auth.sessions`) ; le journal garde l'utilisateur, l'événement,
   un détail court, l'heure.
 - **Emails** : le service d'email intégré de Supabase est très limité. Pour les tests, la
   confirmation d'email est désactivée ; avant l'ouverture au public, brancher un SMTP et la réactiver.
