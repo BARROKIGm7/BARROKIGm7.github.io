@@ -6,6 +6,7 @@ import { accueil, coffre, equipage, explorer, openSearch, pirate } from './scree
 import { butin, chat, code, evolution, friends, missions, observatory, prepare, root, rules } from './social.js';
 import { myButins, publish } from './depot.js';
 import { consent, myData } from './membres.js';
+import { files } from './fichiers.js';
 import { quiz } from './quiz.js';
 import { notifications, sounds, startSounds } from './sons.js';
 
@@ -17,7 +18,7 @@ const SCREENS = {
   accueil: [accueil, 'accueil'], equipage: [equipage, 'equipage', true], explorer: [explorer, 'explorer', true], coffre: [coffre, 'coffre'],
   pirate: [pirate, 'explorer'], butin: [butin, 'explorer'], publier: [publish, 'coffre'], 'mes-butins': [myButins, 'coffre', true], accord: [consent, null, true], 'mes-donnees': [myData, 'coffre'], quiz: [quiz, null, true], sons: [sounds, null], notifications: [notifications, null, true], evolution: [evolution, 'coffre'], 'regles-pirate': [rules, 'coffre'],
   root: [root, null, true], 'code-pirate': [code, 'coffre', true],
-  missions: [missions, 'accueil', true], amis: [friends, 'equipage'], discussion: [chat, 'equipage', true], observatoire: [observatory, null],
+  missions: [missions, 'accueil', true], amis: [friends, 'equipage'], fichiers: [files, 'equipage', true], discussion: [chat, 'equipage', true], observatoire: [observatory, null],
 };
 let shown = null;
 function show() {

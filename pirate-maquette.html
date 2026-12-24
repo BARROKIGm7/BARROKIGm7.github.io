@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- MAQUETTE : connexions interdites (connect-src 'none'), donc aucune vraie donnée possible. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -23,7 +23,7 @@
     <p><strong>MAQUETTE · DÉMO</strong> <span>Tout est inventé, rien n’est enregistré.</span></p>
     <button class="px-chip" id="sound" type="button" aria-pressed="false">Sons : non</button>
     <button class="px-chip" id="bell" type="button"></button>
-    <label class="px-jump"><span class="sr-only">Aller à un écran de la maquette</span><select id="jump"><option value="accueil">Accueil</option><option value="equipage">Équipage</option><option value="explorer">Explorer</option><option value="coffre">Coffre</option><option value="pirate">Page d’un pirate</option><option value="butin">Butin et registre</option><option value="publier">Déposer un butin</option><option value="mes-butins">Mes butins</option><option value="accord">Nouvel accord</option><option value="mes-donnees">Mes données</option><option value="quiz">Quiz</option><option value="notifications">Notifications</option><option value="sons">Sons et vibrations</option><option value="root">ROOT dans le hub</option><option value="evolution">Niveaux</option><option value="code-pirate">Le code du pirate</option><option value="regles-pirate">Règles du pirate</option><option value="missions">Missions</option><option value="amis">Amis</option><option value="discussion">Discussion</option><option value="observatoire">Observatoire</option></select></label>
+    <label class="px-jump"><span class="sr-only">Aller à un écran de la maquette</span><select id="jump"><option value="accueil">Accueil</option><option value="equipage">Équipage</option><option value="explorer">Explorer</option><option value="coffre">Coffre</option><option value="pirate">Page d’un pirate</option><option value="butin">Butin et registre</option><option value="publier">Déposer un butin</option><option value="mes-butins">Mes butins</option><option value="accord">Nouvel accord</option><option value="mes-donnees">Mes données</option><option value="quiz">Quiz</option><option value="fichiers">Fichiers partagés</option><option value="notifications">Notifications</option><option value="sons">Sons et vibrations</option><option value="root">ROOT dans le hub</option><option value="evolution">Niveaux</option><option value="code-pirate">Le code du pirate</option><option value="regles-pirate">Règles du pirate</option><option value="missions">Missions</option><option value="amis">Amis</option><option value="discussion">Discussion</option><option value="observatoire">Observatoire</option></select></label>
   </header>
   <main id="contenu" class="px-main" tabindex="-1">
     <section class="px-screen" id="accueil" aria-labelledby="titre-accueil" hidden></section>
@@ -38,6 +38,7 @@
     <section class="px-screen" id="mes-donnees" aria-labelledby="titre-mes-donnees" hidden></section>
     <section class="px-screen" id="quiz" aria-labelledby="titre-quiz" hidden></section>
     <section class="px-screen" id="notifications" aria-labelledby="titre-notifications" hidden></section>
+    <section class="px-screen" id="fichiers" aria-labelledby="titre-fichiers" hidden></section>
     <section class="px-screen" id="sons" aria-labelledby="titre-sons" hidden></section>
     <section class="px-screen" id="root" aria-labelledby="titre-root" hidden></section>
     <section class="px-screen" id="code-pirate" aria-labelledby="titre-code-pirate" hidden></section>

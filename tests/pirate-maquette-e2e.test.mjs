@@ -5,9 +5,10 @@ import { readFileSync } from 'node:fs';
 import { CHROME, openPage, startSite } from './helpers/browser.mjs';
 import { ago, chain, change, compact, find, firstBroken, gap, look, match, shortId } from '../assets/js/pirate-maquette/lib.js';
 import { isQuiet } from '../assets/js/pirate-maquette/sons.js';
+import { KINDS, cleanName, inspect } from '../assets/js/pirate-maquette/fichiers.js';
 import { BUTINS, LEVELS, ROOT, SOUNDS, TITLES, cote, stepOf } from '../assets/js/pirate-maquette/data.js';
 
-const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire'];
+const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire'];
 const clean = (text) => text.replace(/[\u202f\u00a0]/g, ' ');
 
 test('nombres, variation et temps', () => {
@@ -16,6 +17,21 @@ test('nombres, variation et temps', () => {
   assert.deepEqual([change(2.6), change(-1.4), change(0)].map(({ way, text }) => [way, text]), [['up', '▲ +2,6 %'], ['down', '▼ −1,4 %'], ['flat', '= 0 %']]);
   assert.deepEqual([0, 25, 140, 2900].map(ago), ['maintenant', 'il y a 25 min', 'il y a 2 h', 'il y a 2 j']);
   assert.deepEqual(BUTINS.map((b) => cote(b)), BUTINS.map((b) => cote(b)), 'cote sans hasard');
+});
+
+test('fichiers : les octets décident, pas le nom', () => {
+  const bytes = (text) => new TextEncoder().encode(text);
+  const png = new Uint8Array([0x89, 80, 78, 71, 13, 10, 26, 10, 0, 0]);
+  assert.equal(inspect('photo.png', png).kind, 'image');
+  assert.equal(inspect('notes.txt', bytes('Vérifie la source.')).kind, 'texte');
+  assert.equal(inspect('outil.py', bytes('print(1)')).kind, 'code');
+  assert.equal(inspect('film.webm', new Uint8Array([0x1a, 0x45, 0xdf, 0xa3])).kind, 'audio', 'la piste reste à lire en P2');
+  for (const [name, data] of [['photo.png', bytes('<svg onload="x()">')], ['photo.png', bytes('MZ')], ['notes.txt', bytes('  <!DOCTYPE html>')], ['notes.txt', bytes('<svg>')], ['a.txt', bytes('#!/bin/sh')], ['a.csv', new Uint8Array([65, 0, 66])], ['a.txt', new Uint8Array([0xff, 0xfe])], ['photo.png', bytes('%PDF-1.7')]]) assert.match(inspect(name, data).error, /contenu est différent/, name);
+  for (const name of ['a.exe', 'a.sh', 'a.zip', 'a.docm', 'a.svg', 'a.html', 'a.png.exe']) assert.ok(inspect(name, png).error, name);
+  assert.match(inspect('a.inconnu', png).error, /pas dans la liste/);
+  assert.match(inspect('long.txt', new Uint8Array(KINDS.texte.max + 1).fill(65)).error, /trop lourd/);
+  assert.equal(cleanName('../Été à la mer (1).PNG'), 'Ete-a-la-mer-1.png');
+  assert.ok(cleanName(`${'a'.repeat(300)}.txt`).length <= 80);
 });
 
 test('ROOT suit les niveaux 0 à 12, sept épreuves par étape, exigences qui montent', () => {
@@ -166,6 +182,24 @@ test('la maquette dans le navigateur', { skip: !CHROME && 'Chrome ou Chromium ab
       await is(`/4 messages de demo_lyra/.test(document.querySelector('#notifications').textContent)`, 'fil regroupé');
       await press('Tout marquer comme lu');
       await is(`document.querySelector('#bell').getAttribute('aria-label') === 'Notifications : 0 non lue'`, 'tout lu');
+
+      // Fichiers : un SVG renommé est refusé, un texte passe ; joindre dans la discussion ; retrait motivé.
+      const choose = (sel, name, body) => page.evaluate(`(() => { const d = new DataTransfer(); d.items.add(new File([${JSON.stringify(body)}], '${name}')); const i = document.querySelector('${sel}'); i.files = d.files; i.dispatchEvent(new Event('change')); })()`);
+      await page.evaluate(`location.hash = 'fichiers'`);
+      await page.waitFor(`!document.getElementById('fichiers').hidden`, 'fichiers');
+      await choose('#fichier', 'photo.png', '<svg onload="window.pwned=1"></svg>');
+      await page.waitFor(`/Refusé : .*contenu est différent/.test(document.querySelector('#fichiers [role=alert]').textContent)`, 'SVG renommé refusé');
+      await choose('#fichier', 'note été.txt', '<b>bonjour</b>');
+      await page.waitFor(`!!document.querySelector('#fichier-alt')`, 'texte accepté');
+      await press('Ajouter');
+      await is(`document.querySelector('#fichiers article').textContent.includes('note-ete.txt') && document.querySelector('#fichiers article code').textContent === '<b>bonjour</b>' && !window.pwned`, 'affiché en texte');
+      await page.evaluate(`location.hash = 'discussion'`);
+      await page.waitFor(`!document.getElementById('discussion').hidden`, 'discussion');
+      await press('Joindre un fichier');
+      await choose('#piece', 'liste.csv', 'a,b\n1,2');
+      await page.waitFor(`!!document.querySelector('#piece-alt')`, 'csv accepté');
+      await page.evaluate(`document.querySelector('#dialog .px-field .button.primary').click()`);
+      await is(`!document.querySelector('#dialog').open && [...document.querySelectorAll('#discussion article')].at(-1).textContent.includes('liste.csv')`, 'joint');
 
       // Accord : rien sans la case.
       await page.evaluate(`location.hash = 'accord'`);

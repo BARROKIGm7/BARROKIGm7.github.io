@@ -24,12 +24,12 @@ export const levelName = (level) => `niveau ${level} · ${TITLES[level]}`;
 // Proposition de docs/NIVEAUX.md. days : ancienneté minimale. XP des niveaux 0 à 5 : celle de la base.
 const level = (xp, days, enter, act, unlock, who) => ({ xp, days, enter, act, unlock, who });
 export const LEVELS = [
-  level(0, 0, 'Créer son compte et accepter les règles.', 'Découvrir WAKE_UP en surface et choisir sa pilule.', 'Surface de WAKE_UP, outils de base de La Machine.', 'La Vigie, Le Décodeur, La Corsaire'),
-  level(50, 0, 'Pilule choisie, profil complété, première énigme.', 'Lire ses premiers extraits.', 'Couches « Ce que dit la source ».', 'L’Alchimiste'),
+  level(0, 0, 'Créer son compte et accepter les règles.', 'Découvrir WAKE_UP en surface, choisir sa pilule, résoudre l’énigme d’accueil.', 'Surface de WAKE_UP, outils de base de La Machine.', 'La Vigie, Le Décodeur, La Corsaire'),
+  level(50, 0, 'Pilule choisie, profil complété, énigme d’accueil.', 'Lire ses premiers extraits.', 'Couches « Ce que dit la source ».', 'L’Alchimiste'),
   level(150, 7, 'Sept jours de présence, même espacés, et des lectures.', 'Résoudre des énigmes, lire un Décodage.', 'Premiers passages du Labyrinthe.'),
-  level(350, 14, 'Cinq énigmes et un Décodage lu.', 'Essayer un outil sur sa propre trace, faire des missions.', 'Amis ; couches profondes ; labo mobile.', 'Le Cartographe'),
-  level(700, 21, 'Un outil utilisé et trois missions.', 'Relier des sources, continuer les énigmes.', 'Discussion et instants ; superpositions entre sources ; rejoindre un équipage.'),
-  level(1200, 30, 'Vingt énigmes et 30 jours.', 'Explorer chaque galaxie ouverte.', 'Tout le Labyrinthe.', 'Capitaine du Néant'),
+  level(350, 14, 'Cinq énigmes et un Décodage lu, ou tout ce qui est publié s’il y en a moins.', 'Essayer un outil sur sa propre trace, faire des missions.', 'Amis ; couches profondes ; labo mobile.', 'Le Cartographe'),
+  level(700, 21, 'Un outil utilisé et trois missions, ou toutes celles publiées s’il y en a moins.', 'Relier des sources, continuer les énigmes.', 'Discussion et instants ; superpositions entre sources ; rejoindre un équipage.'),
+  level(1200, 30, 'Toutes les énigmes publiées, dans la limite de vingt, et 30 jours.', 'Explorer chaque galaxie ouverte.', 'Tout le Labyrinthe.', 'Capitaine du Néant'),
   level(1900, 45, 'Toutes les galaxies ouvertes explorées.', 'Construire un projet défensif, préparer la renaissance.', 'Brouillons de butins, sans publier.'),
   level(2800, 60, 'Épreuve de renaissance, 60 jours, compte confirmé : email confirmé, Discord relié ou vérification par l’admin.', 'Créer, et proposer des contributions.', 'Création de butins.'),
   level(4000, 90, 'Contributions validées : échos proposés, aide aux autres.', 'Prendre un rôle dans un équipage.', 'Rôle d’aide auprès des nouveaux.'),
@@ -40,7 +40,7 @@ export const LEVELS = [
 ];
 // ROOT suit le niveau : deux niveaux par étape. Sland : son texte n'est pas ici, il reste caché (demande 100).
 export const ROOT = [
-  { word: 'WAKE UP', text: 'Prends conscience — de l’inconscient au subconscient.', levels: [0, 1], trials: ['Choisir sa pilule', 'Compléter son profil', 'Résoudre sa première énigme', 'Lire trois extraits', 'Trouver la source d’une citation', 'Protéger son compte', 'Raconter ce qui a changé dans son regard'] },
+  { word: 'WAKE UP', text: 'Prends conscience — de l’inconscient au subconscient.', levels: [0, 1], trials: ['Choisir sa pilule', 'Compléter son profil', 'Résoudre l’énigme d’accueil', 'Lire trois extraits', 'Trouver la source d’une citation', 'Protéger son compte', 'Raconter ce qui a changé dans son regard'] },
   { word: 'QUESTION', text: 'Ne crois pas aveuglément.', levels: [2, 3], trials: ['Résoudre cinq énigmes', 'Lire un Décodage en entier', 'Séparer documenté, symbolique et faux', 'Utiliser un outil sur sa propre trace', 'Mission : l’image sans auteur', 'Mission : le message pressé', 'Mission : la rumeur'] },
   { word: 'LEARNING', text: 'Comprends les mécanismes.', levels: [4, 5], trials: ['Résoudre dix énigmes en tout', 'Expliquer un mécanisme avec ses mots', 'Résoudre vingt énigmes en tout', 'Explorer WAKE_UP', 'Explorer La Machine', 'Explorer Le Labyrinthe', 'Relier deux sources'] },
   { word: 'BUILD', text: 'Crée tes propres systèmes.', levels: [6, 7], trials: ['Écrire son plan de défense', 'Le tester chez soi', 'Épreuve de renaissance', 'Proposer un écho, validé', 'Proposer un second écho, validé', 'Aider un nouveau membre', 'Documenter son système'] },
@@ -93,7 +93,7 @@ export const TOOLS = ['Dork Builder', 'Images (EXIF)', 'Exposition', 'Encodage e
 // Le fil. « n » : combien d'autres pirates ont fait la même chose.
 export const FEED = [
   { who: 'altair', n: 32, minutes: 0, verb: ['a aimé', 'ont aimé'], butin: 'boussole', text: 'Sa cote monte depuis trois semaines. Instrument de la collection « Instruments perdus », détenu par demo_orion.', likes: 12, views: 384 },
-  { who: 'lyra', n: 0, minutes: 25, verb: ['a publié', 'ont publié'], butin: 'carte', kind: 'image', likes: 6, views: 191 },
+  { who: 'lyra', n: 0, minutes: 25, verb: ['a publié', 'ont publié'], butin: 'carte', kind: 'image', files: ['pdf'], likes: 6, views: 191 },
   { who: 'orion', n: 7, minutes: 41, verb: ['a résolu', 'ont résolu'], mission: 'm2', likes: 3, views: 100 },
   { kind: 'suggestions' },
   { who: 'nova', n: 5, minutes: 60, verb: ['a découvert', 'ont découvert'], collection: 'Instruments perdus', kind: 'galerie', likes: 0, views: 29 },
@@ -111,7 +111,8 @@ export const FRIENDS = [
 export const CHAT = [
   { from: 'lyra', text: 'Tu as vu la nouvelle épreuve ?', at: '21:02' },
   { from: 'toi', text: 'Oui, je cherche encore la source.', at: '21:04' },
-  { from: 'lyra', text: 'Regarde la page 12, tout est là.', at: '21:05' },
+  { from: 'lyra', text: 'Regarde la page 12, tout est là.', at: '21:05', files: ['pdf'] },
+  { from: 'lyra', text: 'Et ces deux images.', at: '21:06', files: ['image', 'image2'] },
 ];
 export const INSTANTS = [
   { who: 'lyra', butin: 'carte', text: 'Tracé du soir.', left: '18 h' }, { who: 'altair', butin: 'lanterne', text: 'Lecture à la lanterne.', left: '6 h' },

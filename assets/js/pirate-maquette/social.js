@@ -1,4 +1,6 @@
 // Écrans des phases suivantes : évolution, règles, publication, registre, missions, amis, observatoire.
+import { butinImage } from './art.js';
+import { FILES, fileCard, fileGrid, filesAdmin, picker } from './fichiers.js';
 import { ALERTS, BUTINS, CHAT, DECISIONS, FRIENDS, LEVELS, LOGINS, ME, MISSIONS, PIRATES, PRINCIPLES, REPORTS, ROOT, SEEN, TITLES, levelName, stepOf, variation, byButin, byId, cote } from './data.js';
 import { ago, chain, compact, firstBroken, sha256, shortId } from './lib.js';
 import { butinSvg } from './art.js';
@@ -139,17 +141,18 @@ export function friends() {
 export function chat() {
   const p = byId(state.friend);
   const lines = h('ol', { className: 'px-chat' });
-  const add = (m) => { const mine = m.from === 'toi'; lines.append(h('li', { className: mine ? 'mine' : '' }, h('p', {}, sr(mine ? 'Toi : ' : `${p.name} : `), m.text, h('small', {}, m.at)), mine ? null : h('button', { type: 'button', className: 'px-x', 'aria-label': `Options du message : ${m.text}`, onclick: () => sheet('Ce message', [button('Signaler ce message', () => report(`message de ${p.name}`), 'danger'), button(`Bloquer ${p.name}`, () => block(), 'danger')]) }, icon('points')))); };
+  const add = (m) => { const mine = m.from === 'toi'; lines.append(h('li', { className: mine ? 'mine' : '' }, h('p', {}, sr(mine ? 'Toi : ' : `${p.name} : `), m.text, h('small', {}, m.at)), mine ? null : h('button', { type: 'button', className: 'px-x', 'aria-label': `Options du message : ${m.text}`, onclick: () => sheet('Ce message', [button('Signaler ce message', () => report(`message de ${p.name}`), 'danger'), button(`Bloquer ${p.name}`, () => block(), 'danger')]) }, icon('points')))); if (m.files) lines.append(h('li', { className: `px-attach ${mine ? 'mine' : ''}` }, fileGrid(m.files.map((f) => FILES[f] ?? f), { mine }))); };
   const block = () => { $('dialog').close(); form.replaceChildren(h('p', { className: 'px-empty' }, `${p.name} est bloqué (démo). Plus aucun message dans les deux sens.`)); };
   CHAT.forEach(add);
   const input = h('input', { 'aria-label': `Message à ${p.name}`, placeholder: 'Ton message', maxLength: 500, autocomplete: 'off' });
   const form = h('form', { className: 'px-say', onsubmit: (event) => { event.preventDefault(); if (!input.value.trim()) return; add({ from: 'toi', text: input.value.trim(), at: 'maintenant' }); input.value = ''; } }, input, h('button', { type: 'submit', className: 'px-round', 'aria-label': 'Envoyer' }, icon('envoyer')));
-  return [backHead('discussion', p.name, help('Une discussion entre deux amis.', 'Les messages ne sont pas chiffrés de bout en bout : l’admin peut lire un message signalé.', 'Bloquer et signaler sont sur chaque message.')), h('section', { className: 'px-box' }, h('p', {}, demo('P2'), ' ', p.online ? h('span', { className: 'up' }, 'en ligne') : h('span', { className: 'px-dim' }, 'hors ligne')), lines, form),
+  const attach = button('Joindre un fichier', () => sheet('Joindre un fichier', [demo('P2'), ...picker((item) => { $('dialog').close(); add({ from: 'toi', text: item.name, at: 'maintenant', files: [item] }); }, 'piece')]));
+  return [backHead('discussion', p.name, help('Une discussion entre deux amis.', 'Les messages ne sont pas chiffrés de bout en bout : l’admin peut lire un message signalé.', 'Bloquer et signaler sont sur chaque message.')), h('section', { className: 'px-box' }, h('p', {}, demo('P2'), ' ', p.online ? h('span', { className: 'up' }, 'en ligne') : h('span', { className: 'px-dim' }, 'hors ligne')), lines, form, attach),
     h('p', { className: 'px-box px-sub' }, 'Proposé : messages gardés 12 mois, ou effacés quand l’un des deux supprime la discussion ; un message signalé est gardé jusqu’à la décision. ', todo())];
 }
 export function openInstant(item) {
   if (!item) { sheet('Ajouter un instant', [demo('P3'), h('p', {}, 'Une image ou une phrase, vue par tes amis pendant 24 h, puis effacée.'), h('p', {}, 'Un instant signalé est gardé jusqu’à la décision de l’admin. ', todo()), button('D’accord', () => $('dialog').close(), 'primary')]); return; }
-  sheet(byId(item.who).name, [h('p', {}, demo('P3'), ` disparaît dans ${item.left}`), art(byButin(item.butin)), h('p', {}, item.text), button('Signaler', () => report(`instant de ${byId(item.who).name}`), 'danger')], 'instant');
+  sheet(byId(item.who).name, [h('p', {}, demo('P3'), ` disparaît dans ${item.left}`), fileCard({ kind: 'image', name: 'instant.webp', size: 150_000, url: () => butinImage(byButin(item.butin)), alt: byButin(item.butin).name }), h('p', {}, item.text)], 'instant');
 }
 
 // --- Observatoire : la discipline vue par l'admin -----------------------------------------
@@ -164,6 +167,7 @@ export function observatory() {
   const redraw = (i) => () => document.querySelectorAll('#observatoire [role=tab]')[i].click();
   const render = (i) => {
     if (i === 6) return rights(decide, redraw(6));
+    if (i === 9) return filesAdmin(decide, redraw(9));
     if (i === 8) return quizAdmin(redraw(8));
     if (i === 7) return countries(decide, redraw(7));
     if (i === 0) return [...REPORTS.map((r) => rowOf(face(byId(r.who)), `${r.what} de ${byId(r.who).name}`, `${r.reason} · ${r.total} signalement${r.total > 1 ? 's' : ''}`, r.phase, ['Retirer', byId(r.who).name, 'danger'], ['Avertir', byId(r.who).name], ['Geler l’XP', byId(r.who).name], ['Suspendre', byId(r.who).name, 'danger'], ['Classer', byId(r.who).name]))];
@@ -177,6 +181,6 @@ export function observatory() {
   };
   return [backHead('observatoire', 'Observatoire : discipline', help('Ce que l’admin voit et décide.', 'Une alerte n’est qu’un indice : aucune sanction n’est automatique.', 'Double authentification exigée. Chaque action de l’admin est journalisée.')),
     h('dl', { className: 'px-stats' }, [['Signalements ouverts', REPORTS.length], ['Alertes ouvertes', ALERTS.length], ['Butins à valider', 1], ['Contestations', 0]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, String(b))))),
-    ...tabs('Discipline', [['Signalements', 'bouclier'], ['Alertes', 'cloche'], ['Butins', 'butin'], ['Connexions', 'appareil'], ['Décisions', 'coche'], ['En ligne', 'pirates'], ['Droits', 'butin'], ['Pays', 'nuage'], ['Quiz', 'coeur']], render)];
+    ...tabs('Discipline', [['Signalements', 'bouclier'], ['Alertes', 'cloche'], ['Butins', 'butin'], ['Connexions', 'appareil'], ['Décisions', 'coche'], ['En ligne', 'pirates'], ['Droits', 'butin'], ['Pays', 'nuage'], ['Quiz', 'coeur'], ['Fichiers', 'coffre']], render)];
 }
 export { PIRATES, points };

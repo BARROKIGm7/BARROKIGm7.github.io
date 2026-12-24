@@ -1,4 +1,5 @@
 // Les quatre onglets de la barre du bas, la page d'un pirate, la recherche et le sélecteur.
+import { FILES, fileGrid } from './fichiers.js';
 import { BUTINS, COLLECTIONS, FEED, FRESH, INSTANTS, ME, MISSIONS, PIRATES, TOOLS, byButin, byId, cote, levelName, variation } from './data.js';
 import { ago, change, compact, find, plain } from './lib.js';
 import { butinImage } from './art.js';
@@ -13,7 +14,7 @@ let stepHidden = false;
 
 function menu() {
   const entry = (screen, name, ic, values = {}) => h('li', {}, h('a', { className: 'px-row', href: `#${screen}`, onclick: () => { Object.assign(state, values); $('dialog').close(); } }, icon(ic), h('b', {}, name)));
-  sheet(ME.name, [h('ul', { className: 'px-list', role: 'list' }, entry('pirate', 'Ma page publique', 'pirates', { pirate: 'toi' }), entry('root', 'ROOT, le jeu', 'epreuve'), entry('evolution', 'Niveaux', 'tendance'), entry('amis', 'Amis et discussions', 'message'), entry('missions', 'Missions', 'epreuve'), entry('mes-donnees', 'Mes données', 'appareil'), entry('quiz', 'Quiz facultatifs', 'coeur'), entry('notifications', 'Notifications', 'cloche'), entry('sons', 'Sons et vibrations', 'activite'), entry('code-pirate', 'Le code du pirate', 'bouclier'), entry('regles-pirate', 'Règles et sanctions', 'bouclier')),
+  sheet(ME.name, [h('ul', { className: 'px-list', role: 'list' }, entry('pirate', 'Ma page publique', 'pirates', { pirate: 'toi' }), entry('root', 'ROOT, le jeu', 'epreuve'), entry('evolution', 'Niveaux', 'tendance'), entry('amis', 'Amis et discussions', 'message'), entry('fichiers', 'Fichiers partagés', 'butin'), entry('missions', 'Missions', 'epreuve'), entry('mes-donnees', 'Mes données', 'appareil'), entry('quiz', 'Quiz facultatifs', 'coeur'), entry('notifications', 'Notifications', 'cloche'), entry('sons', 'Sons et vibrations', 'activite'), entry('code-pirate', 'Le code du pirate', 'bouclier'), entry('regles-pirate', 'Règles et sanctions', 'bouclier')),
     h('p', { className: 'px-sub' }, 'Sur le vrai site, ce menu mène aussi au Hub, à Ma page, aux Galaxies et aux Règles.'),
     button(state.guide ? 'Couper le Guide' : 'Réactiver le Guide', () => { state.guide = !state.guide; $('dialog').close(); window.dispatchEvent(new Event('hashchange')); })]);
 }
@@ -73,6 +74,7 @@ function post(item) {
     h('div', { className: 'who' }, h('p', {}, link('pirate', { pirate: who.id }, {}, who.name), h('span', { className: 'px-dim' }, `${item.n ? ` et ${item.n} autres` : ''} · ${ago(item.minutes)}`), h('br'), `${item.verb[item.n ? 1 : 0]} `, target),
       h('button', { type: 'button', className: 'px-x', 'aria-label': `Options pour l’activité de ${who.name}`, onclick: () => sheet('Options', [button('Masquer cette activité', () => { node.remove(); $('dialog').close(); }), button(`Ne plus suivre ${who.name}`, () => { followed.delete(who.id); $('dialog').close(); say(`Tu ne suis plus ${who.name} (démo).`); }), button('Signaler', () => report(`activité de ${who.name}`), 'danger')]) }, icon('points'))),
     item.kind === 'image' ? link('butin', { butin: b.id }, { className: 'px-solo' }, art(b)) : null,
+    item.files ? fileGrid(item.files.map((f) => FILES[f])) : null,
     item.kind === 'galerie' ? h('div', { className: 'px-gallery' }, c.items.map((x) => link('butin', { butin: x.id }, {}, art(x)))) : null,
     b && item.kind !== 'image' ? link('butin', { butin: b.id }, { className: 'px-inset' }, coin(b), h('span', { className: 'px-lines' }, h('b', { className: 'px-cut' }, b.name), h('span', { className: 'px-dim px-cut' }, b.collection)), h('span', { className: 'end' }, h('span', { className: 'px-dim' }, 'Cote'), points(b), move(b))) : null,
     m ? h('a', { className: 'px-inset', href: '#missions' }, icon('epreuve'), h('span', { className: 'px-lines' }, h('b', {}, m.name), h('span', { className: 'px-dim' }, `${m.kind} · niveau ${m.level}`)), h('span', { className: 'end' }, h('span', { className: 'px-dim' }, 'Gain'), `${m.xp} XP`)) : null,

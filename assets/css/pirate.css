@@ -227,3 +227,14 @@ a.px-row, button.px-row { cursor: pointer; }
 @media (max-width: 700px) { .px-banner { gap: 0.35rem; padding: 0 0.5rem; } .px-banner p { font-size: 0.65rem; } .px-banner p span { display: none; } .px-banner .px-chip { padding: 0 0.55rem; min-width: 44px; justify-content: center; } .px-banner .px-jump { flex: 1 1 4rem; } .px-banner .px-jump select { width: 100%; } }
 .px-tags .px-chip { flex: 0 1 auto; max-width: 100%; text-align: left; white-space: normal; }
 .px-row > .px-actions { margin: 0; } @media (max-width: 700px) { .px-row:has(> .px-actions) { flex-wrap: wrap; } .px-row > .px-actions { flex-basis: 100%; } }
+
+/* Pièces jointes : une seule carte partout */
+.px-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.7rem; align-items: start; }
+.px-file { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0.7rem; border: 1px solid var(--hair); border-radius: 14px; background: #0b1510; }
+.px-file header { display: flex; align-items: center; gap: 0.6rem; min-width: 0; } .px-file .px-actions { flex-wrap: wrap; }
+.px-file audio, .px-file video { width: 100%; }
+.px-zoom { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: zoom-in; overflow: hidden; }
+.px-zoom img { display: block; width: 100%; max-height: 16rem; object-fit: contain; }
+.px-page { min-height: 9rem; padding: 1rem; border-radius: 6px; background: #f4f4ee; color: #14211a; font-size: 0.85rem; line-height: 1.6; } .px .px-page :is(b, p) { color: #14211a; }
+.px-code { max-width: 100%; margin: 0; padding: 0.7rem; overflow: auto; border-radius: 10px; background: #050806; font-size: 0.8rem; line-height: 1.5; } .px-code .k { color: #8fc7ff; } .px-code .s { color: #ffd36b; } .px-code .c { color: #9db5a7; }
+.px-pick { min-height: 44px; max-width: 100%; } .px-chat .px-attach { display: block; } .px-chat .px-attach p { max-width: none; padding: 0; background: none; } .px-chat .px-page p { background: none; }
