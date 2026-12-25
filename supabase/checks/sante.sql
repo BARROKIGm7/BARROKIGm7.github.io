@@ -9,7 +9,7 @@
 --    MANQUE + « pas prévu »   : un élément que le projet ne connaît pas, à regarder.
 --  Ne corrige rien à la main et ne relance pas une ancienne migration : montre d'abord les MANQUE.
 --
---  Attendu : les migrations 0001 à 0012. Fichier écrit par generer_sante.py : ne pas le modifier à la main.
+--  Attendu : les migrations 0001 à 0014. Fichier écrit par generer_sante.py : ne pas le modifier à la main.
 -- =====================================================================
 with attendu (type, objet, etat) as (values
   ('bucket', 'avatars', 'privé, 262144 octets, image/webp,image/jpeg'),
@@ -232,8 +232,9 @@ with attendu (type, objet, etat) as (values
   ('fonction', '_normalize_answer(text)', 'invoker, search_path=public, visiteur non, membre non, code aba33a9970'),
   ('fonction', '_platforms()', 'invoker, search_path=public, visiteur non, membre non, code e6c92f4608'),
   ('fonction', '_policy_version()', 'invoker, search_path=public, visiteur non, membre non, code f8f526e415'),
-  ('fonction', '_purge_logs()', 'definer, search_path=public, visiteur non, membre non, code 2fdb2058df'),
+  ('fonction', '_purge_logs()', 'definer, search_path=public, visiteur non, membre non, code 85f25ffb58'),
   ('fonction', '_purge_old_logs()', 'definer, search_path=public, visiteur non, membre non, code 7140fec810'),
+  ('fonction', '_purge_sessions()', 'definer, search_path=public, visiteur non, membre non, code cc3e64a16d'),
   ('fonction', '_require_admin()', 'definer, search_path=public, visiteur non, membre non, code ddaf4515b8'),
   ('fonction', '_tools()', 'invoker, search_path=public, visiteur non, membre non, code 0eef0dd1c4'),
   ('fonction', '_username_held(text, uuid)', 'definer, search_path=public, visiteur non, membre non, code baf480f8b8'),
@@ -276,6 +277,7 @@ with attendu (type, objet, etat) as (values
   ('fonction', 'is_active_user()', 'definer, search_path=public, visiteur non, membre oui, code b3be8ab39d'),
   ('fonction', 'is_admin()', 'definer, search_path=public, visiteur non, membre oui, code 604f142835'),
   ('fonction', 'is_my_avatar(text)', 'invoker, search_path=public, visiteur non, membre oui, code 97f4efeddd'),
+  ('fonction', 'list_pirates(text, text)', 'definer, search_path=public, extensions, visiteur non, membre oui, code 4da623b468'),
   ('fonction', 'log_event(text, text)', 'definer, search_path=public, visiteur non, membre oui, code ead3564446'),
   ('fonction', 'mark_fragment_read(text)', 'definer, search_path=public, visiteur non, membre oui, code 753389fbf1'),
   ('fonction', 'me()', 'definer, search_path=public, visiteur non, membre oui, code 12577535fa'),
@@ -284,6 +286,7 @@ with attendu (type, objet, etat) as (values
   ('fonction', 'my_level()', 'definer, search_path=public, visiteur non, membre oui, code 94d3e095c0'),
   ('fonction', 'my_pill()', 'definer, search_path=public, visiteur non, membre oui, code 4a95d231c0'),
   ('fonction', 'ping(text)', 'definer, search_path=public, visiteur non, membre oui, code a0d92c6424'),
+  ('fonction', 'pirate_page(text)', 'definer, search_path=public, visiteur non, membre oui, code eaaa21a9ed'),
   ('fonction', 'report_image(uuid, text)', 'definer, search_path=public, visiteur non, membre oui, code 03aea1be03'),
   ('fonction', 'save_my_profile(text, text, text, text, boolean)', 'definer, search_path=public, visiteur non, membre oui, code a7085ee488'),
   ('fonction', 'save_platforms(text[])', 'definer, search_path=public, visiteur non, membre oui, code 8fb5de534f'),

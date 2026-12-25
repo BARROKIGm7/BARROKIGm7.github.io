@@ -13,6 +13,7 @@ import { nextStep } from './lib/profile.js';
 import { showIdentity } from './identity.js';
 import { mountProfileCard } from './profile-card.js';
 import { mountGuide } from './guide.js';
+import { mountSearch } from './search.js';
 import { startGalaxyText } from './galaxy-text.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -41,6 +42,7 @@ if (me.next_level_xp) {
 
 $('#red-path').hidden = me.pill !== 'blue';
 mountProfileCard();
+mountSearch();
 
 // --- ROOT : une étape par niveau (0 à 5), puis Sland, verrouillée pour tous ------
 const states = pathStates(me.level);

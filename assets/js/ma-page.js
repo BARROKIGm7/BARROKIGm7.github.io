@@ -11,6 +11,7 @@ import { mountSurvey, saveSurvey } from './lib/survey.js';
 import { clearState, showError, showLoading, showSuccess } from './ui.js';
 import { avatarPath, drawVerified, loadImage, showIdentity } from './identity.js';
 import { mountProfileCard } from './profile-card.js';
+import { mountSearch } from './search.js';
 import { mountGuide } from './guide.js';
 import { describe } from './lib/events.js';
 import './fond.js';
@@ -54,6 +55,7 @@ const guide = mountGuide($('#guide'), {
 
 // --- Voir -------------------------------------------------------------------
 const card = mountProfileCard();
+mountSearch();
 $('#menu-logout').addEventListener('click', async ({ currentTarget: button }) => {
   button.disabled = true;
   try { await logout(); } catch (error) { showError(status, translateError(error)); status.scrollIntoView({ block: 'nearest' }); button.disabled = false; }
@@ -67,7 +69,7 @@ function show() {
   };
   fill($('#bio'), me.bio, 'Pas encore de bio.');
   fill($('#about'), me.about, 'Rien pour le moment. Raconte ce qui t’amène ici.');
-  $('#listed').textContent = me.listed ? 'Ton profil apparaîtra dans Pirates.' : 'Ton profil est caché : toi seul peux voir cette page.';
+  $('#listed').textContent = me.listed ? 'Ton profil apparaît dans Pirates.' : 'Ton profil est caché : toi seul peux voir cette page.';
 
   const verified = element('span', { className: 'badge' });
   drawVerified(verified, '');

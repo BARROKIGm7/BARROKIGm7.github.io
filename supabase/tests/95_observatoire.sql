@@ -226,7 +226,7 @@ select pg_temp.check((select bool_and((s #>> array[k, 'now'])::int = (select sum
 select pg_temp.check((public.admin_stats('1an') #>> '{tools,now}')::int = 9 and (public.admin_stats('7j') #>> '{tools,now}')::int = 1, 'chiffres : les totaux anonymes comptent encore');
 select pg_temp.check((public.admin_stats('24h', 'n''importe quoi') #>> '{signups,now}')::int >= 4, 'chiffres : fuseau inconnu, UTC');
 select pg_temp.check(public.admin_overview() ?& array['members','pills','levels','survey','echos','reports','content','policy','terminal','feeds','system']
-  and public.admin_overview() #>> '{policy,current}' = '2026-12-23' and public.admin_overview() #>> '{system,schema_version}' = '0012', 'état du jour complet');
+  and public.admin_overview() #>> '{policy,current}' = '2026-12-23' and public.admin_overview() #>> '{system,schema_version}' = '0014', 'état du jour complet');
 reset role;
 update public.profiles set role = 'user' where role = 'admin' and username <> 'obs_chef';
 select pg_temp.as_user('ab000000-0000-0000-0000-00000000000a');

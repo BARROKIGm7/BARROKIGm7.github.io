@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jakbuofbentosgkwjmgf.supabase.co wss://jakbuofbentosgkwjmgf.supabase.co https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page de pirate — WAPPπY</title>
+  <meta name="description" content="La page publique d’un membre de WAPPπY.">
+  <link rel="icon" href="/assets/logo/wappity-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <script src="/assets/vendor/supabase/supabase.js" defer></script>
+  <script type="module" src="/assets/js/return.js"></script>
+  <script type="module" src="/assets/js/ambiance.js"></script>
+  <script type="module" src="/assets/js/nav.js"></script>
+  <script type="module" src="/assets/js/pirate.js"></script>
+</head>
+<body>
+  <canvas class="galaxy" id="galaxy" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
+  <div id="guard"></div>
+  <main class="page hub" id="contenu" hidden>
+    <div class="page-top"><h1>Page de pirate</h1><a class="button" href="/pirates.html"><span aria-hidden="true">←</span> Pirates</a></div>
+    <section class="guide" id="guide" aria-label="Guide"></section>
+    <p id="status" hidden></p>
+    <div id="sheet" hidden>
+      <section class="glass panel" aria-labelledby="name">
+        <div class="pirate-id"><img class="avatar" id="face" src="/assets/pirates/neutre.svg" alt="" width="96" height="96">
+          <div><h2><span id="name"></span> <span class="badge" id="badge" hidden></span></h2><p class="hint" id="role"></p><p class="plain" id="bio"></p></div></div>
+        <p id="mine" hidden>C’est ta page, vue par les autres. <a href="/ma-page.html#modifier">Modifier mon profil</a></p>
+        <button class="button" type="button" id="report" hidden>Signaler la photo</button>
+      </section>
+      <section class="glass panel" aria-labelledby="about-title"><h2 id="about-title">À propos</h2><p class="plain" id="about"></p></section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Informations">
+      <a href="/">Accueil</a>
+      <a href="/regles.html">Règles d'utilisation</a>
+      <a href="/confidentialite.html">Confidentialité</a>
+    </nav>
+  </footer>
+</body>
+</html>

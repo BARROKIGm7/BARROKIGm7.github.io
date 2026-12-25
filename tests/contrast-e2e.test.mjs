@@ -7,7 +7,7 @@ import { CHROME, openPage, startSite } from './helpers/browser.mjs';
 import { enter, member, mockBackend } from './helpers/backend.mjs';
 
 const MIN = 4.5;
-const PAGES = [['/hub.html', { verified: true }], ['/ma-page.html', { bio: 'Une bio' }], ['/wake.html', { pill: 'none' }], ['/onboarding.html', { policy_accepted_at: null }], ['/auth.html', null], ['/admin-maquette.html', null, '/assets/js/admin-maquette/main.js']];
+const PAGES = [['/hub.html', { verified: true }], ['/ma-page.html', { bio: 'Une bio' }], ['/pirates.html', {}], ['/pirate.html?nom=demo_altair', {}], ['/wake.html', { pill: 'none' }], ['/onboarding.html', { policy_accepted_at: null }], ['/auth.html', null], ['/admin-maquette.html', null, '/assets/js/admin-maquette/main.js']];
 const seen = { 'wappity-chemin': 'vu', 'wappity-visite-hub': 'vue', 'wappity-visite-ma-page': 'vue' };
 
 // Place la scène, note les textes visibles (sans ceux qu'un élément fixe recouvre), puis les rend transparents.

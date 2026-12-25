@@ -58,7 +58,7 @@ for (const [name, path, open] of browsers) {
     await page.click('#avatar');
     await page.waitFor('!document.querySelector("#identity-menu").hidden', 'menu ouvert');
     assert.equal(await page.evaluate('[...document.querySelectorAll("#identity-menu li")].map((item) => item.textContent.trim()).join()'),
-      'Éditer mon profil,Ma page,Se déconnecter');
+      'Éditer mon profil,Ma page,Rechercher,Se déconnecter');
     await page.click('#identity-menu a[href$="#modifier"]');
     await page.waitFor('location.pathname === "/ma-page.html" && document.querySelector("#edit")?.hidden === false && document.querySelectorAll(".character").length === 6', 'édition ouverte');
   });

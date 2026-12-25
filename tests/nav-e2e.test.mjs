@@ -22,7 +22,7 @@ test('navigation', { skip: !CHROME && 'Chrome ou Chromium absent' }, async (t) =
       };
       const tab = async (id) => { // au clavier : Tab depuis le haut de la page jusqu'à l'onglet, puis Entrée
         await page.evaluate('document.activeElement?.blur(); document.querySelector(".site-header a").focus()');
-        for (let i = 0; i < 6 && await page.evaluate('document.activeElement.dataset.tab') !== id; i += 1) {
+        for (let i = 0; i < 7 && await page.evaluate('document.activeElement.dataset.tab') !== id; i += 1) {
           for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
         }
         assert.equal(await page.evaluate('document.activeElement.dataset.tab'), id, 'atteint avec Tab');

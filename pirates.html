@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jakbuofbentosgkwjmgf.supabase.co wss://jakbuofbentosgkwjmgf.supabase.co https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pirates — WAPPπY</title>
+  <meta name="description" content="Les membres de WAPPπY qui ont choisi d’apparaître.">
+  <link rel="icon" href="/assets/logo/wappity-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <script src="/assets/vendor/supabase/supabase.js" defer></script>
+  <script type="module" src="/assets/js/return.js"></script>
+  <script type="module" src="/assets/js/ambiance.js"></script>
+  <script type="module" src="/assets/js/nav.js"></script>
+  <script type="module" src="/assets/js/pirates.js"></script>
+</head>
+<body>
+  <canvas class="galaxy" id="galaxy" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header"><a href="/" aria-label="WAPPITY, accueil">WAPP<span class="pi">π</span>Y</a></header>
+  <div id="guard"></div>
+  <main class="page hub" id="contenu" hidden>
+    <div class="page-top"><h1>Pirates</h1><button class="button" type="button" id="open-search">Rechercher partout</button></div>
+    <section class="guide" id="guide" aria-label="Guide"></section>
+    <section class="glass panel" aria-labelledby="list-title">
+      <h2 id="list-title">Ceux qui se montrent</h2>
+      <div class="field"><label for="filter">Chercher un pseudo</label><input id="filter" type="search" maxlength="40" autocomplete="off" aria-describedby="count"></div>
+      <p class="hint" id="count" role="status"></p>
+      <p id="status" hidden></p>
+      <ul class="pirates" id="pirates" role="list"></ul>
+      <button class="button" type="button" id="more" hidden>Voir la suite</button>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Informations">
+      <a href="/">Accueil</a>
+      <a href="/regles.html">Règles d'utilisation</a>
+      <a href="/confidentialite.html">Confidentialité</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -44,7 +44,7 @@ const MESSAGES = {
 // Messages de la base déjà rédigés en français pour l'utilisateur (raise exception, code P0001).
 // Seuls ceux-ci sont repris tels quels : les autres restent génériques.
 const DATABASE_MESSAGES = [/^Pas de retour en arrière : la pilule rouge est définitive\.$/,
-  /^Ce personnage se débloque au niveau \d+\.$/, /^Personnage inconnu\.$/,
+  /^Ce personnage se débloque au niveau \d+\.$/, /^Personnage inconnu\.$/, /^Trop de signalements aujourd'hui\. Réessaie demain\.$/,
   /^Tu pourras changer de pseudo à partir du \d{2}\/\d{2}\/\d{4}\.$/,
   /^Les règles ont changé\. Recharge la page pour lire la version en vigueur\.$/];
 

@@ -17,6 +17,12 @@ export const member = (changes = {}) => ({
   policy_version: POLICY_VERSION, policy_current: POLICY_VERSION, policy_accepted_at: '2026-12-22T10:00:00Z', survey_answered: true, adult_confirmed: true,
   character: null, bio: '', about: '', listed: false, verified: false, has_image: false, ...changes });
 
+// Les pirates visibles. Comme 0014_pirates.sql : un membre caché n'en sort jamais.
+export const PIRATES = [
+  { id: '22222222-2222-4222-8222-222222222222', username: 'demo_altair', bio: '<b>Je lis les étoiles.</b>', about: 'Ligne 1\nLigne 2', level: 3, title: 'Décrypteur', avatar: '/assets/pirates/vigie.svg', verified: true, has_image: true },
+  { id: '33333333-3333-4333-8333-333333333333', username: 'demo_nova', bio: '', about: '', level: 0, title: 'Dormeur', avatar: null, verified: false, has_image: false },
+];
+
 export async function mockBackend(page, me) {
   const state = { me, platforms: ['discord'], image: null, taken: 'deja_pris', failUpload: false };
   const calls = [];
@@ -30,6 +36,17 @@ export async function mockBackend(page, me) {
         'access-control-allow-headers': '*, authorization', 'access-control-allow-methods': '*' }).map(([name, value]) => ({ name, value })) });
     if (method === 'OPTIONS') return reply(200, {});
     if (path.endsWith('/rpc/me')) return reply(200, state.me);
+    if (path.endsWith('/rpc/list_pirates')) {
+      if (state.noPirates) return reply(404, { code: 'PGRST202', message: 'introuvable' });
+      const { p_search: search, p_after: after } = JSON.parse(request.postData);
+      const all = state.pirates ?? PIRATES;
+      return reply(200, search ? all.filter(({ username }) => username.includes(search.slice(0, 8))).slice(0, 8) : all.filter(({ username }) => !after || username > after).slice(0, 30));
+    }
+    if (path.endsWith('/rpc/pirate_page')) {
+      const found = PIRATES.find(({ username }) => username === JSON.parse(request.postData).p_username.toLowerCase());
+      return reply(200, found ? { ...found, mine: false, character: found.avatar && { name: 'La Vigie', tagline: '', avatar: found.avatar } } : null);
+    }
+    if (path.endsWith('/rpc/report_image')) return state.reportsFull ? reply(400, { code: 'P0001', message: "Trop de signalements aujourd'hui. Réessaie demain." }) : reply(200, null);
     if (path.endsWith('/pirate_profiles')) return reply(200, CHARACTERS);
     if (path.endsWith('/platform_interests')) return reply(200, state.platforms.map((platform) => ({ platform })));
     if (path.endsWith('/rpc/save_platforms')) { state.platforms = JSON.parse(request.postData).p_platforms; return reply(200, null); }
@@ -74,5 +91,5 @@ export async function enter(page, site, path, storage = {}, sign = '.guide-actio
   })(); 0`);
   await page.waitFor('window.sessionReady === true', 'session simulée');
   await page.goto(`${site}${path}`);
-  await page.waitFor(`location.pathname === ${JSON.stringify(path.split('#')[0])} && document.querySelector('#contenu')?.hidden === false && ${sign ? `!!document.querySelector('${sign}')` : 'true'}`, path);
+  await page.waitFor(`location.pathname === ${JSON.stringify(path.split(/[?#]/)[0])} && document.querySelector('#contenu')?.hidden === false && ${sign ? `!!document.querySelector('${sign}')` : 'true'}`, path);
 }
