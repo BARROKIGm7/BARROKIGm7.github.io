@@ -4,6 +4,8 @@ import { requireAccount } from '../guard.js';
 import { logout } from '../account.js';
 import { mountGuide } from '../guide.js';
 import { fond } from '../fond.js';
+import { supabase } from '../supabase-client.js';
+import { sessionOver, sessionStart } from '../lib/idle.js';
 import { unlock } from './gate.js';
 import { mountMembers } from './members.js';
 import { mountLive } from './live.js';
@@ -29,6 +31,19 @@ try {
   await never();
 }
 $('observatory').hidden = false;
+
+// Une heure sans rien toucher, ou douze heures en tout : l'observatoire se ferme.
+let last = Date.now();
+for (const type of ['pointerdown', 'keydown', 'wheel', 'touchmove']) document.addEventListener(type, () => { if (!sessionOver({ now: Date.now(), last, start: 0 })) last = Date.now(); }, { passive: true });
+async function closeIfOver() {
+  const { data } = await supabase.auth.getSession();
+  if (!sessionOver({ now: Date.now(), last, start: sessionStart(data.session?.access_token ?? '') })) return;
+  $('observatory').hidden = true;          // rien ne reste lisible, même si la déconnexion échoue
+  sessionStorage.clear();
+  logout().catch(() => window.location.replace('/hub.html'));
+}
+setInterval(closeIfOver, 30_000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) closeIfOver(); });
 $('tabbar').hidden = false;
 
 const live = mountLive();

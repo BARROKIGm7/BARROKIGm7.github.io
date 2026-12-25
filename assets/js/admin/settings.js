@@ -20,6 +20,7 @@ export function mountSettings({ draw, isLive, changed }) {
         ['Double authentification', '✓ code vérifié par la base (12 heures au plus)'],
         ['Effacement automatique', system.cron?.active ? '✓ chaque nuit (pg_cron)' : 'à chaque connexion d’un membre (pg_cron absent)'],
         ['Dernier effacement', purge ? `${fullDate(purge.at)}, ${plural(purge.rows, 'ligne')}` : 'pas encore'],
+        ['Vieilles sessions', purge?.sessions === undefined ? 'migration 0013 pas encore lancée' : purge.sessions < 0 ? '✗ Supabase refuse l’effacement' : `✓ ${plural(purge.sessions, 'session')} au dernier passage`],
         ['Taille de la base', `${number.format(Math.round(system.database_bytes / 104_857.6) / 10)} Mo`], ['Lignes du journal', number.format(system.log_rows)]]));
 
       const same = policy.current === POLICY_VERSION;
