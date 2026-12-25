@@ -95,8 +95,8 @@ Un seul composant `fileCard`, pour la discussion, la publication et l'instant. T
 
 ## 4. Règles et modération
 - **P2 : entre amis seulement.** Bloquer quelqu'un ferme l'accès aux fichiers pour les deux.
-- **À trancher** : une publication est vue par plus de monde que les amis. Recommandé : images et PDF seulement, et après un mois
-  d'essai entre amis.
+- **Décidé par Eykem le 25/12/2026** : dans les **publications**, **images et PDF seulement** au début. Les autres types restent
+  **entre amis** pendant un mois d'essai, compté à partir de l'ouverture des fichiers. Si tout va bien, Eykem ouvre le reste.
 - Le membre supprime les siens : ils disparaissent pour tous, sauf un fichier signalé, gardé caché jusqu'à la décision.
 - **Observatoire, onglet Fichiers** : aperçu, envoyeur, motif, « Retirer » avec un motif, « Classer ». L'aperçu est **flouté** : l'admin
   choisit de l'ouvrir. Chaque ouverture est journalisée. L'admin ne voit que les fichiers signalés.

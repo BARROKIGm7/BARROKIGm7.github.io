@@ -323,7 +323,7 @@ et accord** (§10.2 et §10.3), puis **butins** (P4, avancé). **[À VALIDER]** 
 
 | Phase | Contenu | Dépend de |
 |---|---|---|
-| **P1** | liste Pirates, page publique, « Signaler la photo », recherche Ctrl+K et « / » | migrations 0011 et 0012 lancées |
+| **P1** | liste Pirates, page publique, « Signaler la photo », recherche Ctrl+K et « / » | **codé et testé en local** ; attend `0013_sessions.sql` et `0014_pirates.sql` |
 | **P2** | amis, abonnements, en ligne, discussion, avertissements, connexions dans l'observatoire | P1, nouvelle version des règles |
 | **P3** | instants de 24 h ; quiz facultatifs et correspondances (§11) | P2 |
 | **P4** | registre des butins, validation par l'admin, cote de popularité | P1 et données des membres ; « droit de créer » pendant le test, niveau 7 ensuite |
@@ -451,8 +451,8 @@ select 'journal', count(*), count(nullif(ip_address, '')), min(created_at) from 
 
   Puis Authentication → Audit Logs : l'option « Write audit logs to the database » est-elle active ?
 - **Purge possible, proposée et non lancée** : (1) couper cette option, Supabase garde alors son journal hors de la base ;
-  (2) effacer du journal en base ce qui a plus de 90 jours ; (3) effacer les sessions sans activité depuis 90 jours, ce qui
-  **déconnecte** ces membres. Les droits nécessaires sur `auth` sont à vérifier ; le SQL sera montré avant.
+  (2) effacer du journal en base ce qui a plus de 90 jours ; (3) effacer les vieilles sessions :
+  **décidé**, voir §13 et `0013_sessions.sql`. Les points 1 et 2 restent à décider par Eykem.
 - **Restrictions par pays** : l'admin autorise ou bloque une fonction, avec un motif lu par le membre. Le pays « inconnu » a
   ses propres réglages. Chaque décision et chaque consultation sont journalisées, avec double authentification.
 
@@ -513,28 +513,30 @@ aider à vérifier une identité, **jamais** acheter un niveau, de l'XP ou un ba
 - **Ajout 9** : [SONS-ET-NOTIFICATIONS.md](SONS-ET-NOTIFICATIONS.md). Sons coupés par défaut, fabriqués sans fichier.
 - **Ajout 10** : [IDEES-BIG-BANG.md](IDEES-BIG-BANG.md), « Dix propositions du 24/12 ».
 
-## 13. Durée des sessions (Correctif B, à régler par Eykem)
-Aujourd'hui, une session dure jusqu'à la déconnexion. **Proposition [À VALIDER]** :
+## 13. Durée des sessions (décidé par Eykem le 25/12/2026)
 
 | Qui | Durée maximale | Sans activité |
 |---|---|---|
-| Membre | **30 jours**, puis reconnexion | 14 jours |
-| Admin | **12 heures**, comme le code TOTP | 1 heure |
+| Membre | **14 jours** | **7 jours** |
+| Admin | **12 heures**, comme le code TOTP | **1 heure** |
 
-Trente jours évitent de redemander le mot de passe trop souvent sur un téléphone, et limitent la durée d'une session volée.
+**Pourquoi pas le réglage de Supabase ?** Le projet est sur l'**offre gratuite**. Les réglages « Time-box user sessions » et
+« Inactivity timeout » demandent l'offre Pro, et ils valent pour tout le projet : pas de durée à part pour l'admin.
 
-**Dans le tableau de bord** : Authentication → Sessions, « Time-box user sessions » (720 heures) et « Inactivity timeout »
-(336 heures). Deux limites :
-- ces réglages demandent l'**offre Pro**. Sur l'offre gratuite, ils ne sont pas disponibles ;
-- ils valent pour tout le projet : pas de durée à part pour l'admin.
+**Ce qu'on fait** (migration `0013_sessions.sql`, à lancer par Eykem) :
+1. La tâche de nuit qui existe déjà (`wappity-effacement`, 3 h 17 UTC) efface aussi les vieilles sessions. **Aucune seconde tâche.**
+   L'adresse IP gardée avec une session part avec elle.
+2. La page admin se ferme après 1 heure sans activité, ou 12 heures en tout (`assets/js/lib/idle.js`). C'est un confort : la vraie
+   protection est la base, qui exige déjà un code de moins de 12 heures à chaque action.
+3. L'observatoire montre le nombre de sessions effacées, ou dit que Supabase refuse.
 
-**Sur l'offre gratuite, recommandé** : une migration en P2, montrée à Eykem avant.
-1. Une tâche quotidienne efface les sessions de plus de 30 jours, ou inactives depuis 14 jours. Elle **efface aussi l'adresse IP**
-   gardée avec elles : c'est la purge du §10.2. Le droit d'effacer dans `auth.sessions` est à vérifier.
-2. Pour l'admin, la base exige déjà un code de moins de 12 heures à chaque action. On ajoute la déconnexion côté page à 12 heures
-   ou après 1 heure sans activité.
+**Limites, sans détour** :
+- l'effacement passe une fois par nuit, et à chaque connexion d'un membre : une session peut dépasser la limite de quelques heures ;
+- un jeton déjà donné reste valable jusqu'à sa fin (1 heure par défaut) ;
+- l'heure sans activité de l'admin n'est comptée que si la page est ouverte ;
+- le droit d'effacer dans `auth.sessions` n'est vérifié que sur une base locale : le contrôle à la fin de 0013 le dira chez Supabase.
 
-Un jeton déjà donné reste valable jusqu'à sa fin (1 heure par défaut). Le membre voit : « Ta session a expiré, reconnecte-toi. »
-Le texte sur l'adresse IP pourra alors dire « 30 jours au plus » pour la session.
+Après le lancement de 0013, et seulement si le contrôle répond « oui », les textes publics pourront dire « 14 jours environ »
+pour l'adresse IP gardée avec une session.
 
 Source : [Supabase, sessions](https://supabase.com/docs/guides/auth/sessions).

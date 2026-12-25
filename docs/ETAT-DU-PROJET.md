@@ -16,7 +16,8 @@ Pages, comptes et règles d'accès dans Supabase.
 | 4b et 4c : admin réelle | faites en local, **0012 à lancer par Eykem** |
 | 5 : Dork Builder | pas commencée |
 | 6 : mise en ligne | pas commencée ; aucun dépôt distant, rien n'a été poussé |
-| 7 à 12, puis l'espace pirate | pas commencées |
+| Espace pirate, P1 : liste, page publique, recherche | faite en local, **0013 et 0014 à lancer par Eykem** |
+| 7 à 12, et la suite de l'espace pirate | pas commencées |
 
 Le site n'a donc **pas encore de contenu** : les trois galaxies sont marquées « bientôt ».
 
@@ -35,7 +36,7 @@ navigateur ── pages HTML + modules ES (assets/js), sans build
 | `*.html` | accueil, connexion, finaliser, pilules, hub, Ma page, règles, confidentialité, 404, admin, maquette de l'admin |
 | `assets/js/` | un fichier par page ou par panneau ; logique pure et testée dans `lib/` |
 | `assets/css/` | `base.css` pour tout le site, `admin.css` pour l'observatoire |
-| `supabase/migrations/` | 0001 à 0012, à lancer dans l'ordre, une seule fois chacune |
+| `supabase/migrations/` | 0001 à 0014, à lancer dans l'ordre, une seule fois chacune |
 | `supabase/checks/` | `sante.sql` : la vraie base est-elle comme prévu ? Lecture seule |
 | `supabase/tests/`, `tests/` | tests SQL ; tests Node et navigateur |
 | `tools/` | serveur local, extraction des échos |
@@ -85,7 +86,7 @@ base ; pilule rouge sans retour ; pas de recherche sur une personne ; ROOT et le
 Rien de tout cela n'est fait.
 
 **Avant de pousser**
-- [ ] Migrations lancées jusqu'à 0012, puis `sante.sql` sans MANQUE.
+- [ ] Migrations lancées jusqu'à 0014, puis `sante.sql` sans MANQUE.
 - [ ] Version finale des règles relue ; si elle change, nouvelle version dans la base **et** dans `config.js`.
 - [ ] Imports versionnés (demande 86) : GitHub Pages garde les fichiers en cache quelques minutes.
 - [ ] Adresse email de l'auteur git décidée.
@@ -111,5 +112,5 @@ Rien de tout cela n'est fait.
 - [ ] Aucune erreur dans la console.
 
 ## Prochaine action
-Eykem lance `0011_outils_connus.sql`, `0012_observatoire.sql`, puis `supabase/checks/sante.sql` (331 lignes OK), se donne
+Eykem lance les migrations 0011 à 0014 qui ne l'ont pas encore été, dans l'ordre, puis `supabase/checks/sante.sql` (334 lignes OK), se donne
 le rôle admin et active son code dans `admin.html`. Ensuite : étape 5, La Machine.

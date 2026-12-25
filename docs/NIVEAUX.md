@@ -50,11 +50,15 @@ Il faut les quatre conditions **à la fois**, vérifiées par la base :
 
 **Une condition ne dépend jamais de ce qui n'existe pas encore.**
 - Une condition qui compte un contenu se lit « **tout ce qui est publié, dans la limite de N** » : énigmes, missions,
-  galaxies, Décodages, extraits. Exemple : avec 8 énigmes publiées, « vingt énigmes » veut dire 8.
-- Si une condition devient impossible, la base la considère comme **remplie**, et l'observatoire le signale à l'admin.
+  galaxies, Décodages. Exemple : avec 8 énigmes publiées, « vingt énigmes » veut dire 8.
+- Si rien n'est publié, la condition est **remplie**, et l'observatoire le signale à l'admin.
 - Le calcul se fait au moment du passage : un contenu ajouté plus tard ne retire jamais un niveau acquis.
-- **Garde-fou proposé [À VALIDER]** : cette règle ne s'applique jamais au compte confirmé, à l'ancienneté, à la bonne conduite,
-  ni aux validations d'Eykem (niveaux 11 et 12). Une panne ne doit pas ouvrir un haut niveau.
+- **Garde-fou (décidé par Eykem le 25/12/2026)** : cette règle vaut **seulement** pour les conditions qui comptent un contenu publié
+  petit à petit : énigmes, galaxies, missions, Décodages. Elle ne s'applique **jamais** au compte confirmé, à l'ancienneté, à la
+  bonne conduite, aux validations d'Eykem, ni à l'épreuve finale du niveau 12.
+- **« Rien n'est publié » n'est pas « le comptage est en panne ».** Un comptage absent ou illisible **refuse** le passage.
+  Modèle : `mayPass()` dans `assets/js/pirate-maquette/lib.js`, avec son test. La base appliquera la même règle, et le test SQL
+  viendra avec la migration des niveaux.
 
 Ni un niveau ni de l'XP ne s'achètent, que ce soit avec de l'argent, des jetons ou des butins.
 
