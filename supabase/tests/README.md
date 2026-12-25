@@ -31,6 +31,7 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0012_observatoire.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0013_sessions.sql
     psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0014_pirates.sql
+    psql -d wappity_test -v ON_ERROR_STOP=1 -f supabase/migrations/0015_connexions.sql
     python3 supabase/checks/generer_sante.py dbname=wappity_test   # après une nouvelle migration : réécrit sante.sql
     psql -d wappity_test -f supabase/tests/10_tests.sql | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/20_echos.sql | grep -E "OK|ECHEC|PASSENT"
@@ -44,6 +45,7 @@ Les réponses utilisées ici sont des réponses de test, jamais celles des vraie
     psql -d wappity_test -f supabase/tests/95_observatoire.sql 2>&1 | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/96_sessions.sql 2>&1 | grep -E "OK|ECHEC|PASSENT"
     psql -d wappity_test -f supabase/tests/97_pirates.sql 2>&1 | grep -E "OK|ECHEC|PASSENT"
+    psql -d wappity_test -f supabase/tests/98_connexions.sql 2>&1 | grep -E "OK|ECHEC|PASSENT"
     dropdb wappity_test
 
 Résultat attendu : 38 lignes `OK` puis `TOUS LES TESTS PASSENT`,
@@ -57,7 +59,8 @@ puis 10 lignes `OK` puis `TOUS LES TESTS DES 18 ANS PASSENT`,
 puis 7 lignes `OK` puis `TOUS LES TESTS DES OUTILS PASSENT`,
 puis 89 lignes `OK` puis `TOUS LES TESTS DE L'OBSERVATOIRE PASSENT`,
 puis 6 lignes `OK` puis `TOUS LES TESTS DES SESSIONS PASSENT`,
-puis 18 lignes `OK` puis `TOUS LES TESTS DE PIRATES PASSENT`.
+puis 18 lignes `OK` puis `TOUS LES TESTS DE PIRATES PASSENT`,
+puis 22 lignes `OK` puis `TOUS LES TESTS DES CONNEXIONS PASSENT`.
 
 ## Contrôler la vraie base
 

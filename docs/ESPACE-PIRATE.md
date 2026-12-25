@@ -423,13 +423,11 @@ ce que le site fait aujourd'hui, et leur version doit changer en même temps que
 ### 10.2 Connexions et pays (P2)
 - Enregistré : compte, date, type d'appareil, système, navigateur, langue, fuseau, pays, et le site d'origine à la première
   arrivée (gardé dans l'onglet jusqu'à l'accord, puis envoyé). Effacé après 12 mois.
-- **Le pays : à vérifier avant de coder.** La documentation de Supabase lit la première adresse de `x-forwarded-for`. Or un
-  navigateur peut écrire lui-même cette première valeur, et les suivantes sont ajoutées derrière. Il ne faut donc pas s'y fier.
-  La documentation de Cloudflare ne dit pas si un `cf-ipcountry` envoyé par le navigateur est remplacé.
-- **L'essai, avec un compte de test** : une fonction temporaire, réservée à ce compte, rend les **noms** des en-têtes reçus et
-  `cf-ipcountry`. On l'appelle normalement, puis avec de faux `cf-ipcountry` et `x-forwarded-for`. Si la fausse valeur passe,
-  l'en-tête est rejeté. Le SQL sera montré à Eykem, qui le lance, puis la fonction est supprimée.
-- **Si aucun en-tête n'est fiable** : arrêt, puis choix d'Eykem. Solution probable : le pays déclaré par le membre.
+- **Le pays : essayé sur la vraie base le 25/12/2026**, avec le compte de test et une fonction temporaire. `cf-ipcountry` arrive
+  jusqu'à la base, et une fausse valeur envoyée par le navigateur est **remplacée** par la vraie : on s'en sert. Une fausse adresse
+  dans `x-forwarded-for` **passe**, en première place : on ne la lit jamais. Un VPN change le pays.
+- **Base** : `0015_connexions.sql`. Rien n'est enregistré avant l'accord sur une version des règles plus récente que le 23/12.
+  La nouvelle version et les textes viendront ensuite, dans une migration à lancer au moment où le site est publié.
 - **Adresse IP : ce qui est vraiment gardé** (documentation Supabase, lue le 25/12)
 
 | Où | Contient l'IP ? | Combien de temps |
