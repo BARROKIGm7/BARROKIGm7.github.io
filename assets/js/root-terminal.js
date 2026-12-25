@@ -2,6 +2,7 @@
 // Pour l'instant, des lignes de DÉMONSTRATION écrites ici, sans aucune source extérieure. Plus tard, elles
 // viendront de la base, qui vérifiera elle-même la pilule rouge (docs/PROMPTS.md, étape 10).
 // Le texte animé est caché aux lecteurs d'écran, qui reçoivent une phrase fixe : rien n'est lu en boucle.
+// Tout suit le temps écoulé, pas un nombre d'étapes : un tour dure pareil sur une machine lente ou rapide.
 // Mouvement réduit : une ligne fixe. Onglet caché, terminal hors de l'écran ou bouton pause : arrêt.
 const LINES = [
   "scan --galaxie M51 | grep signal  # 3 échos, 0 certitude",
@@ -16,6 +17,7 @@ const LINES = [
 const CYCLE_MS = [7000, 10000];
 const TYPE_MS = 38;
 const ERASE_MS = 11;
+const BLANK_MS = 300;
 const DOTS = ['M9 6.5v11M15 6.5v11', 'M8.5 6v12l9.5-6z'];
 
 const element = (tag, properties = {}, ...children) => {
@@ -43,45 +45,39 @@ export function startRootTerminal(list, { reduced, lines = LINES }) {
 
   let paused = false;
   let visible = false;
-  let timer = 0;
+  let frame = 0;
+  let last = 0;                           // instant de l'image précédente, 0 après un arrêt
+  let elapsed = 0;                        // temps passé dans ce tour, pauses non comprises
   let index = Math.floor(Math.random() * lines.length);
-  let shown = 0;
-  let erasing = false;
-  let hold = 0;
+  const newCycle = () => CYCLE_MS[0] + Math.random() * (CYCLE_MS[1] - CYCLE_MS[0]);
+  let cycle = newCycle();
 
   const isRunning = () => visible && !paused && !document.hidden && !reduced.matches;
-  function next() {
-    timer = 0;
-    if (!isRunning()) return;
-    const line = lines[index];
-    let wait = erasing ? ERASE_MS : TYPE_MS * (0.6 + Math.random() * 0.8);
-    if (!erasing && shown < line.length) {
-      shown += 1;
-      if (shown === line.length) {
-        // La ligne reste affichée le temps qu'il faut pour que le tour entier dure de 7 à 10 s.
-        const cycle = CYCLE_MS[0] + Math.random() * (CYCLE_MS[1] - CYCLE_MS[0]);
-        hold = Math.max(2500, cycle - line.length * (TYPE_MS + ERASE_MS));
-        erasing = true;
-        wait = hold;
-      }
-    } else if (shown > 0) {
-      shown -= 1;
-    } else {
-      erasing = false;
+  // Un tour : écrire, laisser lire, effacer, un blanc. Combien de lettres à cet instant ?
+  function shownAt(ms, length) {
+    const erase = cycle - BLANK_MS - length * ERASE_MS;
+    return Math.max(0, Math.min(length, ms < erase ? Math.floor(ms / TYPE_MS) : length - Math.ceil((ms - erase) / ERASE_MS)));
+  }
+  function draw(now) {
+    if (last) elapsed += now - last;
+    last = now;
+    if (elapsed >= cycle) {
+      elapsed = (elapsed - cycle) % cycle;                                                          // le retard ne s'ajoute pas
+      cycle = newCycle();
       index = (index + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length;   // jamais deux fois la même de suite
-      wait = 300;
     }
-    text.textContent = lines[index].slice(0, shown);
-    timer = setTimeout(next, wait);
+    const words = lines[index].slice(0, shownAt(elapsed, lines[index].length));
+    if (text.textContent !== words) text.textContent = words;
+    frame = requestAnimationFrame(draw);
   }
   function update() {
-    clearTimeout(timer);
-    timer = 0;
+    cancelAnimationFrame(frame);
+    last = 0;
     if (reduced.matches) text.textContent = lines[index];
     pause.hidden = reduced.matches;
     pause.setAttribute('aria-label', paused ? 'Reprendre le terminal' : 'Mettre le terminal en pause');
     shape.setAttribute('d', DOTS[Number(paused)]);
-    if (isRunning()) next();
+    if (isRunning()) frame = requestAnimationFrame(draw);
   }
   pause.addEventListener('click', () => { paused = !paused; update(); });
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(item);

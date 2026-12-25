@@ -11,19 +11,30 @@ const text = 'document.querySelector(".root-screen > span:nth-child(2)").textCon
 test('terminal de ROOT', { skip: !CHROME && 'Chrome ou Chromium absent' }, async (t) => {
   const site = await startSite(t);
   await Promise.all([
-    t.test('il écrit, efface et recommence en 7 à 10 s ; pause ; mouvement réduit', async (t) => {
+    ...[1, 6].map((slow) => t.test(`un tour dure de 7 à 10 s, processeur ralenti ${slow} fois`, async (t) => {
+      const page = await openPage(t);
+      await mockBackend(page, member());
+      await enter(page, site, '/hub.html', seen);
+      await page.send('Emulation.setCPUThrottlingRate', { rate: slow });
+      await page.evaluate(`(() => { const span = document.querySelector('.root-screen > span:nth-child(2)'); window.starts = []; let before = null;
+        new MutationObserver(() => { const now = span.textContent.length; if (now && before === 0) starts.push(performance.now()); before = now; }).observe(span, { childList: true, characterData: true, subtree: true });
+        document.querySelector('.root-terminal').scrollIntoView({ block: 'center' }); })()`);
+      for (const count of [1, 2, 3]) await page.waitFor(`starts.length >= ${count}`, `départ ${count}`);
+      const turns = JSON.parse(await page.evaluate('JSON.stringify(starts.slice(1).map((at, i) => at - starts[i]))'));
+      t.diagnostic(`ralenti ${slow} fois, durée des tours : ${turns.map((turn) => `${(turn / 1000).toFixed(2)} s`).join(', ')}`);
+      assert.ok(turns.every((turn) => turn > 6800 && turn < 10300), `tours : ${turns}`);
+    })),
+    t.test('il écrit sans déplacer la page ; pause ; mouvement réduit', async (t) => {
       const page = await openPage(t);
       await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
       const { calls } = await mockBackend(page, member());
       await enter(page, site, '/hub.html', seen);
-      await page.evaluate(`(() => { const span = document.querySelector('.root-screen > span:nth-child(2)'); window.starts = []; window.heights = new Set(); let before = '';
-        new MutationObserver(() => { const now = span.textContent; if (now.length === 1 && before.length === 0) starts.push(performance.now()); before = now; heights.add(document.querySelector('#path').offsetHeight); })
+      await page.waitFor('document.fonts.status === "loaded" && document.readyState === "complete"', 'polices');
+      await page.evaluate(`(() => { const span = document.querySelector('.root-screen > span:nth-child(2)'); window.heights = new Set();
+        new MutationObserver(() => { heights.add(document.querySelector('#path').offsetHeight); })
           .observe(span, { childList: true, characterData: true, subtree: true });
         document.querySelector('.root-terminal').scrollIntoView({ block: 'center' }); })()`);
-      for (const count of [1, 2]) await page.waitFor(`starts.length >= ${count}`, `départ ${count}`);   // 20 s au plus chacun
-      const turns = JSON.parse(await page.evaluate('JSON.stringify(starts.slice(1).map((at, i) => at - starts[i]))'));
-      t.diagnostic(`durée des tours : ${turns.map((turn) => `${(turn / 1000).toFixed(1)} s`).join(', ')}`);
-      assert.ok(turns.length >= 1 && turns.every((turn) => turn > 6700 && turn < 11000), `tours : ${turns}`);
+      await sleep(4000);   // une ligne entière s'écrit
       assert.equal(await page.evaluate('heights.size'), 1, 'la page ne bouge pas');
       assert.equal(await page.evaluate('document.querySelector(".root-demo").textContent'), 'DÉMO');
       assert.equal(await page.evaluate('document.querySelector(".root-screen").getAttribute("aria-hidden") === "true" && !document.querySelector(".root-terminal [aria-live]")'), true);
