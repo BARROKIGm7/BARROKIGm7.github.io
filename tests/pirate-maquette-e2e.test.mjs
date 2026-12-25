@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHROME, openPage, startSite } from './helpers/browser.mjs';
-import { ago, chain, change, compact, find, firstBroken, gap, look, match, shortId } from '../assets/js/pirate-maquette/lib.js';
+import { ago, chain, change, compact, find, firstBroken, gap, look, match, mayPass, shortId } from '../assets/js/pirate-maquette/lib.js';
 import { isQuiet } from '../assets/js/pirate-maquette/sons.js';
 import { KINDS, cleanName, inspect } from '../assets/js/pirate-maquette/fichiers.js';
 import { BUTINS, LEVELS, ROOT, SOUNDS, TITLES, cote, stepOf } from '../assets/js/pirate-maquette/data.js';
@@ -17,6 +17,23 @@ test('nombres, variation et temps', () => {
   assert.deepEqual([change(2.6), change(-1.4), change(0)].map(({ way, text }) => [way, text]), [['up', '▲ +2,6 %'], ['down', '▼ −1,4 %'], ['flat', '= 0 %']]);
   assert.deepEqual([0, 25, 140, 2900].map(ago), ['maintenant', 'il y a 25 min', 'il y a 2 h', 'il y a 2 j']);
   assert.deepEqual(BUTINS.map((b) => cote(b)), BUTINS.map((b) => cote(b)), 'cote sans hasard');
+});
+
+test('niveaux : un contenu qui manque ne bloque pas, une panne n’ouvre aucun niveau', () => {
+  const content = { enigmes: 20, galaxies: 3, missions: 3, decodages: 1 };
+  const member = { xp: 12000, days: 400, sanctioned: false, proofs: {}, enigmes: 0, galaxies: 0, missions: 0, decodages: 0 };
+  const full = { ...content };
+  const five = { xp: 1200, days: 30, enigmes: 20 };
+  assert.equal(mayPass(five, { ...member, enigmes: 8 }, { ...full, enigmes: 8 }).ok, true, 'tout ce qui est publié suffit');
+  assert.equal(mayPass(five, { ...member, enigmes: 8 }, full).ok, false);
+  assert.equal(mayPass(five, member, { ...full, enigmes: 0 }).ok, true, 'rien de publié : condition remplie');
+  // Panne : comptage absent, vide ou faux. Aucun niveau qui compte un contenu ne s'ouvre.
+  for (const broken of [null, undefined, {}, { ...full, enigmes: null }, { ...full, enigmes: NaN }, { ...full, enigmes: -1 }]) assert.equal(mayPass(five, member, broken).ok, false, JSON.stringify(broken));
+  for (const kind of Object.keys(content)) assert.equal(mayPass({ xp: 0, days: 0, [kind]: content[kind] }, { ...member, ...content }, null).ok, false, kind);
+  // Jamais adaptées : XP, ancienneté, bonne conduite, compte confirmé, validation d'Eykem, épreuve finale. Même sans aucun contenu.
+  const none = { enigmes: 0, galaxies: 0, missions: 0, decodages: 0 };
+  assert.deepEqual(mayPass({ xp: 1200, days: 30 }, { xp: 0, days: 0 }, none).reasons, ['xp', 'ancienneté', 'bonne conduite']);
+  for (const proof of ['compte confirmé', 'validation d’Eykem', 'épreuve finale']) assert.deepEqual(mayPass({ xp: 0, days: 0, proofs: [proof] }, member, none).reasons, [proof]);
 });
 
 test('fichiers : les octets décident, pas le nom', () => {

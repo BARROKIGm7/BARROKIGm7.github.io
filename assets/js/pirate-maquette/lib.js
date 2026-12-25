@@ -81,3 +81,22 @@ export function look(pixels, width, height) {
   return bits.match(/.{4}/g).map((four) => parseInt(four, 2).toString(16)).join('');
 }
 export const gap = (a, b) => [...a].reduce((n, c, i) => n + [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4][parseInt(c, 16) ^ parseInt(b[i], 16)], 0);
+
+// Passage de niveau (docs/NIVEAUX.md §3), modèle de la règle que la base appliquera.
+// `needs` : ce que le niveau demande ; `member` : ce que la base a compté ; `published` : le contenu publié, null si illisible.
+// Seul un contenu publié petit à petit s'adapte à ce qui existe. Tout le reste est exigé, toujours.
+const CONTENT = ['enigmes', 'galaxies', 'missions', 'decodages'];
+export function mayPass(needs, member, published) {
+  const reasons = [];
+  if (!(member.xp >= needs.xp)) reasons.push('xp');
+  if (!(member.days >= needs.days)) reasons.push('ancienneté');
+  if (member.sanctioned !== false) reasons.push('bonne conduite');
+  for (const proof of needs.proofs ?? []) if (member.proofs?.[proof] !== true) reasons.push(proof);   // compte confirmé, validation d'Eykem, épreuve finale
+  for (const kind of CONTENT) {
+    if (!needs[kind]) continue;
+    const available = published?.[kind];
+    if (!Number.isInteger(available) || available < 0) reasons.push(`${kind} : comptage en panne`);   // une panne n'ouvre rien
+    else if (!((member[kind] ?? 0) >= Math.min(needs[kind], available))) reasons.push(kind);
+  }
+  return { ok: !reasons.length, reasons };
+}
