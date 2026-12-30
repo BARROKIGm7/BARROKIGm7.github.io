@@ -8,7 +8,7 @@ import { isQuiet } from '../assets/js/pirate-maquette/sons.js';
 import { KINDS, cleanName, inspect } from '../assets/js/pirate-maquette/fichiers.js';
 import { BUTINS, LEVELS, ROOT, SOUNDS, TITLES, cote, stepOf } from '../assets/js/pirate-maquette/data.js';
 
-const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'salons', 'personnage', 'globe', 'mon-hub'];
+const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'salons', 'personnage', 'globe', 'mon-hub', 'gestion'];
 const clean = (text) => text.replace(/[\u202f\u00a0]/g, ' ');
 
 test('nombres, variation et temps', () => {
@@ -266,6 +266,17 @@ test('la maquette dans le navigateur', { skip: !CHROME && 'Chrome ou Chromium ab
       await page.waitFor(`!document.querySelector('#mon-hub [aria-busy=true]')`, 'cartes chargées');
       await is(`document.querySelectorAll('#mon-hub .px-error').length === 1 && document.querySelector('[data-card=echos]').textContent.includes('Vérifie la source')`, 'panne isolée');
 
+      // Gestion : motif exigé, phrase à recopier, message privé fermé tant qu'on ne l'ouvre pas.
+      await go('gestion');
+      await page.evaluate(`document.querySelectorAll('#gestion [role=tab]')[1].click()`);
+      await is(`!document.querySelector('#gestion').textContent.includes('Laisse-moi tranquille')`, 'message signalé fermé');
+      await press('Lire le message signalé et son contexte');
+      await page.evaluate(`document.querySelectorAll('#gestion [role=tab]')[6].click()`);
+      await is(`document.querySelector('#gestion').textContent.includes('message signalé lu')`, 'lecture journalisée');
+      await page.evaluate(`document.querySelectorAll('#gestion [role=tab]')[2].click()`);
+      await press('Baisser d’un niveau');
+      await page.evaluate(`(() => { document.querySelector('#geste-motif').value = 'Triche prouvée'; document.querySelector('#dialog .button.danger').click(); })()`);
+      await is(`document.querySelector('#dialog').open && document.activeElement.id === 'geste-phrase'`, 'phrase exigée');
       assert.deepEqual(errors, []);
       assert.deepEqual(outside, []);
     })));
