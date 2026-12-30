@@ -33,6 +33,7 @@ const FORMS = [
 const thicken = (size) => (size > 40 ? size / 24 : 0.4);
 
 export async function startGalaxyText(titles, { reduced }) {
+  if (navigator.connection?.saveData) return;   // économie de données demandée : le texte simple, sans photo
   const small = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
   // Les photos sont partagées par tous les textes : aucune n'est demandée deux fois.
   const photos = new Map();
