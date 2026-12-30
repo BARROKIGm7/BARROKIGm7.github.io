@@ -56,8 +56,12 @@ adossé à Supabase (comptes, niveaux, contenus protégés, journal d'activité)
 9. **Liens vérifiés uniquement** : avant d'ajouter un outil, vérifier son dépôt ou site officiel
    (voir `docs/REFERENCES.md`). Interdits : marchés darknet, annuaires d'adresses .onion,
    bots de fuites de données, recherche faciale de personnes, dépôts d'« exploits » inconnus.
-10. **Pas de `git push`, pas de déploiement, pas d'action destructive** (suppression de données,
-    migration qui efface, RLS qui ouvre un accès) **sans l'accord explicite d'Eykem**.
+10. **Claude ne fait JAMAIS `git push`**, sous aucune forme, **même si Eykem répond « oui » à une question qui le propose**
+    (règle d'Eykem, 30/12/2026). Claude prépare les commits en local, montre ce qui partirait (`git status`,
+    `git diff --stat origin/main..HEAD`), puis s'arrête. **Eykem lance le push lui-même, dans son terminal.**
+    Claude ne propose donc pas de pousser à sa place : il donne la commande.
+11. **Pas de déploiement, pas d'action destructive** (suppression de données, migration qui efface, RLS qui ouvre
+    un accès) **sans l'accord explicite d'Eykem**.
 
 ## Pile technique
 - **Front** : HTML, CSS, JavaScript natif en modules ES (`<script type="module">`), sans étape de

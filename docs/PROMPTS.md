@@ -412,7 +412,7 @@ Si `gh` manque : `sudo apt install gh`, puis lance toi-même `gh auth login`.
 - Cherche dans tout le dépôt des secrets (service_role, sb_secret_, "PRIVATE KEY", mots de passe,
   réponses d'énigmes) et montre-moi le résultat.
 - Ajoute le remote https://github.com/BARROKIGm7/BARROKIGm7.github.io.git, fais le commit,
-  puis attends mon OK avant `git push -u origin main`.
+  puis arrête-toi : c'est moi qui lance `git push` dans mon terminal, jamais toi.
 - Explique-moi l'activation de GitHub Pages (Settings → Pages → Deploy from a branch → main → / root)
   et les réglages Supabase de docs/ARCHITECTURE.md §13.
 Termine par : modifié / exécuté / testé / reste à vérifier.
