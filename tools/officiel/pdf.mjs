@@ -1,7 +1,6 @@
 // Fait un PDF de chaque document officiel, sans dépendance. Il faut Chrome ou Chromium.
-//   node tools/officiel/pdf.mjs                      lit docs/officiel/
-//   node tools/officiel/pdf.mjs private/officiel     lit les versions remplies
-// Les PDF vont toujours dans private/officiel/, que git ignore.
+//   node tools/officiel/pdf.mjs              lit private/officiel/ ; un autre dossier peut être donné
+// Les textes et les PDF restent dans private/officiel/, que git ignore, jusqu'à la validation d'Eykem.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,7 +70,7 @@ th{background:#e6f3ec}tr{break-inside:avoid}.sign{break-inside:avoid}.sign td{he
 </style></head><body>${body}</body></html>`;
 
 async function main() {
-  const source = join(root, process.argv[2] ?? 'docs/officiel');
+  const source = join(root, process.argv[2] ?? 'private/officiel');
   const target = join(root, 'private/officiel');
   mkdirSync(target, { recursive: true });
   const logo = readFileSync(join(root, 'assets/logo/wappity-logo.svg'), 'utf8').replace(/ filter="url\(#glow\)"/, '');

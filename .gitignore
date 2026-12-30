@@ -37,3 +37,6 @@ __pycache__/
 
 # Pages d’essai : outils de travail, jamais en ligne (docs/CHAINE-BUTINS.md, « Essai du 30/12 »)
 essais/
+
+# Projets de documents officiels : dans private/officiel/ jusqu’à la validation d’Eykem
+docs/officiel/
