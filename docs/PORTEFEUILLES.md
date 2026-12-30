@@ -22,7 +22,23 @@ Une adresse, un seul compte ; cinq au plus par membre, une principale, toutes d�
 et un seul essai. Toute action qui engage le membre demandera une **nouvelle** signature.
 
 - **SQL à relire, à ne pas lancer** : [portefeuilles.sql](../supabase/propositions/portefeuilles.sql). L'interrupteur naît coupé.
-- **Test d'attaque** : [portefeuilles.test.sql](../supabase/propositions/portefeuilles.test.sql), passé le 30/12 sur une base locale jetable.
+- **Test d'attaque** : [portefeuilles.test.sql](../supabase/propositions/portefeuilles.test.sql), 49 contrôles passés le 30/12 sur une base locale jetable.
+- **Preuve du calcul** : [portefeuilles.vecteurs.test.sql](../supabase/propositions/portefeuilles.vecteurs.test.sql), partie 2 ter.
+
+### Ce que le portefeuille affiche
+La première ligne, « wants you to sign in with your Ethereum account », dit « se connecter » alors que ce n'en est pas une. **On ne peut pas la changer** : la
+[norme EIP-4361](https://eips.ethereum.org/EIPS/eip-4361) l'impose mot pour mot. Le seul texte libre est la phrase qui suit l'adresse, que le portefeuille **doit**
+afficher avant la signature. Elle commence donc par :
+> CECI N'EST PAS UNE CONNEXION. Rattacher cette adresse au compte WAPPITY *pseudo*. Gratuit. Aucun paiement, aucune autorisation de depense.
+
+- **Pourquoi garder la norme** : grâce à elle, un portefeuille compare le site écrit dans le message au vrai site, et refuse s'ils diffèrent. Avec un texte libre, la
+  première ligne serait claire, mais cette protection contre les faux sites disparaîtrait.
+- **Certains portefeuilles** peuvent quand même titrer « Se connecter ». La page le dit avant le clic : « Ton portefeuille va peut-être écrire "Se connecter". Ici, tu
+  rattaches seulement une adresse à ton compte. Vérifie ton pseudo dans la phrase. »
+
+### Le réseau
+Il vient du réglage `wallet_chain_id` de la table `settings` : 84532 au départ (Base Sepolia, test), 8453 pour le vrai réseau. Aucun membre ne peut le changer. Réglage
+absent ou abîmé : aucun message n'est fabriqué.
 
 **Limites** : si un membre signe lui-même le message préparé pour le compte d'un autre, son adresse ira à cet autre. Le message nomme donc le compte : il faut le
 lire. Les portefeuilles « contrat » (clé d'accès, plusieurs signatures) sont refusés pour l'instant. Avant d'ouvrir : annoncer l'adresse publique dans les règles.
@@ -47,6 +63,71 @@ Cette question a un standard, [EIP-1271](https://eips.ethereum.org/EIPS/eip-1271
 6. **Des tests d'attaque** : contrat qui dit toujours oui, réponse d'une autre chaîne, contrat absent, nœud muet, propriétaire retiré, signature réutilisée.
 
 Le cas « toujours oui » n'ouvre qu'à son auteur : ce contrat est le sien. Il interdit en revanche de compter une adresse comme une personne.
+
+## 2 ter. Le calcul en SQL est-il juste ? Preuve et coût (30/12/2026)
+Keccak-256 et secp256k1 sont écrits à la main : les lire ne suffit pas. **Règle : un seul écart, et on passe au plan de repli** (2 quater).
+
+| Vérifié sur PostgreSQL 17 et 18 | Total | Écarts |
+|---|---|---|
+| Empreintes : vecteurs officiels de l'équipe Keccak, plus « abc » (vide, 135, 136 octets, plus longs) | 263 | **0** |
+| Additions de points, dont 38 sommes à l'infini | 1 458 | **0** |
+| Écriture d'une adresse, exemples de la norme EIP-55 | 8 | **0** |
+| Vraies signatures, à accepter (565 y pairs, 528 y impairs) | 1 093 | **0** |
+| Fausses signatures, à refuser | 840 | **0** |
+| **Total** | **3 662** | **0** |
+
+- Les signatures viennent de viem 2.58.16. Les 1 093 vraies, et 340 fausses, sont confirmées par libsecp256k1, une bibliothèque en C sans lien avec viem.
+- Hors du fichier : les 321 vecteurs officiels en octets entiers, jusqu'à 4 288 octets, passent aussi.
+- **Le test sait échouer** : six erreurs glissées exprès dans le calcul ont toutes été vues, la plus discrète par 4 écarts.
+- **Limite** : des vecteurs montrent l'absence d'erreur sur ces cas, pas sur tous les cas possibles. Une relecture par un spécialiste reste utile avant l'argent réel.
+
+**Le coût**, sur l'ordinateur d'Eykem (i7-1355U), PostgreSQL 17 bridé à 2 processeurs :
+
+| Appel | Médiane | 95 % sous |
+|---|---|---|
+| Vérifier une signature | **12,7 ms** | 14,9 ms |
+| `wallet_challenge` | 1,0 ms | 2,2 ms |
+| `my_wallets`, 5 adresses | 3,1 ms | 4,8 ms |
+| `link_wallet`, demande inconnue | 0,1 ms | 0,2 ms |
+
+- **Plafond : environ 140 vérifications par seconde** (77 sur un seul processeur). Au-delà, elles attendent leur tour.
+- **Les autres requêtes** passent de 0,5 à 1,1 ms de médiane à saturation. **À ne pas dépasser : 70 par seconde**, la moitié du plafond.
+- **L'abus est borné** : une demande par vérification, donc 5 par minute et par membre. Il faudrait environ **840 membres** qui abusent ensemble pour atteindre 70 par
+  seconde, et 1 680 pour saturer. En une journée, un membre coûte au plus un quart de seconde de calcul.
+- **Défaut trouvé en mesurant, et corrigé** : l'écriture d'une adresse recalculait l'empreinte pour chaque lettre. `my_wallets`, sans limite d'appels, prenait 115 ms.
+- **[À VÉRIFIER]** : le serveur gratuit de Supabase est sans doute plus lent. Refaire la mesure sur un projet d'essai avant d'ouvrir l'interrupteur.
+
+## 2 quater. PLAN DE REPLI : vérifier avec viem, dans une Edge Function
+**Prêt, pas construit.** À déclencher si un vecteur échoue, ou si le coût mesuré chez Supabase est trop haut. Les tables, limites, demandes à usage unique et tests restent.
+
+**Ce qui change dans le SQL**
+1. Retirer les fonctions de calcul (`_keccak256` à `_wallet_signer`, et `_wallet_display`).
+2. Ajouter à `wallets` et `wallet_challenges` une colonne `display`, l'adresse avec ses majuscules, écrite par viem. Contrainte : `lower(display) = address`.
+3. Couper en trois, avec le membre en paramètre, et réserver au seul `service_role` (`revoke` pour tous les autres) :
+   - `wallet_challenge_for(membre, display)` : les mêmes contrôles et le même message ;
+   - `wallet_take(membre, nonce)` : **brûle la demande d'abord**, puis rend le message et l'adresse ;
+   - `wallet_confirm(membre, nonce)` : écrit l'adresse, si la demande a été brûlée depuis moins d'une minute et jamais confirmée (colonne `confirmed_at`).
+4. `is_active_user()` lit le membre connecté : il en faut une version qui reçoit le membre. `my_wallets`, `set_main_wallet` et `unlink_wallet` restent ouvertes aux membres.
+
+**L'Edge Function `portefeuille`** : elle vérifie la session du membre, prend son identifiant **dans la session, jamais dans la demande**, puis appelle ces fonctions.
+```js
+import { getAddress, recoverMessageAddress } from 'npm:viem@2.58.16';   // version fixée
+const HALF = 57896044618658097711785492504343953926418782139537452191302581570759080747168n;
+// viem accepte aussi le « double » d'une signature (s haut) : on garde nos refus, plus stricts.
+export async function signer(message, signature) {
+  if (!/^0x[0-9a-f]{130}$/i.test(signature)) return null;
+  const s = BigInt(`0x${signature.slice(66, 130)}`), v = parseInt(signature.slice(130), 16);
+  if (s === 0n || s > HALF || ![0, 1, 27, 28].includes(v)) return null;
+  try { return (await recoverMessageAddress({ message, signature })).toLowerCase(); } catch { return null; }
+}
+```
+Ce code a été essayé avec Node sur les 1 933 signatures de la partie 2 ter : **0 écart**. Il reste à l'essayer dans Supabase.
+
+**Ce que ça coûte** : une bibliothèque côté serveur à tenir à jour, une fonction à déployer par Eykem, et la clé `service_role` dans l'environnement de Supabase, jamais dans
+le dépôt ni dans le navigateur. **La CSP ne change pas** : la fonction répond à l'adresse Supabase déjà autorisée. Avantage : EIP-1271 (2 bis) aurait déjà sa place.
+
+**Le jour J** : 1. interrupteur coupé ; 2. SQL modifié et test d'attaque adapté ; 3. vecteurs relancés sur `signer` ; 4. Eykem déploie ; 5. un essai avec son propre
+portefeuille ; 6. interrupteur ouvert.
 
 ## 3. Si on changeait d'avis
 Avant d'ouvrir la connexion par portefeuille à de nouveaux membres, il faudrait : un email confirmé ou Discord **obligatoire** avant de gagner quoi que ce soit ; des

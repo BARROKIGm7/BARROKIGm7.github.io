@@ -44,7 +44,9 @@ alter table public.wallets enable row level security;
 alter table public.wallet_challenges enable row level security;
 revoke all on public.wallets, public.wallet_challenges from public, anon, authenticated;
 
-insert into public.settings (key, value) values ('wallet_link_open', 'false') on conflict (key) do nothing;
+-- Deux réglages : l'interrupteur, coupé, et le réseau écrit dans le message. 84532 : Base Sepolia, réseau de test. 8453 : Base, le vrai.
+-- Changer de réseau :  update public.settings set value = '8453', updated_at = now() where key = 'wallet_chain_id';
+insert into public.settings (key, value) values ('wallet_link_open', 'false'), ('wallet_chain_id', '84532') on conflict (key) do nothing;
 
 -- ---------------------------------------------------------------------
 -- 2. LE CALCUL : Keccak-256 et secp256k1. Aucun secret ici : on vérifie, on ne signe jamais.
@@ -196,8 +198,9 @@ end $$;
 -- Écriture officielle d'une adresse (EIP-55) : les majuscules servent de contrôle.
 create or replace function public._wallet_display(p_address text) returns text
 language sql immutable strict set search_path = pg_catalog, public as $$
-  select '0x' || string_agg(case when substr(h, i, 1) >= '8' then upper(substr(a, i, 1)) else substr(a, i, 1) end, '' order by i)
-    from (select substr(lower(p_address), 3) as a, encode(public._keccak256(convert_to(substr(lower(p_address), 3), 'UTF8')), 'hex') as h) t, generate_series(1, 40) i;
+  -- « materialized » : sans ce mot, PostgreSQL recalcule l'empreinte pour chaque lettre (23 ms au lieu de 2 par adresse, mesuré).
+  with t as materialized (select substr(lower(p_address), 3) as a, encode(public._keccak256(convert_to(substr(lower(p_address), 3), 'UTF8')), 'hex') as h)
+  select '0x' || string_agg(case when substr(h, i, 1) >= '8' then upper(substr(a, i, 1)) else substr(a, i, 1) end, '' order by i) from t, generate_series(1, 40) i;
 $$;
 revoke execute on function public._keccak256(bytea), public._hex_number(text), public._number_hex(numeric), public._mod_inverse(numeric, numeric),
   public._secp_sum(numeric, numeric, numeric, numeric), public._wallet_signer(text, text), public._wallet_display(text) from public, anon, authenticated;
@@ -211,9 +214,11 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_uid uuid := auth.uid(); v_address text := lower(btrim(coalesce(p_address, ''))); v_name text; v_now timestamptz := date_trunc('second', now());
   v_nonce text := encode(extensions.gen_random_bytes(16), 'hex'); v_message text;
+  v_chain text := (select value #>> '{}' from public.settings where key = 'wallet_chain_id');
 begin
   if not public.is_active_user() then raise exception 'compte actif et règles acceptées nécessaires'; end if;
   if coalesce((select value from public.settings where key = 'wallet_link_open'), 'false'::jsonb) <> 'true'::jsonb then raise exception 'Le rattachement d''un portefeuille n''est pas encore ouvert.'; end if;
+  if v_chain is null or v_chain !~ '^[1-9][0-9]{0,15}$' then raise exception 'Le réseau n''est pas réglé.'; end if;   -- jamais de réseau deviné
   if v_address !~ '^0x[0-9a-f]{40}$' then raise exception 'Cette adresse n''a pas la bonne forme.'; end if;
   perform pg_advisory_xact_lock(hashtextextended('wappity_portefeuille' || v_uid::text, 24));
   delete from public.wallet_challenges where created_at < now() - interval '1 day';
@@ -222,10 +227,11 @@ begin
     raise exception 'Trop de demandes. Attends un peu avant de recommencer.';
   end if;
   select username into v_name from public.profiles where id = v_uid;
-  -- Format EIP-4361. La phrase n'accepte ni accent ni π : la norme les interdit.
+  -- Format EIP-4361. La première ligne est imposée mot pour mot par la norme, même si ce n'est pas une connexion. La phrase libre le dit
+  -- donc tout de suite, et le portefeuille est tenu de l'afficher. Ni accent ni π : la norme les interdit.
   v_message := 'barrokigm7.github.io wants you to sign in with your Ethereum account:' || chr(10) || public._wallet_display(v_address) || chr(10) || chr(10)
-    || 'Rattacher cette adresse au compte WAPPITY ' || v_name || '. Gratuit. Aucun paiement, aucune autorisation de depense.' || chr(10) || chr(10)
-    || 'URI: https://barrokigm7.github.io/' || chr(10) || 'Version: 1' || chr(10) || 'Chain ID: 84532' || chr(10) || 'Nonce: ' || v_nonce || chr(10)
+    || 'CECI N''EST PAS UNE CONNEXION. Rattacher cette adresse au compte WAPPITY ' || v_name || '. Gratuit. Aucun paiement, aucune autorisation de depense.' || chr(10) || chr(10)
+    || 'URI: https://barrokigm7.github.io/' || chr(10) || 'Version: 1' || chr(10) || 'Chain ID: ' || v_chain || chr(10) || 'Nonce: ' || v_nonce || chr(10)
     || 'Issued At: ' || to_char(v_now at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') || chr(10)
     || 'Expiration Time: ' || to_char((v_now + interval '5 minutes') at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
   insert into public.wallet_challenges (nonce, user_id, address, message, expires_at) values (v_nonce, v_uid, v_address, v_message, v_now + interval '5 minutes');

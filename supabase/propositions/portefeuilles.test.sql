@@ -47,6 +47,7 @@ select pg_temp.as_user(:'A');
 insert into r select 'a1', public.wallet_challenge((select a from w where who = 'victime'));
 select pg_temp.check((select j ->> 'message' like 'barrokigm7.github.io wants you to sign in with your Ethereum account:%' and strpos(j ->> 'message', 'Nonce: ' || (j ->> 'nonce')) > 0
   and strpos(j ->> 'message', 'Issued At: ') > 0 and strpos(j ->> 'message', 'compte WAPPITY pf_victime.') > 0 and j ->> 'message' !~ '[^\x20-\x7e\n]' from r where k = 'a1'), 'message : domaine, date, nombre à usage unique, pseudo, sans accent');
+select pg_temp.check((select split_part(j ->> 'message', chr(10), 4) like 'CECI N''EST PAS UNE CONNEXION. Rattacher cette adresse au compte WAPPITY pf_victime.%' from r where k = 'a1'), 'la première phrase libre dit que ce n''est pas une connexion');
 
 -- 2. LE VOLEUR, avec tous les appels possibles depuis la console
 select pg_temp.as_user(:'B');
@@ -125,6 +126,18 @@ select pg_temp.refuse($q$ select public.wallet_challenge('0x') $q$, 'permission 
 select pg_temp.refuse($q$ select public.link_wallet('a', 'b') $q$, 'permission denied', 'visiteur : pas de rattachement');
 select pg_temp.refuse($q$ select * from public.my_wallets() $q$, 'permission denied', 'visiteur : pas de lecture');
 reset role;
+-- 6 bis. Le réseau vient du réglage, sans toucher aux fonctions ; sans réglage valable, aucun message
+delete from public.wallet_challenges; select pg_temp.as_user(:'A');
+select pg_temp.check(strpos(public.wallet_challenge((select a from w where who = 'v2')) ->> 'message', chr(10) || 'Chain ID: 84532' || chr(10)) > 0, 'réseau par défaut : Base Sepolia, réseau de test');
+select pg_temp.refuse($q$ update public.settings set value = '8453' where key = 'wallet_chain_id' $q$, 'permission denied', 'un membre ne change pas le réseau');
+reset role; update public.settings set value = '8453' where key = 'wallet_chain_id'; select pg_temp.as_user(:'A');
+select pg_temp.check(strpos(public.wallet_challenge((select a from w where who = 'v2')) ->> 'message', chr(10) || 'Chain ID: 8453' || chr(10)) > 0, 'réseau changé par le réglage seul');
+reset role; update public.settings set value = '"1\nNonce: x"' where key = 'wallet_chain_id'; select pg_temp.as_user(:'A');
+select pg_temp.refuse($q$ select public.wallet_challenge((select a from w where who = 'v2')) $q$, 'pas réglé', 'réglage abîmé : refusé');
+reset role; delete from public.settings where key = 'wallet_chain_id'; select pg_temp.as_user(:'A');
+select pg_temp.refuse($q$ select public.wallet_challenge((select a from w where who = 'v2')) $q$, 'pas réglé', 'réglage absent : refusé');
+reset role;
+
 -- 7. Le compte supprimé emporte ses adresses ; rien d'autre que l'adresse n'est gardé
 delete from auth.users where id = :'B';
 select pg_temp.check((select count(*) = 0 from public.wallets), 'compte supprimé : adresses effacées');
