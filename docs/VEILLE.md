@@ -51,8 +51,8 @@ Journal officiel du Faso, revues recensées par le DOAJ (dont l'agronomie). **Ci
 On garde le titre, la date, le lien et une phrase écrite par nous. **Jamais l'article copié.** Dix sites qui reprennent la même dépêche comptent pour **une**
 source.
 
-**Hashtags** : l'Ajout 19 renvoie à l'Ajout 13. **Cet Ajout 13 n'a jamais été reçu.** En attendant ses règles : trois hashtags au plus, pris dans une liste tenue
-par l'admin **[À VALIDER]**.
+**Hashtags** : mêmes règles que pour les membres, trois au plus (PUBLICATIONS.md §3). Pour la veille, ils sont pris dans une liste tenue par l'admin
+**[À VALIDER]**.
 
 ### Qui rédige ?
 Même choix que pour les guides (GUIDES-ET-DEMO.md §6), à faire une seule fois pour les deux.

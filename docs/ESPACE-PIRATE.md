@@ -549,12 +549,13 @@ Déjà appliqué : durées communes, et les nouveaux écrans de la maquette ne s
 **Pas encore tenu** : le hub pèse 703 Ko pour un plafond de 400, à cause des quatre photos des Galaxies. Leur allègement est à décider à part.
 
 ## 15. Ajouts 11 à 19 (30 décembre 2026)
-Tout est en plan et en maquette. Rien n'est en base. Aucun « Ajout 13 » n'a été reçu.
+Tout est en plan ou en maquette. Rien n'est en base. L'Ajout 13 est arrivé après les autres.
 
 | Ajout | Document | Phase | L'essentiel |
 |---|---|---|---|
 | 11, salons | [SALONS.md](SALONS.md) | P2 | quatre sortes, rôles par salon, droits vérifiés par la base ; après l'accord, « Mes données » et Connexions |
 | 12, personnages, carte, widgets, défis | [PERSONNAGES-ET-GLOBE.md](PERSONNAGES-ET-GLOBE.md) | P2, P3, P5 | pièces libres « Jonna » (CC0) ; des pays entiers, jamais un point ; aucune série |
+| 13, publications | [PUBLICATIONS.md](PUBLICATIONS.md) | P2 | 500 signes, 3 sujets, 5 mentions ; « inspiré de » dès cinq mots repris, avec relecture ; écran `#publications` en démo |
 | 14, immersion | [IMMERSION.md](IMMERSION.md) | en cours | durées communes faites dans le CSS ; neuf objets, une seule carte ; mesures |
 | 15, observatoire | [OBSERVATOIRE.md](OBSERVATOIRE.md) | avec chaque fonction | deux files, fiche d'un membre, catalogues, interrupteurs, alertes |
 | 16, stockage | [STOCKAGE.md](STOCKAGE.md) | P2 | 10 Mo par membre proposés ; l'offre gratuite tient environ 75 membres à ce quota |
