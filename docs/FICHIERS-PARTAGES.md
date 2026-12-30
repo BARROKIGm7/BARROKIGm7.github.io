@@ -19,6 +19,7 @@ Une liste blanche : ce qui n'y est pas est refusé.
 
 **Quota par membre [À VALIDER]** : 20 fichiers et 20 Mo par jour, 50 Mo gardés au total. L'offre gratuite de Supabase donne
 **1 Go** pour tout le site : à 50 Mo chacun, **vingt membres suffisent à la remplir**. Recommandé : commencer sans la vidéo.
+**30/12/2026** : [STOCKAGE.md](STOCKAGE.md) propose maintenant **10 Mo** par membre, avec les calculs.
 
 ### Trois précisions sur la demande
 - **Le texte, le code et le CSV n'ont pas de premiers octets reconnaissables.** On vérifie donc que c'est du vrai texte, et on

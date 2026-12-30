@@ -102,6 +102,16 @@ docs/                 ARCHITECTURE, PROMPTS, REFERENCES
   l'Alchimiste du Système** : panneaux en verre sur l'univers vivant, un objet par section (SVG originaux,
   décoratifs, toujours accompagnés de leur texte). Voir docs/ARCHITECTURE.md §8.
 - L'univers galactique est le fond de toutes les pages de compte ; les panneaux sont en verre transparent.
+- **Légèreté** (décision d'Eykem, 30/12/2026), valable partout, pour l'existant et pour la suite :
+  - aucune bibliothèque extérieure de plus sans l'accord d'Eykem ;
+  - images en vignette légère, entières seulement si on les ouvre ; un gros fichier ne se charge jamais seul, on demande ;
+  - listes et messages par petits paquets ; ce qui sort de l'écran est libéré ; un écran rare se charge à l'ouverture ;
+  - fluide sur un téléphone modeste, avec une connexion lente ou coupée ; mode sobre et économie de données respectés ;
+  - animer seulement `transform` et `opacity`, avec les durées de `assets/css/base.css` (docs/IMMERSION.md) ;
+  - **mesurer** poids et temps avant l'affichage utile de chaque écran : `tests/poids.test.mjs` échoue au-delà des
+    plafonds de `tests/plafonds.json`. On ne relève un plafond qu'avec l'accord d'Eykem ;
+  - si une fonction coûte cher pour peu, le dire et proposer de la retirer, même si Eykem l'a demandée.
+- **Rien sans sa gestion** : une fonction n'est livrée qu'avec ses réglages dans l'observatoire (docs/OBSERVATOIRE.md).
 - Accessibilité : contrastes suffisants, focus visible, navigation clavier,
   `prefers-reduced-motion` respecté (pluie Matrix et glitchs désactivés).
 - Tous les écrans : téléphone, tablette, ordinateur, portrait et paysage, dès 320 px ; zones tactiles
@@ -146,3 +156,5 @@ d'Eykem y reçoit une ligne.
   premier passage par Discord : pseudo, règles et 18 ans avant d'entrer.
 - Les utilisateurs sont des pirates : missions et jetons de jeu, sans valeur et sans cryptomonnaie,
   toujours dans le cadre des règles.
+- Messages privés (30/12/2026) : l'admin ne les lit jamais librement. Il ne voit qu'un message signalé, avec son contexte, et
+  cette lecture est journalisée. C'est une promesse de POLICY.md, pas un réglage.

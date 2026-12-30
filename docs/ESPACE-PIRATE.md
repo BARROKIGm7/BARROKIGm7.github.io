@@ -538,3 +538,31 @@ Après le lancement de 0013, et seulement si le contrôle répond « oui », les
 pour l'adresse IP gardée avec une session.
 
 Source : [Supabase, sessions](https://supabase.com/docs/guides/auth/sessions).
+
+## 14. La règle de légèreté (décidée par Eykem le 30/12/2026)
+Elle vaut **partout** : hub, ROOT, Galaxies, Pirates, butins, observatoire, quiz, salons, et tout ce qui viendra. Texte complet dans `CLAUDE.md`.
+- Aucune bibliothèque de plus sans l'accord d'Eykem ; vignettes d'abord ; petits paquets ; gros fichiers à la demande.
+- Poids et temps mesurés pour chaque écran ; `tests/poids.test.mjs` échoue au-delà des plafonds, **à valider par Eykem**.
+- Une fonction qui coûte cher pour peu est signalée, avec une proposition de retrait.
+
+Déjà appliqué : durées communes, et les nouveaux écrans de la maquette ne se chargent qu'à l'ouverture.
+**Pas encore tenu** : le hub pèse 703 Ko pour un plafond de 400, à cause des quatre photos des Galaxies. Leur allègement est à décider à part.
+
+## 15. Ajouts 11 à 16 (30 décembre 2026)
+Tout est en plan et en maquette. Rien n'est en base. Aucun « Ajout 13 » n'a été reçu.
+
+| Ajout | Document | Phase | L'essentiel |
+|---|---|---|---|
+| 11, salons | [SALONS.md](SALONS.md) | P2 | quatre sortes, rôles par salon, droits vérifiés par la base ; après l'accord, « Mes données » et Connexions |
+| 12, personnages, carte, widgets, défis | [PERSONNAGES-ET-GLOBE.md](PERSONNAGES-ET-GLOBE.md) | P2, P3, P5 | pièces libres « Jonna » (CC0) ; des pays entiers, jamais un point ; aucune série |
+| 14, immersion | [IMMERSION.md](IMMERSION.md) | en cours | durées communes faites dans le CSS ; neuf objets, une seule carte ; mesures |
+| 15, observatoire | [OBSERVATOIRE.md](OBSERVATOIRE.md) | avec chaque fonction | deux files, fiche d'un membre, catalogues, interrupteurs, alertes |
+| 16, stockage | [STOCKAGE.md](STOCKAGE.md) | P2 | 10 Mo par membre proposés ; l'offre gratuite tient environ 75 membres à ce quota |
+
+**Règle neuve** : aucune fonction n'est livrée sans sa gestion dans l'observatoire.
+
+**Contradiction réglée** : l'Ajout 11 dit que l'admin voit tout, l'Ajout 15 qu'il ne lit jamais les messages privés librement. Le plus récent
+l'emporte, et la promesse est écrite dans `POLICY.md`.
+
+**Changements sur d'anciennes décisions, à valider** : quota de 10 Mo au lieu de 50 (Ajout 7) ; l'onglet « Équipage » de la barre du bas s'appellerait
+« Fil », car un équipage est maintenant un groupe ; salons ouverts dès le niveau 0, alors que la discussion s'ouvrait au niveau 4.

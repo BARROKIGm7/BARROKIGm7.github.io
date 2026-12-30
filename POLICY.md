@@ -86,6 +86,7 @@ WAPPπY sert à **comprendre**, pas à nuire.
 - **Toi** : tu vois ton propre historique dans « Ma page », avec ce que l'admin a fait sur ton compte.
 - **Alertes** : un usage suspect pourra être repéré automatiquement, mais aucune sanction n'est automatique : une personne décide.
 - **Signalements** : si un membre signale ta photo de profil, l'admin peut la regarder, la retirer ou classer le signalement. On ne te dit pas qui a signalé.
+- **Messages privés** : ils n'existent pas encore. Quand ils existeront, l'admin ne les lira **jamais librement** : il ne verra un message privé que s'il a été signalé, avec quelques messages autour pour comprendre, et cette lecture sera notée. C'est une promesse, pas un réglage. Limite à connaître : ces messages ne seront pas chiffrés de bout en bout ; la personne qui gère la base chez Supabase garde un accès technique, qu'elle s'engage à ne pas utiliser pour les lire.
 - **Suspension** : tu lis le motif à ta prochaine visite et tu peux contester la décision par le contact de la section 10.
 
 ## 7. Sanctions

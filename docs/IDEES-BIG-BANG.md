@@ -120,7 +120,7 @@ moyen (une étape complète avec base), grand (plusieurs étapes).
 - **Apporte** : de l'entraide, à cinq.
 - **ROOT** : 05 MASTER.
 - **Coût** : grand : invitations, départs, signalements, modération.
-- **Risques** : pression entre membres, harcèlement, modération pour une seule personne. « Équipage » nomme déjà le fil d'activité dans ESPACE-PIRATE : trouver un autre mot.
+- **Risques** : pression entre membres, harcèlement, modération pour une seule personne. « Équipage » nomme déjà le fil d'activité dans ESPACE-PIRATE : trouver un autre mot. **30/12** : « équipage » garde le sens de groupe, l'onglet deviendrait « Fil » (SALONS.md).
 - **Dépend de** : l'espace pirate et assez de membres. À revoir dans plusieurs mois.
 
 ## Les prototypes
