@@ -139,7 +139,7 @@ un placement. On ne promet aucune valeur.
 9. Afficher une cote à côté d'un prix peut-il passer pour un conseil de placement ?
 
 ## 6. Ajout 22 : signer en clair, et l'image de la page des butins
-**Plan seulement** (30 décembre 2026). Aucune adresse posée, aucune clé écrite. Les monnaies et les portefeuilles du projet sont dans PAIEMENTS.md §9 et §10.
+**Plan seulement** (30 décembre 2026). Aucune adresse posée, aucune clé écrite. Les monnaies et les portefeuilles du projet sont dans PAIEMENTS.md §4 et §5.
 
 ### Ce que le membre lit avant de signer
 Le site prépare l'ordre. **C'est toujours le membre qui signe**, dans son portefeuille, une action à la fois.
@@ -156,7 +156,7 @@ Le site prépare l'ordre. **C'est toujours le membre qui signe**, dans son porte
 - **Jamais** de signature automatique, de clé déléguée, ni d'ordre groupé qui cacherait ce qu'on signe.
 - **Conséquence avec l'USDC** : payer par un contrat demande en général deux actions, d'abord autoriser une somme, puis acheter. On les montre **l'une après
   l'autre**, chacune expliquée, avec une autorisation limitée au montant exact, jamais illimitée. Un virement direct de portefeuille à portefeuille n'a pas
-  besoin d'autorisation, mais il perd la sécurité du « tout ou rien » (PAIEMENTS.md §9).
+  besoin d'autorisation, mais il perd la sécurité du « tout ou rien » (PAIEMENTS.md §4).
 - **Si le portefeuille affiche autre chose que notre page, il faut refuser** : c'est lui qui dit vrai. Une page piratée peut mentir.
 - Certains portefeuilles montrent encore un texte illisible. Une norme pour décrire un ordre en clair, ERC-7730, est portée par la
   [Fondation Ethereum depuis le 12/05/2026](https://blog.ethereum.org/2026/05/12/clear-signing-announcement). À fournir avec notre contrat **[À VALIDER]**.
