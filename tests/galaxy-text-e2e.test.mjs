@@ -73,6 +73,7 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   await page.waitFor('document.querySelectorAll(".galaxy-text-ready").length === 4', 'photos prêtes');
   const photos = JSON.parse(await page.evaluate(asked));
   assert.equal(new Set(photos).size, 4);
+  assert.ok(photos.every((path) => path.endsWith('-640.webp')), `téléphone : photos légères seulement ; ${photos}`);
   for (const path of photos) assert.ok(statSync(new URL(`..${path}`, import.meta.url)).size <= 150 * 1024, path);
 
   assert.deepEqual(JSON.parse(await page.evaluate('JSON.stringify([...document.querySelectorAll(".door h3")].map((name) => name.textContent + name.querySelectorAll("canvas[aria-hidden=true]").length))')),
@@ -107,4 +108,23 @@ test('texte galactique', { skip: !CHROME && 'Chrome ou Chromium absent' }, async
   await page.evaluate('document.querySelector("#galaxies").dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }))');
   await sleep(400);
   assert.equal(await image(), still, 'mouvement réduit : image fixe, même au survol');
+});
+
+// Le téléphone reçoit toujours les photos de 640 px, même dense ou tenu en largeur ; les autres écrans, celles de 1024 px.
+test('taille des photos selon l’écran', { skip: !CHROME && 'Chrome ou Chromium absent' }, async (t) => {
+  const [site, page] = await Promise.all([startSite(t), openPage(t)]);
+  await mockBackend(page, member());
+  for (const [label, width, height, deviceScaleFactor, mobile, light] of [
+    ['téléphone', 390, 844, 2, true, true], ['téléphone très dense', 412, 915, 3.5, true, true], ['téléphone en largeur', 844, 390, 3, true, true],
+    ['tablette', 820, 1180, 2, true, false], ['ordinateur', 1280, 800, 1, false, false], ['ordinateur dense', 1440, 900, 2, false, false],
+  ]) {
+    await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile });
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+    await enter(page, site, '/hub.html', { 'wappity-chemin': 'vu', 'wappity-visite-hub': 'vue' });
+    await page.evaluate('document.querySelector("#galaxies").scrollIntoView({ block: "center" })');
+    await page.waitFor('document.querySelectorAll(".galaxy-text-ready").length === 4', `${label} : photos prêtes`);
+    const names = JSON.parse(await page.evaluate(`JSON.stringify(performance.getEntriesByType('resource').map(({ name }) => name).filter((name) => name.includes('/img/galaxies/')))`));
+    assert.equal(new Set(names).size, 4, `${label} : une seule taille par photo`);
+    assert.ok(names.every((name) => name.endsWith('-640.webp') === light), `${label} : ${names}`);
+  }
 });

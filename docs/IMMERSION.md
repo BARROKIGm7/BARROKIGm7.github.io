@@ -73,7 +73,7 @@ Les réponses de Supabase sont simulées et non comptées. Les vrais temps seron
 | Connexion | 194 | 194 | 29 | 0,6 |
 | Premiers pas | 190 | 190 | 30 | 1,7 |
 | WAKE_UP | 194 | 194 | 30 | 2,1 |
-| **Hub** | 221 | **703, au-delà du plafond de 400** | 48 | 2,2 |
+| **Hub** | 221 | **382** (703 sur ordinateur, photos de 1024 px) | 48 | 2,2 |
 | Ma page | 216 | 216 | 40 | 2,6 |
 | Pirates | 206 | 206 | 38 | 2,2 |
 | Page d'un pirate | 201 | 206 | 37 | 2,2 |
@@ -115,9 +115,9 @@ Défilement continu de 6 secondes, Chrome sans carte graphique, donc un cas sév
 `tests/poids.test.mjs` échoue au-delà. Le poids est vérifié à chaque fois ; le temps, avec `TEMPS=1`, car il dépend de la machine.
 
 ## 7. Ce qui coûte cher pour peu
-1. **Les photos dans les lettres du hub** : 481 Ko, soit plus des deux tiers de la page, et une bonne part des images perdues. Un essai à 640 px
-   (131 Ko) a été **retiré le 30/12** : il perdait 34 à 43 % du détail fin. À traiter à part, avec l'accord d'Eykem. Proposition : une seule photo fixe
-   sur téléphone, les quatre animées sur ordinateur.
+1. **Les photos dans les lettres du hub** : réglé le 30/12, à la demande d'Eykem. Deux tailles : 640 px (162 Ko les quatre) sur téléphone, 1024 px
+   (482 Ko) sur tablette et ordinateur. C'est la taille de l'écran qui décide, pas sa densité, sinon presque tous les téléphones prendraient la grande.
+   Le plafond de 400 Ko se mesure sur téléphone. Prix à payer : un détail un peu moins fin sur les téléphones denses.
 2. **La chaîne de modules** : une quarantaine de petits fichiers se découvrent l'un après l'autre. Une balise `modulepreload` par fichier devrait raccourcir
    l'attente des pages de compte sans rien retirer. C'est ma première proposition ; à mesurer.
 3. **Trois graisses de police** : 64 Ko. Deux suffiraient sans doute.

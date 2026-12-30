@@ -6,7 +6,7 @@ Quatre photos, dans `assets/img/galaxies/`, sous licence [Creative Commons Attri
 Licence et crédit lus le 22/12/2026 sur la page de chaque image et sur les pages d'utilisation
 [ESA/Hubble](https://esahubble.org/copyright/) et [ESA/Webb](https://esawebb.org/copyright/).
 **Modifications** : recadrées, réduites à 1024 px de large, un peu éclaircies, couleurs renforcées,
-converties en WebP ; le Cigare est aussi tourné à l'horizontale.
+converties en WebP ; le Cigare est aussi tourné à l'horizontale. Une copie de 640 px de chacune (`…-640.webp`) sert aux téléphones.
 Dans le hub, elles se relaient dans chaque texte, en rotation et en fondu, avec des étoiles dessinées par-dessus.
 Aucun logo n'est repris. Ni la NASA ni l'ESA ne soutiennent WAPPπY.
 

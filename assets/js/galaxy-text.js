@@ -35,13 +35,17 @@ const thicken = (size) => (size > 40 ? size / 24 : 0.4);
 export async function startGalaxyText(titles, { reduced }) {
   if (navigator.connection?.saveData) return;   // économie de données demandée : le texte simple, sans photo
   const small = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+  // Deux tailles par photo : 640 px sur téléphone, même tenu en largeur, 1024 px au-delà. C'est la taille de l'écran qui
+  // décide, pas sa densité : presque tous les téléphones sont denses, et prendraient la grande avec un srcset ordinaire.
+  const phone = window.matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
+  const sized = (url) => (phone ? url.replace(/\.webp$/, '-640.webp') : url);
   // Les photos sont partagées par tous les textes : aucune n'est demandée deux fois.
   const photos = new Map();
   const load = (url) => {
     if (!photos.has(url)) {
       const entry = { image: null };
       const image = new Image();
-      image.src = url;
+      image.src = sized(url);
       entry.ready = image.decode().then(() => { entry.image = image; return true; }, () => false);
       photos.set(url, entry);
     }
