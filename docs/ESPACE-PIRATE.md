@@ -548,7 +548,7 @@ Elle vaut **partout** : hub, ROOT, Galaxies, Pirates, butins, observatoire, quiz
 Déjà appliqué : durées communes, et les nouveaux écrans de la maquette ne se chargent qu'à l'ouverture.
 **Pas encore tenu** : le hub pèse 703 Ko pour un plafond de 400, à cause des quatre photos des Galaxies. Leur allègement est à décider à part.
 
-## 15. Ajouts 11 à 19 (30 décembre 2026)
+## 15. Ajouts 11 à 24 (30 décembre 2026)
 Tout est en plan ou en maquette. Rien n'est en base. L'Ajout 13 est arrivé après les autres.
 
 | Ajout | Document | Phase | L'essentiel |
@@ -562,6 +562,8 @@ Tout est en plan ou en maquette. Rien n'est en base. L'Ajout 13 est arrivé apr�
 | 17, démonstration et guides | [GUIDES-ET-DEMO.md](GUIDES-ET-DEMO.md) | P2, P3 | **jamais de faux membre humain** ; profils « DÉMO » à part, invisibles en mode public ; guides automatiques marqués, sourcés, sans API payante |
 | 18, paiements | [PAIEMENTS.md](PAIEMENTS.md) | **P7, fermée** | WAPPπY ne touche jamais l'argent ; pas d'anonymat, mais un pseudonyme entre membres ; InTouch Burkina à rencontrer en premier ; questions pour la banque et le juriste |
 | 19, veille | [VEILLE.md](VEILLE.md) | P3 | la veille propose, Eykem valide ; sources ouvertes avec licence ; X écarté, car payant ; interrupteur et plafonds |
+| 20 | — | — | **jamais reçu** |
+| 22, monnaies et portefeuilles du projet | [PAIEMENTS.md](PAIEMENTS.md) §9 et §10, [CHAINE-BUTINS.md](CHAINE-BUTINS.md) §6 | **P7, fermée** | USDC puis ETH sur la même chaîne ; Bitcoin converti ailleurs ; clé sur portefeuille matériel ; ordre lu en clair |
 
 **Règle neuve** : aucune fonction n'est livrée sans sa gestion dans l'observatoire.
 

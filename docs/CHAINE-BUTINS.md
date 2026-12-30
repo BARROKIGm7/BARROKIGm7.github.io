@@ -136,6 +136,52 @@ un placement. On ne promet aucune valeur.
 8. Qui répond d'une image contrefaite déjà vendue ?
 9. Afficher une cote à côté d'un prix peut-il passer pour un conseil de placement ?
 
+## 6. Ajout 22 : signer en clair, et l'image de la page des butins
+**Plan seulement** (30 décembre 2026). Aucune adresse posée, aucune clé écrite. Les monnaies et les portefeuilles du projet sont dans PAIEMENTS.md §9 et §10.
+
+### Ce que le membre lit avant de signer
+Le site prépare l'ordre. **C'est toujours le membre qui signe**, dans son portefeuille, une action à la fois.
+
+| Ligne affichée | Exemple (démo) |
+|---|---|
+| Quoi | « Acheter le butin *Boussole*, numéro 12 » |
+| Combien | « 5 USDC », et rien d'autre |
+| Vers qui | pseudo du vendeur et adresse **en entier** |
+| Frais du réseau | estimation, dans la monnaie de la chaîne, et « à la charge de : toi » |
+| Réseau | « Base Sepolia, réseau de test » |
+| Ce que cet ordre autorise ensuite | « Rien. Aucune dépense future. » |
+
+- **Jamais** de signature automatique, de clé déléguée, ni d'ordre groupé qui cacherait ce qu'on signe.
+- **Conséquence avec l'USDC** : payer par un contrat demande en général deux actions, d'abord autoriser une somme, puis acheter. On les montre **l'une après
+  l'autre**, chacune expliquée, avec une autorisation limitée au montant exact, jamais illimitée. Un virement direct de portefeuille à portefeuille n'a pas
+  besoin d'autorisation, mais il perd la sécurité du « tout ou rien » (PAIEMENTS.md §9).
+- **Si le portefeuille affiche autre chose que notre page, il faut refuser** : c'est lui qui dit vrai. Une page piratée peut mentir.
+- Certains portefeuilles montrent encore un texte illisible. Une norme pour décrire un ordre en clair, ERC-7730, est portée par la
+  [Fondation Ethereum depuis le 12/05/2026](https://blog.ethereum.org/2026/05/12/clear-signing-announcement). À fournir avec notre contrat **[À VALIDER]**.
+
+### Comparer une adresse
+L'adresse est toujours affichée **en entier**, par groupes de quatre signes, avec un bouton pour la copier. Texte d'aide :
+> Compare **tous** les groupes avec ton portefeuille, pas seulement le début et la fin : on peut fabriquer une adresse qui leur ressemble. Ne la recopie
+> jamais depuis ton historique ou un message. Au premier paiement vers une adresse, envoie une petite somme pour essayer.
+
+### Direction visuelle
+Les deux images d'inspiration n'ont pas été reçues avec le message : ceci suit seulement leur description.
+
+| Élément | Comment | Bouge ? |
+|---|---|---|
+| Fond | bleu nuit profond, plus sombre au bord, continu avec l'univers existant | non |
+| Cristaux | polygones SVG dessinés par nous, deux ou trois faces de lumière différente | légère dérive |
+| Trame de réseau | lignes et points fins, un motif SVG répété | opacité seulement |
+| Socle | trois ellipses et un halo derrière le butin | halo : opacité |
+| Jetons en gravitation | disques à nos signes (π, étoile, boussole), **jamais le logo d'une monnaie** | rotation, 3 au plus |
+| Titre | large et dense, avec JetBrains Mono déjà présente ; pas de police en plus | non |
+| Accent doré | une seule action dorée par écran ; le doré ne veut jamais dire « gain » | non |
+
+- SVG et CSS seulement, `transform` et `opacity`, durées de `base.css`. Tout s'arrête hors de l'écran, en mode sobre et en mouvement réduit.
+- Plafond proposé pour ce décor : **15 Ko**, aucune image. À mesurer sur la maquette **[À VALIDER]**.
+- **Jamais** de personnage, de gant, de logo de marque ni de visage d'une personne réelle. Nos formes, notre palette galactique, nos noms.
+- Rien dans ce décor ne doit pousser à acheter : ni compte à rebours, ni courbe qui monte.
+
 ## Sources
 - [Base : se connecter au réseau](https://docs.base.org/base-chain/quickstart/connecting-to-base.md) et [robinets](https://docs.base.org/tools/network-faucets)
 - [Polygon Amoy, présentation d'Alchemy](https://www.alchemy.com/overviews/polygon-amoy-testnet)
