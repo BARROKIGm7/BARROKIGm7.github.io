@@ -1,0 +1,7 @@
+{
+  "note": "Plafonds de la règle de légèreté (docs/IMMERSION.md, partie 6). Proposés le 30/12/2026, à valider par Eykem. Poids en Ko compressés, réponses de Supabase non comprises. depart : avant de défiler ; tout : page parcourue jusqu'en bas ; utile : ms avant l'affichage utile, réseau lent et processeur ralenti 4 fois.",
+  "texte": { "depart": 130, "tout": 130, "utile": 1500 },
+  "entree": { "depart": 220, "tout": 220, "utile": 1500 },
+  "compte": { "depart": 250, "tout": 400, "utile": 3000 },
+  "maquette": { "depart": 200, "tout": 200, "utile": 3000 }
+}

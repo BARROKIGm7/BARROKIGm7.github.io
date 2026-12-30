@@ -200,7 +200,7 @@ a.px-row, button.px-row { cursor: pointer; }
   .px-step { grid-template-columns: minmax(0, 1fr) 15rem; } .px-step img { height: 10rem; }
   .px .fond-toggle { bottom: 0.7rem; }
 }
-@media (prefers-reduced-motion: no-preference) { .px-screen { animation: px-in 0.25s ease-out; } @keyframes px-in { from { opacity: 0; transform: translateY(6px); } } }
+@media (prefers-reduced-motion: no-preference) { .px-screen { animation: px-in var(--tempo-panel) var(--tempo-ease); } @keyframes px-in { from { opacity: 0; transform: translateY(6px); } } }
 
 /* Retouches après lecture des captures */
 .px-box > .todo { justify-self: start; }

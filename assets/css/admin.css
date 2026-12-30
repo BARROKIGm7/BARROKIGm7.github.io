@@ -50,9 +50,9 @@
 .astrolabe .plate { opacity: 0.75; }
 .astrolabe .ticks { stroke-width: 5; stroke-dasharray: 1 7.64; }
 .astrolabe .rays { stroke: var(--data); stroke-width: 6; stroke-linecap: round; }
-.astrolabe .rete { opacity: 0.8; animation: spin 240s linear infinite; }
+.astrolabe .rete { opacity: 0.8; animation: spin var(--loop-slowest) linear infinite; }
 .astrolabe .star, .astrolabe .pin { fill: var(--gold); stroke: none; }
-.astrolabe .alidade { fill: rgb(227 201 135 / 0.3); animation: spin-back 90s linear infinite; }
+.astrolabe .alidade { fill: rgb(227 201 135 / 0.3); animation: spin-back var(--loop-slower) linear infinite; }
 .hero-text { flex: 1 1 11rem; }
 .hero h2 { margin: 0; font-size: 1.05rem; }
 .hero-number { margin: 0; font-size: 3.6rem; font-weight: 800; line-height: 1.1; }
@@ -97,8 +97,8 @@ a.act { display: inline-flex; align-items: center; margin-left: -0.5rem; }
   .journal > li > time { grid-area: auto; }
   .journal > li > .what, .journal > li > .acts { grid-column: auto; }
 }
-.journal .new { animation: arrive 2.5s ease-out; }
-@keyframes arrive { from { background: rgb(var(--accent-rgb) / 0.2); } }
+.journal .new { animation: arrive var(--tempo-max) var(--tempo-ease); }
+@keyframes arrive { from { opacity: 0.2; } }
 .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem 0.9rem; margin-top: 0.8rem; }
 .filters label { flex: 1 1 8rem; color: var(--muted); font-size: 0.82rem; }
 .observatory input[type='search'], .observatory select, .observatory textarea { display: block; width: 100%; min-height: 44px; padding: 0.4rem 0.7rem; border: 1px solid rgb(var(--muted-rgb) / 0.55); border-radius: 10px; background: #0b120e; color: var(--ink); font: inherit; font-size: 1rem; }
