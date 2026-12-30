@@ -563,7 +563,10 @@ Tout est en plan ou en maquette. Rien n'est en base. L'Ajout 13 est arrivé apr�
 | 18, paiements | [PAIEMENTS.md](PAIEMENTS.md) | **P7, fermée** | WAPPπY ne touche jamais l'argent ; pas d'anonymat, mais un pseudonyme entre membres ; InTouch Burkina à rencontrer en premier ; questions pour la banque et le juriste |
 | 19, veille | [VEILLE.md](VEILLE.md) | P3 | la veille propose, Eykem valide ; sources ouvertes avec licence ; X écarté, car payant ; interrupteur et plafonds |
 | 20 | — | — | **jamais reçu** |
+| 21, documents officiels | [docs/officiel](officiel/LISEZ-MOI.md) | avant P7 | six projets **non signés**, dont le registre des décisions ; nom civil jamais deviné ; PDF faits en local |
 | 22, monnaies et portefeuilles du projet | [PAIEMENTS.md](PAIEMENTS.md) §9 et §10, [CHAINE-BUTINS.md](CHAINE-BUTINS.md) §6 | **P7, fermée** | USDC puis ETH sur la même chaîne ; Bitcoin converti ailleurs ; clé sur portefeuille matériel ; ordre lu en clair |
+| 23, connexion du portefeuille | [PORTEFEUILLES.md](PORTEFEUILLES.md) §4 à 8 | P6 | le portefeuille du membre d'abord ; quatre fournisseurs comparés ; CSP montrée, pas appliquée |
+| 24, pas de connexion Web3 | [PORTEFEUILLES.md](PORTEFEUILLES.md) §1 à 3 | P6 | rattacher une adresse publique à un compte existant ; SQL proposé, **pas lancé** |
 
 **Règle neuve** : aucune fonction n'est livrée sans sa gestion dans l'observatoire.
 

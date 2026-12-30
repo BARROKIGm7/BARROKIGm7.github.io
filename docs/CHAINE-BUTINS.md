@@ -65,6 +65,8 @@ de test peut aussi être arrêté un jour, comme Mumbai : rien n'y est garanti p
   l'écrire dans la fiche, mais pas la cacher. Conseiller un portefeuille réservé à cet usage.
 - WalletConnect demande un identifiant de projet et passe par des relais tiers. À ajouter à la CSP et à la page
   Confidentialité. Un portefeuille installé dans le navigateur éviterait ce relais : à proposer en premier **[À VALIDER]**.
+- **Le détail** est dans [PORTEFEUILLES.md](PORTEFEUILLES.md) (Ajouts 23 et 24) : d'abord le portefeuille du membre, sans aucun domaine en plus ; un portefeuille
+  intégré plus tard, Coinbase Smart Wallet recommandé ; aucune clé chez nous ; aucune connexion au site par portefeuille.
 - **Sans portefeuille**, le butin reste au registre interne. La carte dit clairement « registre WAPPπY » ou « publié sur
   Base Sepolia (test) ». Les deux ont la même cote et les mêmes droits sur le site.
 

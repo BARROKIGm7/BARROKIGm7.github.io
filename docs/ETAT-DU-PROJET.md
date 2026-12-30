@@ -16,7 +16,7 @@ Pages, comptes et règles d'accès dans Supabase.
 | 4b et 4c : admin réelle | faites en local, **0012 à lancer par Eykem** |
 | 5 : Dork Builder | pas commencée |
 | 6 : mise en ligne | pas commencée ; aucun dépôt distant, rien n'a été poussé |
-| Espace pirate, P1 : liste, page publique, recherche | faite en local, 0013 et 0014 lancées le 25/12 ; **0015 (connexions) à lancer par Eykem** |
+| Espace pirate, P1 : liste, page publique, recherche | faite en local, 0013 et 0014 lancées le 25/12, **0015 (connexions) le 30/12**, contrôle « oui / oui » |
 | 7 à 12, et la suite de l'espace pirate | pas commencées |
 
 Le site n'a donc **pas encore de contenu** : les trois galaxies sont marquées « bientôt ».
@@ -112,5 +112,5 @@ Rien de tout cela n'est fait.
 - [ ] Aucune erreur dans la console.
 
 ## Prochaine action
-Eykem lance les migration `0015_connexions.sql`, puis `supabase/checks/sante.sql` (352 lignes OK), se donne
+`0015_connexions.sql` est lancée (30/12). Eykem lance `supabase/checks/sante.sql` (352 lignes OK), se donne
 le rôle admin et active son code dans `admin.html`. Ensuite : étape 5, La Machine.
