@@ -8,7 +8,7 @@ import { isQuiet } from '../assets/js/pirate-maquette/sons.js';
 import { KINDS, cleanName, inspect } from '../assets/js/pirate-maquette/fichiers.js';
 import { BUTINS, LEVELS, ROOT, SOUNDS, TITLES, cote, stepOf } from '../assets/js/pirate-maquette/data.js';
 
-const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'salons', 'personnage', 'globe'];
+const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'salons', 'personnage', 'globe', 'mon-hub'];
 const clean = (text) => text.replace(/[\u202f\u00a0]/g, ' ');
 
 test('nombres, variation et temps', () => {
@@ -260,6 +260,11 @@ test('la maquette dans le navigateur', { skip: !CHROME && 'Chrome ou Chromium ab
       await is(`document.querySelectorAll('.gl-map .on').length === 2`, 'deux pays');
       await press('Devenir invisible');
       await is(`!document.querySelector('.gl-map .on') && !document.querySelector('.gl-zones')`, 'invisible');
+
+      // Mon hub : une carte en panne ne bloque pas les autres.
+      await go('mon-hub');
+      await page.waitFor(`!document.querySelector('#mon-hub [aria-busy=true]')`, 'cartes chargées');
+      await is(`document.querySelectorAll('#mon-hub .px-error').length === 1 && document.querySelector('[data-card=echos]').textContent.includes('Vérifie la source')`, 'panne isolée');
 
       assert.deepEqual(errors, []);
       assert.deepEqual(outside, []);

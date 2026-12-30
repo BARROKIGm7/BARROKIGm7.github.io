@@ -271,3 +271,8 @@ a.px-row, button.px-row { cursor: pointer; }
 /* Carte des amis : des zones entières, jamais un point */
 .gl-map { display: block; width: 100%; height: auto; border-radius: 14px; background: #06110f; } .gl-map path { fill: #17332a; stroke: #06110f; stroke-width: 0.6; } .gl-map .on { fill: var(--accent); }
 .gl-zones, .gl-zones ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; } .gl-zones li li { display: flex; align-items: center; gap: 0.6rem; }
+
+/* Mon hub : cartes à ranger ; la forme de ce qui arrive, pas un rond qui tourne */
+.wg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; } .wg { align-content: space-between; }
+.wg-body { display: grid; justify-items: start; gap: 0.5rem; min-height: 7rem; align-content: start; } .wg-shape { width: 80%; height: 1.2rem; border-radius: 8px; background: rgb(var(--muted-rgb) / 0.18); } .wg-shape.short { width: 45%; }
+.px-check.px-box { grid-template-columns: 24px minmax(0, 1fr); padding: 0.7rem 1rem; }
