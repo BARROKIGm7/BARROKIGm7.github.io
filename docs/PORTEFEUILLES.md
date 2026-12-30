@@ -22,7 +22,7 @@ Une adresse, un seul compte ; cinq au plus par membre, une principale, toutes d�
 et un seul essai. Toute action qui engage le membre demandera une **nouvelle** signature.
 
 - **SQL à relire, à ne pas lancer** : [portefeuilles.sql](../supabase/propositions/portefeuilles.sql). L'interrupteur naît coupé.
-- **Test d'attaque** : [portefeuilles.test.sql](../supabase/propositions/portefeuilles.test.sql), 49 contrôles passés le 30/12 sur une base locale jetable.
+- **Test d'attaque** : [portefeuilles.test.sql](../supabase/propositions/portefeuilles.test.sql), 62 contrôles passés le 30/12 sur une base locale jetable.
 - **Preuve du calcul** : [portefeuilles.vecteurs.test.sql](../supabase/propositions/portefeuilles.vecteurs.test.sql), partie 2 ter.
 
 ### Ce que le portefeuille affiche
@@ -64,6 +64,12 @@ Cette question a un standard, [EIP-1271](https://eips.ethereum.org/EIPS/eip-1271
 
 Le cas « toujours oui » n'ouvre qu'à son auteur : ce contrat est le sien. Il interdit en revanche de compter une adresse comme une personne.
 
+### L'interrupteur
+Il se pilote depuis l'observatoire, « Réglages » : admin avec double authentification seulement, et chaque geste est noté au journal.
+- **Ouvrir** demande de confirmer que les règles et la page Confidentialité annoncent l'adresse publique. La base refuse sans cette confirmation.
+- **Couper** est immédiat et n'efface rien. Chacun peut encore détacher ses adresses.
+- L'admin voit le réseau et des totaux, jamais une adresse. Tant que le SQL n'est pas lancé, l'interrupteur est grisé et dit pourquoi.
+
 ## 2 ter. Le calcul en SQL est-il juste ? Preuve et coût (30/12/2026)
 Keccak-256 et secp256k1 sont écrits à la main : les lire ne suffit pas. **Règle : un seul écart, et on passe au plan de repli** (2 quater).
 
@@ -72,11 +78,11 @@ Keccak-256 et secp256k1 sont écrits à la main : les lire ne suffit pas. **Règ
 | Empreintes : vecteurs officiels de l'équipe Keccak, plus « abc » (vide, 135, 136 octets, plus longs) | 263 | **0** |
 | Additions de points, dont 38 sommes à l'infini | 1 458 | **0** |
 | Écriture d'une adresse, exemples de la norme EIP-55 | 8 | **0** |
-| Vraies signatures, à accepter (565 y pairs, 528 y impairs) | 1 093 | **0** |
+| Vraies signatures, à accepter (639 y pairs, 574 y impairs) | 1 213 | **0** |
 | Fausses signatures, à refuser | 840 | **0** |
-| **Total** | **3 662** | **0** |
+| **Total** | **3 782** | **0** |
 
-- Les signatures viennent de viem 2.58.16. Les 1 093 vraies, et 340 fausses, sont confirmées par libsecp256k1, une bibliothèque en C sans lien avec viem.
+- Les signatures viennent de viem 2.58.16. Les 1 213 vraies, et 340 fausses, sont confirmées par libsecp256k1, une bibliothèque en C sans lien avec viem.
 - Hors du fichier : les 321 vecteurs officiels en octets entiers, jusqu'à 4 288 octets, passent aussi.
 - **Le test sait échouer** : six erreurs glissées exprès dans le calcul ont toutes été vues, la plus discrète par 4 écarts.
 - **Limite** : des vecteurs montrent l'absence d'erreur sur ces cas, pas sur tous les cas possibles. Une relecture par un spécialiste reste utile avant l'argent réel.
@@ -121,7 +127,7 @@ export async function signer(message, signature) {
   try { return (await recoverMessageAddress({ message, signature })).toLowerCase(); } catch { return null; }
 }
 ```
-Ce code a été essayé avec Node sur les 1 933 signatures de la partie 2 ter : **0 écart**. Il reste à l'essayer dans Supabase.
+Ce code a été essayé avec Node sur les 2 053 signatures de la partie 2 ter : **0 écart**. Il reste à l'essayer dans Supabase.
 
 **Ce que ça coûte** : une bibliothèque côté serveur à tenir à jour, une fonction à déployer par Eykem, et la clé `service_role` dans l'environnement de Supabase, jamais dans
 le dépôt ni dans le navigateur. **La CSP ne change pas** : la fonction répond à l'adresse Supabase déjà autorisée. Avantage : EIP-1271 (2 bis) aurait déjà sa place.

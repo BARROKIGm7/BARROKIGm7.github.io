@@ -6,6 +6,7 @@
 --  RIEN N'EST ENREGISTRÉ après le lancement : l'interrupteur « wallet_link_open » naît coupé. On l'ouvre seulement
 --  quand les règles et la page Confidentialité annoncent l'adresse publique, et que les membres les ont acceptées.
 --
+--  - l'interrupteur se pilote depuis l'observatoire (« Réglages »), jamais dans le code ;
 --  - ce n'est PAS un moyen de connexion : le membre est déjà connecté par Discord ou par email ;
 --  - la base écrit elle-même le message EIP-4361 (domaine, date, nombre à usage unique, pseudo) et le garde ;
 --  - elle retrouve l'adresse à partir de la signature, sans aucun service extérieur ;
@@ -306,5 +307,32 @@ end $$;
 
 revoke execute on function public.wallet_challenge(text), public.link_wallet(text, text), public.my_wallets(), public.set_main_wallet(text), public.unlink_wallet(text) from public, anon;
 grant  execute on function public.wallet_challenge(text), public.link_wallet(text, text), public.my_wallets(), public.set_main_wallet(text), public.unlink_wallet(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 6. L'OBSERVATOIRE : l'interrupteur, réservé à l'admin avec double authentification, et noté au journal
+-- ---------------------------------------------------------------------
+-- Des totaux seulement : l'admin ne voit ici ni une adresse, ni à qui elle est.
+create or replace function public.admin_wallets() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public._require_admin();
+  return jsonb_build_object('open', coalesce((select value from public.settings where key = 'wallet_link_open'), 'false'::jsonb) = 'true'::jsonb,
+    'chain', (select value #>> '{}' from public.settings where key = 'wallet_chain_id'),
+    'addresses', (select count(*) from public.wallets), 'members', (select count(distinct user_id) from public.wallets));
+end $$;
+
+-- Ouvrir demande de confirmer que les membres sont prévenus. Couper est immédiat, n'efface rien, et laisse chacun détacher ses adresses.
+create or replace function public.admin_set_wallet_link(p_on boolean, p_announced boolean default false) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._require_admin();
+  if p_on is null then raise exception 'choix manquant'; end if;
+  if p_on and p_announced is not true then raise exception 'Confirme d''abord que les règles et la page Confidentialité annoncent l''adresse publique.'; end if;
+  insert into public.settings (key, value) values ('wallet_link_open', to_jsonb(p_on))
+    on conflict (key) do update set value = excluded.value, updated_at = now();
+  perform public._log_admin('rattachement des portefeuilles ' || case when p_on then 'ouvert' else 'coupé' end);
+end $$;
+revoke execute on function public.admin_wallets(), public.admin_set_wallet_link(boolean, boolean) from public, anon;
+grant  execute on function public.admin_wallets(), public.admin_set_wallet_link(boolean, boolean) to authenticated;
 
 commit;

@@ -35,7 +35,7 @@ export async function adminBackend(page, { me = member({ username: 'Chef_Test', 
     created_at: minutesAgo(i * 900 + 40), last_sign_in_at: minutesAgo(i * 60), last_seen_at: minutesAgo(i * 60), policy_version: POLICY_VERSION, policy_accepted_at: minutesAgo(i * 900),
     suspended_reason: null, suspended_at: null, avatar: `/assets/pirates/${['vigie', 'corsaire', 'decodeur'][i % 3]}.svg`, has_image: false, verified: i % 2 === 0 }));
   const EVENTS = [['login', null], ['tool_open', 'dork-builder'], ['fragment_read', 'pierre-alchimiste'], ['admin_action', 'historique consulté'], ['enigme_failed', 'la-porte'], ['pill_red', null]];
-  const state = { me, factors, broken: null, terminal: true, feeds: [], sources: [{ id: 'art-guerre', title: 'L’Art de la guerre', author: 'Sun Tzu', world: 'eveil', kind: 'eveil', nature: 'savoir', rights: 'domaine_public', etat: 'a_valider', storage_path: null, pdf_at: null, created_at: minutesAgo(9000) }],
+  const state = { me, factors, broken: null, terminal: true, wallets: { open: false, chain: '84532', addresses: 3, members: 2 }, feeds: [], sources: [{ id: 'art-guerre', title: 'L’Art de la guerre', author: 'Sun Tzu', world: 'eveil', kind: 'eveil', nature: 'savoir', rights: 'domaine_public', etat: 'a_valider', storage_path: null, pdf_at: null, created_at: minutesAgo(9000) }],
     feed: Array.from({ length: 40 }, (_, i) => { const [event, detail] = EVENTS[i % 6]; const p = people[i % 12]; const admin = event === 'admin_action';
       return { id: 500 - i, user_id: admin ? me.id : p.id, username: admin ? me.username : p.username, event, detail, created_at: minutesAgo(i * 17 + 1), target_id: admin ? p.id : null, target_name: admin ? p.username : null }; }),
     echos: ['On apprend à vérifier', 'Le doute est une boussole', 'Une phrase avec une réponse'].map((texte, i) => ({ id: i + 1, texte, partie: 'wappity', statut: 'propose', actif: false, public: false, mention: i ? null : 'inspiré d’un livre de test', livre: null, page: null, texte_origine: null })),
@@ -59,6 +59,8 @@ export async function adminBackend(page, { me = member({ username: 'Chef_Test', 
     admin_remove_pdf: ({ p_id: id }) => { state.sources.find((s) => s.id === id).pdf_at = null; return `${id}.pdf`; },
     admin_reports: () => state.reports, admin_remove_image: ({ p_member: id }) => { state.reports = []; return `${id}/avatar.webp`; }, admin_dismiss_reports: () => { state.reports = []; return null; },
     admin_alerts: () => state.alerts, admin_close_alert: () => { state.alerts = []; return null; },
+    admin_wallets: () => state.wallets,
+    admin_set_wallet_link: ({ p_on: on }) => { state.wallets.open = on; return null; },
     admin_set_terminal: ({ p_on: on }) => { state.terminal = on; return null; },
     admin_add_feed: ({ p_title: title, p_url: url, p_kind: kind }) => { state.feeds.push({ id: 1, title, url, kind }); return null; }, admin_remove_feed: () => { state.feeds = []; return null; },
     admin_stats: ({ p_period: period }) => { const n = COUNTS[period]; const hours = { '24h': 1, '7j': 24, '30j': 24, '1an': 168 }[period];
@@ -79,6 +81,8 @@ export async function adminBackend(page, { me = member({ username: 'Chef_Test', 
     if (method === 'OPTIONS') return reply(200, {});
     const name = path.match(/\/rpc\/(\w+)$/)?.[1];
     if (name) {
+      if (name === 'admin_wallets' && !state.wallets) return reply(404, { code: 'PGRST202', message: name });
+      if (name === 'admin_set_wallet_link') { const { p_on: on, p_announced: told } = JSON.parse(request.postData); if (on && !told) return reply(400, { code: 'P0001', message: 'Confirme d\'abord que les règles l\'annoncent.' }); }
       if (name === state.broken) return reply(500, { message: 'panne' });
       if (refuse && name.startsWith('admin_')) return reply(400, { code: 'P0001', message: 'Réservé à l\'admin, avec double authentification.' });
       return rpc[name] ? reply(200, rpc[name](JSON.parse(request.postData || '{}'))) : reply(404, { code: 'PGRST202', message: name });

@@ -1,16 +1,22 @@
-// Règles et versions, réglages (terminal de ROOT, futures sources, appareils), état du système.
+// Règles et versions, réglages (terminal de ROOT, portefeuilles, futures sources, appareils), état du système.
 import { POLICY_VERSION } from '../config.js';
 import { supabase } from '../supabase-client.js';
 import { h, number } from './charts.js';
 import { enrollDevice } from './gate.js';
 import { $, ask, button, card, closeSheet, empty, facts, field, fullDate, openSheet, plural, rpc, select, sheetForm, toast } from './kit.js';
 
+const NETWORKS = { 84532: 'Base Sepolia, réseau de test', 8453: 'Base, VRAI réseau' };
+
 export function mountSettings({ draw, isLive, changed }) {
+  // null : pas encore dans la base (proposition non lancée). On ne redemande pas à chaque rafraîchissement.
+  let wallets = {};
+  const readWallets = async () => { if (wallets) try { wallets = await rpc('admin_wallets'); } catch (error) { if (error.code !== 'PGRST202') throw error; wallets = null; } };
   const refresh = card('systeme', async () => {
     const start = performance.now();
     const overview = await rpc('admin_overview');
     const delay = Math.round(performance.now() - start);
     const { totp } = await ask(supabase.auth.mfa.listFactors());
+    await readWallets();
     return () => {
       draw(overview);
       const { system, policy } = overview;
@@ -29,6 +35,10 @@ export function mountSettings({ draw, isLive, changed }) {
         ['Usages d’outils', '90 jours, puis totaux sans nom'], ['Reste du journal', '12 mois'], ['Présence', 'effacée après 3 minutes']]));
 
       $('root-switch').checked = overview.terminal !== false;
+      $('wallet-switch').disabled = !wallets;
+      $('wallet-switch').checked = Boolean(wallets?.open);
+      $('wallet-hint').textContent = wallets ? `Réseau : ${NETWORKS[wallets.chain] ?? 'non réglé'}. ${plural(wallets.addresses, 'adresse')} chez ${plural(wallets.members, 'membre')}. Couper n’efface rien.`
+        : 'Pas encore installé dans la base : l’interrupteur s’activera quand Eykem aura lancé le SQL.';
       $('feed-list').replaceChildren(...overview.feeds.map((feed) => h('li', {}, h('a', { href: feed.url, target: '_blank', rel: 'noopener noreferrer' }, `${feed.title} (nouvel onglet)`),
         ` ${feed.kind === 'theorie' ? 'théorie, étiquetée' : 'actualité'} `, button('Retirer', async () => { await rpc('admin_remove_feed', { p_id: feed.id }); toast('Flux retiré.'); await refresh(); changed(); }, 'act danger'))));
       if (!overview.feeds.length) $('feed-list').replaceChildren(empty('Aucune source pour l’instant. Le terminal montre ses lignes de démonstration.'));
@@ -57,6 +67,22 @@ export function mountSettings({ draw, isLive, changed }) {
     const wanted = target.checked;
     target.disabled = true;
     try { await rpc('admin_set_terminal', { p_on: wanted }); toast(wanted ? 'Terminal de ROOT allumé.' : 'Terminal de ROOT éteint pour tout le monde.'); changed(); } catch { target.checked = !wanted; toast('Le réglage n’a pas été enregistré. Réessaie.'); }
+    target.disabled = false;
+    target.focus();
+  });
+  // Couper est immédiat. Ouvrir passe par une fiche : l'interrupteur ne bouge qu'une fois la base d'accord.
+  const setWallets = async (on, announced) => { await rpc('admin_set_wallet_link', { p_on: on, p_announced: announced }); toast(on ? 'Rattachement des portefeuilles ouvert.' : 'Rattachement des portefeuilles coupé pour tout le monde.'); await refresh(); changed(); };
+  $('wallet-switch').addEventListener('change', async ({ target }) => {
+    const wanted = target.checked;
+    target.checked = !wanted;
+    if (wanted) {
+      sheetForm('Ouvrir le rattachement ?', [h('p', {}, `Les membres pourront rattacher une adresse publique à leur compte. Réseau : ${NETWORKS[wallets.chain] ?? 'non réglé'}.`),
+        h('label', { className: 'check' }, h('input', { type: 'checkbox', name: 'announced' }), h('span', {}, 'Les règles et la page Confidentialité annoncent l’adresse publique, et les membres les ont acceptées.'))],
+      { submit: 'Ouvrir', send: ({ announced }) => setWallets(true, announced.checked) });
+      return;
+    }
+    target.disabled = true;
+    try { await setWallets(false, false); } catch { toast('Le réglage n’a pas été enregistré. Réessaie.'); }
     target.disabled = false;
     target.focus();
   });

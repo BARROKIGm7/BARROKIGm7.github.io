@@ -36,7 +36,7 @@ Quiz, pièces de personnages, salons et rôles, sujets interdits, pays par fonct
 - **Sujets interdits** : le mot bloqué n'est pas montré au membre ; il lit la règle concernée.
 
 ## 4. Interrupteurs
-Salons, publications, création de butins, fichiers, carte des amis, quiz, notifications, terminal, et tout le site.
+Salons, publications, création de butins, fichiers, carte des amis, quiz, notifications, terminal, portefeuilles (déjà dans « Réglages », PORTEFEUILLES.md §2), et tout le site.
 
 - Couper **met en pause et n'efface rien**. Le membre lit une phrase claire, écrite d'avance.
 - La **base** refuse l'action : cacher le bouton ne suffit pas.

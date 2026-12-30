@@ -138,6 +138,39 @@ reset role; delete from public.settings where key = 'wallet_chain_id'; select pg
 select pg_temp.refuse($q$ select public.wallet_challenge((select a from w where who = 'v2')) $q$, 'pas réglé', 'réglage absent : refusé');
 reset role;
 
+-- 6 ter. L'adresse tapée en majuscules est la même adresse
+insert into public.settings (key, value) values ('wallet_chain_id', '84532'); delete from public.wallet_challenges; select pg_temp.as_user(:'A');
+insert into r select 'maj', public.wallet_challenge((select ' 0x' || upper(substr(a, 3)) || ' ' from w where who = 'v2'));
+select pg_temp.check((public.link_wallet((select j ->> 'nonce' from r where k = 'maj'), pg_temp.sign((select d from w where who = 'v2'), (select j ->> 'message' from r where k = 'maj'))) ->> 'ok') = 'true', 'adresse en majuscules : rattachée');
+select pg_temp.check((select count(*) = 1 and bool_and(lower(address) = (select a from w where who = 'v2')) from public.my_wallets()), 'rangée sous une seule écriture');
+reset role;
+
+-- 6 quater. L'interrupteur de l'observatoire
+insert into auth.users (id, email, raw_user_meta_data) values ('d2400000-0000-0000-0000-00000000000d', 'w4@test.local', '{"username":"pf_admin"}');
+update public.profiles set role = 'admin', policy_version = public._policy_version(), policy_accepted_at = now() where username = 'pf_admin';
+update public.settings set value = 'false' where key = 'wallet_link_open';
+select set_config('request.jwt.claim.aal', 'aal2', true), pg_temp.as_user(:'A');
+select pg_temp.refuse($q$ select public.admin_set_wallet_link(true, true) $q$, 'Réservé à l''admin', 'un membre ne touche pas à l''interrupteur');
+select pg_temp.refuse($q$ select public.admin_wallets() $q$, 'Réservé à l''admin', 'un membre ne lit pas son état');
+select set_config('request.jwt.claim.aal', 'aal1', true), pg_temp.as_user('d2400000-0000-0000-0000-00000000000d');
+select pg_temp.refuse($q$ select public.admin_set_wallet_link(true, true) $q$, 'Réservé à l''admin', 'admin sans double authentification : refusé');
+select set_config('request.jwt.claim.aal', 'aal2', true);
+select pg_temp.check(public.admin_wallets() = '{"open": false, "chain": "84532", "addresses": 2, "members": 2}', 'l''admin voit l''état, le réseau et des totaux, aucune adresse');
+select pg_temp.refuse($q$ select public.admin_set_wallet_link(true) $q$, 'Confirme d''abord', 'ouvrir sans confirmer : refusé');
+select public.admin_set_wallet_link(true, true);
+select pg_temp.check((public.admin_wallets() ->> 'open')::boolean, 'ouvert depuis l''observatoire');
+select pg_temp.as_user(:'A');
+select pg_temp.check(public.wallet_challenge((select a from w where who = 'v3')) ? 'message', 'ouvert : le membre peut demander');
+select pg_temp.as_user('d2400000-0000-0000-0000-00000000000d'); select public.admin_set_wallet_link(false);
+select pg_temp.as_user(:'A');
+select pg_temp.refuse($q$ select public.wallet_challenge((select a from w where who = 'v3')) $q$, 'pas encore ouvert', 'coupé : la base refuse');
+select pg_temp.check((select count(*) = 1 from public.my_wallets()) and public.unlink_wallet() = 1, 'coupé : rien n''est effacé, détacher reste possible');
+reset role;
+select pg_temp.check((select array_agg(detail order by id) = array['rattachement des portefeuilles ouvert', 'rattachement des portefeuilles coupé'] from public.activity_log where user_id = 'd2400000-0000-0000-0000-00000000000d' and event = 'admin_action'), 'les deux gestes sont au journal');
+set local role anon;
+select pg_temp.refuse($q$ select public.admin_wallets() $q$, 'permission denied', 'visiteur : rien');
+reset role;
+
 -- 7. Le compte supprimé emporte ses adresses ; rien d'autre que l'adresse n'est gardé
 delete from auth.users where id = :'B';
 select pg_temp.check((select count(*) = 0 from public.wallets), 'compte supprimé : adresses effacées');

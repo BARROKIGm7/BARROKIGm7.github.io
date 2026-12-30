@@ -79,6 +79,9 @@ for (const r of outside.slice(0, 20).concat(outside.slice(-20))) add('r qui n’
 for (let i = 0; i < 40; i += 1) { const message = `infini ${text()}`; let k = i < 6 ? BigInt(i + 1) : key(), s = mod(BigInt(hashMessage(message)) * inv(k)); if (s > N / 2n) { s = N - s; k = N - k; }
   const R = Point.BASE.multiply(k).toAffine(); add('somme à l’infini', message, pack(mod(R.x), s, 27 + Number(R.y & 1n)), account(key()).address, 'nul'); }
 
+// 5. La même signature, écrite autrement par certains portefeuilles : v à 0 ou 1, ou lettres majuscules. Elle doit passer.
+for (const [m, s, a] of some(60)) { const [r, t, v] = split(s); add('v écrit 0 ou 1', m, pack(r, t, v - 27), a, 'oui'); add('signature en majuscules', m, `0x${s.slice(2).toUpperCase()}`, a, 'oui'); }
+
 // viem doit être d'accord avec chaque « oui » et chaque « non ». Il est moins strict que nous pour certains « nul » : s haut, par exemple.
 for (const [kind, m, s, a, want] of rows) { const got = await recover(Buffer.from(m, 'hex').toString(), s); if ((want === 'oui') !== (got === a) && want !== 'nul') throw new Error(`viem n'est pas d'accord : ${kind}`); }
 

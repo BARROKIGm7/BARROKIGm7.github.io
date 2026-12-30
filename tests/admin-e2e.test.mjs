@@ -170,6 +170,14 @@ test('l’observatoire dans le navigateur', { skip }, async (t) => {
       await click('#alerts .act', 'Classer sans suite'); await toast('Alerte classée');
       await click('#root-switch'); await toast('éteint pour tout le monde');
       assert.deepEqual(called('admin_set_terminal'), [{ p_on: false }]);
+      // Portefeuilles : ouvrir demande une confirmation, couper est immédiat
+      const shown = (on) => page.waitFor(`document.querySelector('#wallet-switch').checked === ${on} && !document.querySelector('#wallet-switch').disabled`, `interrupteur ${on ? 'ouvert' : 'coupé'}`);
+      await shown(false); await is('document.querySelector("#wallet-hint").textContent.includes("réseau de test") && document.querySelector("#wallet-hint").textContent.includes("3 adresses chez 2 membres")', 'réseau et totaux');
+      await click('#wallet-switch'); await is('!document.querySelector("#wallet-switch").checked', 'rien ne bouge avant la confirmation');
+      await submit(); await page.waitFor('document.querySelector("#sheet .field-error").textContent.startsWith("Confirme d")', 'refus de la base montré');
+      await click('#sheet [name=announced]'); await submit(); await toast('portefeuilles ouvert'); await shown(true);
+      await click('#wallet-switch'); await toast('coupé pour tout le monde'); await shown(false);
+      assert.deepEqual(called('admin_set_wallet_link'), [{ p_on: true, p_announced: false }, { p_on: true, p_announced: true }, { p_on: false, p_announced: false }]);
       await click('#feed-add'); await type('#sheet [name=name]', 'CERT-FR'); await type('#sheet [name=url]', 'https://www.cert.ssi.gouv.fr/feed/'); await submit(); await toast('ajoutée à la liste');
       await click('#feed-list .act', 'Retirer'); await toast('Flux retiré');
       await click('#device-add'); await page.waitFor('!!document.querySelector("#sheet img.qr")', 'second appareil');
@@ -184,6 +192,16 @@ test('l’observatoire dans le navigateur', { skip }, async (t) => {
       await click('#membres .state .act', 'Réessayer'); await page.waitFor('document.querySelector("#membres .state").hidden && document.querySelectorAll("#member-list li").length === 1', 'relu');
 
       await click('#logout'); await page.waitFor('location.pathname === "/auth.html"', 'déconnexion');
+      assert.deepEqual(one.errors, []);
+    }),
+
+    t.test('portefeuilles pas encore dans la base : interrupteur éteint et expliqué, le reste marche', async (t) => {
+      const one = await start(t, site);
+      one.state.wallets = null;
+      await enter(one.page, site, '/admin.html', SEEN, '#code');
+      await unlock(one);
+      await one.page.waitFor('document.querySelector("#wallet-hint").textContent.startsWith("Pas encore installé")', 'expliqué');
+      await one.is('document.querySelector("#wallet-switch").disabled && !document.querySelector("#wallet-switch").checked && document.querySelector("#reglages .state, #systeme .state").hidden', 'interrupteur éteint, réglages lisibles');
       assert.deepEqual(one.errors, []);
     }),
 

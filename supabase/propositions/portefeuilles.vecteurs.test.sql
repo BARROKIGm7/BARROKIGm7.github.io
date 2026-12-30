@@ -28,7 +28,7 @@ insert into bilan select '3. Signatures', genre, case attendu when 'oui' then 'a
 \pset footer off
 select partie, genre, attendu, total, justes, total - justes as faux from bilan order by partie, attendu, genre;
 select count(*) filter (where attendu = 'oui') as a_accepter, count(*) filter (where attendu = 'oui' and trouve = adresse) as acceptees, count(*) filter (where attendu <> 'oui') as a_refuser,
-  count(*) filter (where attendu <> 'oui' and trouve is distinct from adresse) as refusees, count(*) filter (where attendu = 'oui' and right(signature, 2) = '1b') as y_pair, count(*) filter (where attendu = 'oui' and right(signature, 2) = '1c') as y_impair from essai;
+  count(*) filter (where attendu <> 'oui' and trouve is distinct from adresse) as refusees, count(*) filter (where attendu = 'oui' and right(signature, 2) in ('1b', '1B', '00')) as y_pair, count(*) filter (where attendu = 'oui' and right(signature, 2) in ('1c', '1C', '01')) as y_impair from essai;
 do $$
 declare v_bad int; v_total int;
 begin
