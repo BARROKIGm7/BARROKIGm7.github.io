@@ -14,7 +14,7 @@ let stepHidden = false;
 
 function menu() {
   const entry = (screen, name, ic, values = {}) => h('li', {}, h('a', { className: 'px-row', href: `#${screen}`, onclick: () => { Object.assign(state, values); $('dialog').close(); } }, icon(ic), h('b', {}, name)));
-  sheet(ME.name, [h('ul', { className: 'px-list', role: 'list' }, entry('pirate', 'Ma page publique', 'pirates', { pirate: 'toi' }), entry('root', 'ROOT, le jeu', 'epreuve'), entry('evolution', 'Niveaux', 'tendance'), entry('amis', 'Amis et discussions', 'message'), entry('fichiers', 'Fichiers partagés', 'butin'), entry('missions', 'Missions', 'epreuve'), entry('mes-donnees', 'Mes données', 'appareil'), entry('quiz', 'Quiz facultatifs', 'coeur'), entry('notifications', 'Notifications', 'cloche'), entry('sons', 'Sons et vibrations', 'activite'), entry('code-pirate', 'Le code du pirate', 'bouclier'), entry('regles-pirate', 'Règles et sanctions', 'bouclier')),
+  sheet(ME.name, [h('ul', { className: 'px-list', role: 'list' }, entry('pirate', 'Ma page publique', 'pirates', { pirate: 'toi' }), entry('root', 'ROOT, le jeu', 'epreuve'), entry('evolution', 'Niveaux', 'tendance'), entry('amis', 'Amis et discussions', 'message'), entry('fichiers', 'Fichiers partagés', 'butin'), entry('publications', 'Publications', 'message'), entry('missions', 'Missions', 'epreuve'), entry('mes-donnees', 'Mes données', 'appareil'), entry('quiz', 'Quiz facultatifs', 'coeur'), entry('notifications', 'Notifications', 'cloche'), entry('sons', 'Sons et vibrations', 'activite'), entry('code-pirate', 'Le code du pirate', 'bouclier'), entry('regles-pirate', 'Règles et sanctions', 'bouclier')),
     h('p', { className: 'px-sub' }, 'Sur le vrai site, ce menu mène aussi au Hub, à Ma page, aux Galaxies et aux Règles.'),
     button(state.guide ? 'Couper le Guide' : 'Réactiver le Guide', () => { state.guide = !state.guide; $('dialog').close(); window.dispatchEvent(new Event('hashchange')); })]);
 }
@@ -102,6 +102,7 @@ function feedTab(i) {
 export function equipage() {
   return [head('equipage', 'Équipage', null, ['activite', 'Mon activité', () => sheet('Mon activité', [demo('P2'), h('p', {}, 'hier · mission « Transmission interceptée » réussie · 15 XP'), h('p', { className: 'px-sub' }, 'Visible par les autres seulement si tu l’acceptes dans Ma page.')])], ['filtre', 'Filtrer le fil par butin', selector],
     help('L’activité des pirates qui ont accepté de la montrer.', 'Le fil ne bouge jamais tout seul : tu décides d’afficher les nouveautés.', 'Tu peux masquer, ne plus suivre ou signaler avec le menu à trois points.')),
+  h('p', { className: 'px-actions' }, h('a', { className: 'button primary', href: '#publications' }, 'Écrire une publication')),
   ...tabs('Équipage', ['Pour toi', 'Mon équipage', 'WAPPπY', 'Butins', 'Épreuves', 'Pirates'], feedTab)];
 }
 

@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHROME, openPage, startSite } from './helpers/browser.mjs';
 import { ago, chain, change, compact, find, firstBroken, gap, look, match, mayPass, shortId } from '../assets/js/pirate-maquette/lib.js';
+import { mentions, pieces, sharedRun, size, topicKey, topics, trending } from '../assets/js/pirate-maquette/texte.js';
 import { isQuiet } from '../assets/js/pirate-maquette/sons.js';
 import { KINDS, cleanName, inspect } from '../assets/js/pirate-maquette/fichiers.js';
 import { BUTINS, LEVELS, ROOT, SOUNDS, TITLES, cote, stepOf } from '../assets/js/pirate-maquette/data.js';
 
-const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'salons', 'personnage', 'globe', 'mon-hub', 'gestion'];
+const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'salons', 'personnage', 'globe', 'mon-hub', 'publications', 'gestion'];
 const clean = (text) => text.replace(/[\u202f\u00a0]/g, ' ');
 
 test('nombres, variation et temps', () => {
@@ -87,6 +88,24 @@ test('empreinte visuelle : stable si l’image est éclaircie ou agrandie, diff�
   assert.ok(gap(base, look(draw(144, 20), 144, 144)) <= 2, 'éclaircie');
   assert.ok(gap(base, look(draw(288, 0), 288, 288)) <= 2, 'agrandie');
   assert.ok(gap(base, look(draw(144, 0).reverse(), 144, 144)) > 10, 'retournée : une autre image pour cette empreinte');
+});
+
+test('publications : un sujet n’a qu’une forme, une mention ne prend pas un email, cinq mots recopiés se voient', () => {
+  assert.deepEqual(topics('#Éveil #eveil #E\u0301VEIL #WAPPπY #wappity #cœur'), ['eveil', 'wappity', 'coeur']);
+  assert.deepEqual(['#12', '#a', `#${'a'.repeat(31)}`, '#été-bleu', '#<b>'].map(topicKey), ['', '', '', '', '']);
+  assert.deepEqual(topics('a#non https://exemple.org/#ancre'), []);
+  assert.deepEqual(mentions('Merci @Demo_Lyra. écris à a@demo_nova ou @x'), ['demo_lyra']);
+  assert.equal(pieces('Oui @demo_lyra. #Éveil !').map((x) => x.text).join(''), 'Oui @demo_lyra. #Éveil !', 'aucun signe perdu');
+  assert.equal(size('✨é'), 2);
+  const book = 'La lanterne du veilleur éclaire seulement le pas suivant.';
+  assert.equal(sharedRun('Il dit : « LA LANTERNE, du veilleur eclaire »', book), 'la lanterne du veilleur eclaire');
+  assert.equal(sharedRun('La lanterne du veilleur, puis la nuit', book), null, 'quatre mots');
+  const post = (who, text, more) => ({ who, text, scope: 'tous', ...more });
+  const people = { a: { days: 30 }, b: { days: 30 }, neuf: { days: 2 }, bot: { days: 99, robot: true }, puni: { days: 99, sanctioned: true } };
+  const count = (list, options) => trending(list, (id) => people[id], options);
+  assert.deepEqual(count([post('a', '#vrai'), post('a', '#vrai'), post('neuf', '#vrai'), post('bot', '#vrai'), post('puni', '#vrai'), post('b', '#vrai', { scope: 'amis' })]), [], 'un seul membre compte');
+  assert.deepEqual(count([post('a', '#vrai'), post('b', '#Vrai')]), [{ key: 'vrai', members: 2 }]);
+  assert.deepEqual(count([post('a', '#vrai'), post('b', '#vrai')], { hidden: ['vrai'] }), []);
 });
 
 test('sons courts, avec un équivalent visible ; heures calmes à cheval sur minuit', () => {
@@ -252,6 +271,31 @@ test('la maquette dans le navigateur', { skip: !CHROME && 'Chrome ou Chromium ab
       await is(`!document.querySelector('.sl-main').textContent.includes('date de la photo du phare ?2') && !document.querySelector('[aria-label^="Options du message de demo_nova"]') && !document.querySelector('.sl-side').textContent.includes('demo_nova')`, 'bloqué invisible');
       await page.evaluate(`document.querySelector('#salons > .px-box input[type=checkbox]').click()`);
       await is(`!document.querySelector('.sl-main textarea') && /Motif/.test(document.querySelector('.sl-main').textContent)`, 'sanction : lecture seule, motif visible');
+
+      // Publications : mention limitée, sujet interdit, source protégée en attente, suppression qui atteint les citations.
+      await go('publications');
+      const write = (text) => page.evaluate(`(() => { const f = document.querySelector('#ecrire-fil'); f.focus(); f.value = ${JSON.stringify(text)}; f.setSelectionRange(f.value.length, f.value.length); f.dispatchEvent(new Event('input')); })()`);
+      const names = () => page.evaluate(`[...document.querySelectorAll('.pb-names:not([hidden]) button')].map((b) => b.textContent).join()`);
+      await write('Merci @demo_');
+      assert.equal(await names(), 'demo_lyra,demo_altair,demo_nova,demo_rigel', 'ni refus, ni bloqueur dans la liste');
+      const hint = async (name) => { await write(`Merci @${name} !`); return page.evaluate(`document.querySelector('.pb-notes').textContent`); };
+      assert.equal(await hint('demo_mira'), await hint('demo_nexiste'), 'bloqueur et inconnu : même réponse');
+      await write('Merci @demo_ly');
+      await key('ArrowDown'); await key('Enter');
+      await is(`document.querySelector('#ecrire-fil').value === 'Merci @demo_lyra ' && document.activeElement.id === 'ecrire-fil'`, 'mention au clavier');
+      await go('salons'); await go('publications');
+      await is(`document.querySelector('#ecrire-fil').value === 'Merci @demo_lyra '`, 'brouillon gardé');
+      await write('Achetez #Promo'); await press('Voir l’aperçu');
+      await is(`!document.querySelector('#dialog').open && /interdit. Motif/.test(document.querySelector('#publications [role=alert]').textContent)`, 'sujet interdit refusé');
+      await write('La lanterne du veilleur éclaire tout'); await press('Voir l’aperçu'); await press('Envoyer à la relecture');
+      await is(`/En attente/.test(document.querySelector('#publications .px-feed article').textContent)`, 'relecture');
+      await write('<b>essai</b> #Éveil'); await press('Voir l’aperçu'); await press('Publier');
+      await is(`document.querySelector('#publications .px-feed .pb-text').textContent === '<b>essai</b> #Éveil' && !document.querySelector('#publications .pb-text > b')`, 'publié en texte');
+      await page.evaluate(`document.querySelector('.pb-topic').click()`);
+      await is(`document.querySelector('.pb-subject').textContent === '#eveil' && document.querySelector('#publications .px-feed').children.length === 3`, 'une page pour les deux écritures');
+      await page.evaluate(`(() => { document.querySelectorAll('#publications [role=tab]')[0].click(); document.querySelector('[aria-label^="Options de la publication de Toi"]').click(); })()`);
+      await press('Supprimer');
+      await is(`document.querySelector('#publications .px-feed article').textContent === 'Publication retirée par son auteur.'`, 'trace de suppression');
 
       // Carte : coupée au départ, aucun pays allumé, invisible en un geste.
       await go('globe');

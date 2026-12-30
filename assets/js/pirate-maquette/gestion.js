@@ -1,6 +1,7 @@
 // L'observatoire complet (docs/OBSERVATOIRE.md) : files uniques, fiche d'un membre, catalogues, interrupteurs, chiffres.
 import { PIRATES, TITLES, byId } from './data.js';
 import { bubble } from './personnage.js';
+import { topicKey } from './texte.js';
 import { $, backHead, badge, box, button, demo, guide, h, help, say, sheet, tabs, todo } from './ui.js';
 
 const journal = ['hier · avertissement · demo_mira · « Lien publicitaire répété »'];
@@ -13,15 +14,17 @@ function act(title, target, done, { phrase = null, note = null } = {}) {
     button(title, () => {
       if (reason.value.trim().length < 5) { error.textContent = 'Écris un motif de 5 caractères au moins.'; reason.focus(); return; }
       if (phrase && typed.value.trim() !== phrase) { error.textContent = 'La phrase ne correspond pas.'; typed.focus(); return; }
-      journal.unshift(`maintenant · ${title.toLowerCase()} · ${target} · « ${reason.value.trim()} »`); $('dialog').close(); done(); say('Fait et noté au journal (démo).');
+      journal.unshift(`maintenant · ${title.toLowerCase()} · ${target} · « ${reason.value.trim()} »`); $('dialog').close(); done(reason.value.trim()); say('Fait et noté au journal (démo).');
     }, phrase ? 'danger' : 'primary')]);
 }
-const TYPES = ['Tous', 'Écho', 'Butin', 'Message', 'Fichier', 'Photo', 'Équipage', 'Certification', 'Personnage'];
+const TYPES = ['Tous', 'Écho', 'Butin', 'Publication', 'Message', 'Fichier', 'Photo', 'Équipage', 'Certification', 'Personnage'];
 let queue = [
   { id: 1, file: 'valider', type: 'Écho', who: 'altair', when: 'il y a 2 h', title: 'Une carte n’est pas le territoire.', context: 'Proposé depuis un extrait validé.' },
   { id: 2, file: 'valider', type: 'Butin', who: 'rigel', when: 'il y a 3 h', title: 'Perle de quasar', context: 'Aucun doublon. Empreintes recalculées.' },
   { id: 3, file: 'valider', type: 'Certification', who: 'lyra', when: 'hier', title: 'Demande de certification', context: 'Niveau 7 : la règle demande le niveau 10.' },
   { id: 4, file: 'valider', type: 'Équipage', who: 'orion', when: 'hier', title: 'Équipage des Archives', context: 'Créé par l’admin pendant l’amorçage.' },
+  { id: 8, file: 'valider', type: 'Publication', who: 'nova', when: 'il y a 10 min', title: 'Passage proche d’une source protégée', context: 'Ressemble à « Carnet du veilleur ». Valider seulement si c’est écrit avec d’autres mots.' },
+  { id: 9, file: 'signaler', type: 'Publication', who: 'mira', when: 'il y a 40 min', title: 'Regardez tous #promo', context: 'Lien publicitaire · 2 signalements. Avant : rien. Après : une réponse de demo_nova, « Quelle est la source ? »' },
   { id: 5, file: 'signaler', type: 'Message', who: 'mira', when: 'il y a 20 min', title: 'Message dans un salon privé', context: 'Harcèlement · 1 signalement', hidden: ['demo_nova : Laisse-moi tranquille.', 'demo_mira : (message signalé)', 'demo_nova : Je te bloque.'] },
   { id: 6, file: 'signaler', type: 'Photo', who: 'cassio', when: 'il y a 1 h', title: 'Photo de profil', context: 'Image d’une autre personne · 2 signalements' },
   { id: 7, file: 'signaler', type: 'Fichier', who: 'cassio', when: 'hier', title: 'carte.webp', context: 'Copie d’une œuvre · 1 signalement' },
@@ -57,8 +60,17 @@ function switches(redraw) {
 }
 const CATALOGUES = [['Quiz : domaines et questions', 12, 'P3'], ['Pièces de personnages', 47, 'P2'], ['Salons et rôles', 6, 'P2'], ['Sujets interdits', 6, 'P2'], ['Pays par fonction', 4, 'P2'], ['Niveaux et conditions', 13, 'P5'], ['Sources et flux', 5, 'P2']];
 const versions = ['30/12 à 18:02 · Sujets interdits · un sujet ajouté'];
+let topics = [['promo', 'Interdit', 'publicité'], ['deces_annonce', 'Hors des sujets en vue', 'rumeur sur une personne']];
+function topicList(redraw) {
+  const name = h('input', { id: 'sujet-nom', maxLength: 41 });
+  const state = h('select', { id: 'sujet-etat' }, ['Interdit', 'Hors des sujets en vue'].map((t) => h('option', { value: t }, t)));
+  const add = () => { const key = topicKey(name.value.trim()); if (!key) { say('Un sujet : 2 à 30 lettres, chiffres ou tirets bas.'); return; } act('Bloquer le sujet', `#${key}`, (why) => { topics = [[key, state.value, why], ...topics.filter(([k]) => k !== key)]; redraw(); }); };
+  return box('Sujets des publications', [demo('P2')], h('p', { className: 'px-sub' }, 'Interdit : la base refuse la publication et donne le motif. Hors des sujets en vue : on peut l’écrire, il n’est jamais mis en avant.'),
+    h('ul', { className: 'px-list', role: 'list' }, topics.map(([key, kind, why]) => h('li', {}, h('div', { className: 'px-row' }, h('span', { className: 'px-lines' }, h('b', {}, `#${key}`), h('span', { className: 'px-dim' }, `${kind} · motif : ${why}`)), button('Libérer', () => act('Libérer', `#${key}`, () => { topics = topics.filter(([k]) => k !== key); redraw(); })))))),
+    h('div', { className: 'px-field' }, h('label', { htmlFor: 'sujet-nom' }, 'Sujet'), name), h('div', { className: 'px-field' }, h('label', { htmlFor: 'sujet-etat' }, 'Décision'), state), button('Ajouter ce sujet', add));
+}
 function catalogues(redraw) {
-  return [box('Catalogues', [demo('P2')], h('ul', { className: 'px-list', role: 'list' }, CATALOGUES.map(([name, n, phase]) => h('li', {}, h('div', { className: 'px-row' }, h('span', { className: 'px-lines' }, h('b', {}, name), h('span', { className: 'px-dim' }, `${n} entrées · ${phase}`)), h('span', { className: 'px-actions' }, button('Modifier', () => act('Modifier', name, () => { versions.unshift(`maintenant · ${name} · modification de démonstration`); redraw(); }))))))) ),
+  return [topicList(redraw), box('Catalogues', [demo('P2')], h('ul', { className: 'px-list', role: 'list' }, CATALOGUES.map(([name, n, phase]) => h('li', {}, h('div', { className: 'px-row' }, h('span', { className: 'px-lines' }, h('b', {}, name), h('span', { className: 'px-dim' }, `${n} entrées · ${phase}`)), h('span', { className: 'px-actions' }, button('Modifier', () => act('Modifier', name, () => { versions.unshift(`maintenant · ${name} · modification de démonstration`); redraw(); }))))))) ),
     box('Dernières modifications', [demo('P2')], h('ul', { className: 'px-list', role: 'list' }, versions.map((v, i) => h('li', {}, h('div', { className: 'px-row' }, h('span', { className: 'px-lines' }, v), h('span', { className: 'px-actions' }, button('Annuler cette modification', () => { versions.splice(i, 1); redraw(); say('Version précédente remise (démo).'); })))))), todo('durée de garde des versions à valider'))];
 }
 const DAY = [['Membres', '128', '+3'], ['Connexions', '41', '+6'], ['Pays', '5', '='], ['Messages', '212', '+40'], ['Publications', '9', '−2'], ['Butins', '2', '+1'], ['Signalements', '3', '+2'], ['Erreurs', '1', '=']];
