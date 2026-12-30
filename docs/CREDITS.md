@@ -19,3 +19,12 @@ Aucun logo n'est repris. Ni la NASA ni l'ESA ne soutiennent WAPPπY.
 
 Pour ajouter une image : vérifier sa licence et son crédit sur sa page officielle, jamais l'image d'un
 photographe privé, puis l'ajouter ici et dans la ligne « Crédits images » du hub.
+
+## Personnages et carte (maquette de l'espace pirate)
+
+Aucun crédit n'est exigé pour ces deux sources ; nous les citons quand même. Licences lues le 30/12/2026.
+
+| Fichier | Source | Licence | Modifications |
+|---|---|---|---|
+| `assets/vendor/dicebear-jonna/jonna.js` | [Jonna](https://www.dicebear.com/styles/jonna/), par DiceBear | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | sélection de pièces, format compact ; couleurs, noms et accessoires de WAPPπY |
+| `assets/vendor/natural-earth/world.js` | [Natural Earth](https://www.naturalearthdata.com/), pays au 1:110m | [domaine public](https://www.naturalearthdata.com/about/terms-of-use/) | projection Equal Earth, contours simplifiés, sans l'Antarctique |

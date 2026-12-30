@@ -8,7 +8,7 @@ import { isQuiet } from '../assets/js/pirate-maquette/sons.js';
 import { KINDS, cleanName, inspect } from '../assets/js/pirate-maquette/fichiers.js';
 import { BUTINS, LEVELS, ROOT, SOUNDS, TITLES, cote, stepOf } from '../assets/js/pirate-maquette/data.js';
 
-const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire'];
+const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'personnage', 'globe'];
 const clean = (text) => text.replace(/[\u202f\u00a0]/g, ' ');
 
 test('nombres, variation et temps', () => {
@@ -232,6 +232,16 @@ test('la maquette dans le navigateur', { skip: !CHROME && 'Chrome ou Chromium ab
       await is(`document.querySelector('#dialog').open && document.activeElement.id === 'motif'`, 'motif exigé');
       await page.evaluate(`(() => { document.querySelector('#motif').value = 'Essai de motif'; document.querySelector('#dialog .button.primary').click(); document.querySelectorAll('#observatoire [role=tab]')[4].click(); })()`);
       await is(`document.querySelector('#observatoire').textContent.includes('avertir · demo_cassio · « Essai de motif »')`, 'journalisé');
+
+      const go = async (id) => { await page.evaluate(`location.hash = '${id}'`); await page.waitFor(`!!document.getElementById('titre-${id}')`, id); };
+      // Carte : coupée au départ, aucun pays allumé, invisible en un geste.
+      await go('globe');
+      await is(`!document.querySelector('.gl-map .on') && !document.querySelector('.gl-zones')`, 'coupée au départ');
+      await press('Activer la carte');
+      await is(`document.querySelectorAll('.gl-map .on').length === 2`, 'deux pays');
+      await press('Devenir invisible');
+      await is(`!document.querySelector('.gl-map .on') && !document.querySelector('.gl-zones')`, 'invisible');
+
       assert.deepEqual(errors, []);
       assert.deepEqual(outside, []);
     })));

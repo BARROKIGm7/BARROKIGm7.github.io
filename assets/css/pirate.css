@@ -6,7 +6,7 @@
 .px-icon { flex: none; width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .px-main { width: min(100%, 62rem); margin: 0 auto; padding: 0.75rem 1rem 8rem; }
 .px-main:focus, .px h1:focus { outline: none; }
-.px-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.px-screen { scroll-margin-top: 12rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .px-screen.narrow { width: min(100%, 46rem); margin: 0 auto; }
 
 /* Bandeau de maquette et puces */
@@ -238,3 +238,17 @@ a.px-row, button.px-row { cursor: pointer; }
 .px-page { min-height: 9rem; padding: 1rem; border-radius: 6px; background: #f4f4ee; color: #14211a; font-size: 0.85rem; line-height: 1.6; } .px .px-page :is(b, p) { color: #14211a; }
 .px-code { max-width: 100%; margin: 0; padding: 0.7rem; overflow: auto; border-radius: 10px; background: #050806; font-size: 0.8rem; line-height: 1.5; } .px-code .k { color: #8fc7ff; } .px-code .s { color: #ffd36b; } .px-code .c { color: #9db5a7; }
 .px-pick { min-height: 44px; max-width: 100%; } .px-chat .px-attach { display: block; } .px-chat .px-attach p { max-width: none; padding: 0; background: none; } .px-chat .px-page p { background: none; }
+
+/* Personnages : SVG recolorés par variables */
+.pp { display: block; width: 100%; height: 100%; }
+.pp.absent { opacity: 0.6; }
+.pp-face { flex: none; display: block; width: 2.6rem; height: 2.6rem; overflow: hidden; border: 1px solid var(--hair); border-radius: 50%; background: #16352a; }
+.pp-stage { width: min(100%, 16rem); aspect-ratio: 1; margin: 0 auto; overflow: hidden; border: 1px solid var(--edge); border-radius: 22px; background: radial-gradient(circle at 50% 35%, #24584a, #0a1512); }
+.pp-pick { min-width: 0; margin: 0; padding: 0; border: 0; } .pp-pick legend { padding: 0 0 0.3rem; font-size: 0.9rem; font-weight: 700; }
+.px-tags .px-chip { justify-content: center; min-width: 46px; color: var(--ink); } .px-chip:disabled { opacity: 0.65; cursor: not-allowed; }
+.pp-dot { flex: none; width: 1.2rem; height: 1.2rem; border: 1px solid rgb(255 255 255 / 0.6); border-radius: 50%; }
+.pp-people { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; margin: 0; padding: 0; list-style: none; } .pp-people li { display: flex; align-items: center; gap: 0.5rem; }
+
+/* Carte des amis : des zones entières, jamais un point */
+.gl-map { display: block; width: 100%; height: auto; border-radius: 14px; background: #06110f; } .gl-map path { fill: #17332a; stroke: #06110f; stroke-width: 0.6; } .gl-map .on { fill: var(--accent); }
+.gl-zones, .gl-zones ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; } .gl-zones li li { display: flex; align-items: center; gap: 0.6rem; }

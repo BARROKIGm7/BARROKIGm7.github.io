@@ -1,7 +1,7 @@
 // Maquette de l'espace pirate : une page, un écran par adresse (#accueil, #equipage…). Aucune connexion.
 import { startGalaxy } from '../galaxy.js';
 import { PHASES } from './data.js';
-import { $ } from './ui.js';
+import { $, h } from './ui.js';
 import { accueil, coffre, equipage, explorer, openSearch, pirate } from './screens.js';
 import { butin, chat, code, evolution, friends, missions, observatory, prepare, root, rules } from './social.js';
 import { myButins, publish } from './depot.js';
@@ -14,14 +14,17 @@ const ECHOES = ['WAKE_UP', 'Vérifie la source.', 'RED_PILL = CURIOSITY'].map((t
 startGalaxy($('galaxy'), { reserve: () => ECHOES });
 
 // Écran → fonction, onglet allumé dans la barre du bas, largeur de lecture.
+// Les écrans récents ne se chargent qu'à l'ouverture (règle de légèreté).
+const later = (file, name) => async () => (await import(`./${file}.js`))[name]();
 const SCREENS = {
+  personnage: [later('personnage', 'characterScreen'), 'coffre'], globe: [later('globe', 'globe'), 'equipage', true],
   accueil: [accueil, 'accueil'], equipage: [equipage, 'equipage', true], explorer: [explorer, 'explorer', true], coffre: [coffre, 'coffre'],
   pirate: [pirate, 'explorer'], butin: [butin, 'explorer'], publier: [publish, 'coffre'], 'mes-butins': [myButins, 'coffre', true], accord: [consent, null, true], 'mes-donnees': [myData, 'coffre'], quiz: [quiz, null, true], sons: [sounds, null], notifications: [notifications, null, true], evolution: [evolution, 'coffre'], 'regles-pirate': [rules, 'coffre'],
   root: [root, null, true], 'code-pirate': [code, 'coffre', true],
   missions: [missions, 'accueil', true], amis: [friends, 'equipage'], fichiers: [files, 'equipage', true], discussion: [chat, 'equipage', true], observatoire: [observatory, null],
 };
 let shown = null;
-function show() {
+async function show() {
   const wanted = window.location.hash.slice(1);
   if (wanted === 'contenu') return;
   const name = SCREENS[wanted] ? wanted : 'accueil';
@@ -29,7 +32,12 @@ function show() {
   if ($('dialog').open) $('dialog').close();
   for (const id of Object.keys(SCREENS)) { $(id).hidden = id !== name; if (id !== name) $(id).replaceChildren(); }
   $(name).classList.toggle('narrow', Boolean(narrow));
-  $(name).replaceChildren(...render().filter(Boolean));
+  const content = render();
+  if (content instanceof Promise) $(name).replaceChildren(h('p', { className: 'px-box wg-body', role: 'status' }, 'Chargement…'));
+  let ready;
+  try { ready = await content; } catch { $(name).replaceChildren(h('p', { className: 'px-box px-error', role: 'alert' }, 'Cet écran n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.')); return; }
+  if ($(name).hidden) return;   // le membre est déjà parti ailleurs
+  $(name).replaceChildren(...ready.filter(Boolean));
   document.querySelectorAll('.px-bar a').forEach((a) => { if (a.hash === `#${tab}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('jump').value = name;
   document.title = `DÉMO · ${$(`titre-${name}`).textContent} — WAPPπY`;
