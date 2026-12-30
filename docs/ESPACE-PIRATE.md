@@ -548,7 +548,7 @@ Elle vaut **partout** : hub, ROOT, Galaxies, Pirates, butins, observatoire, quiz
 Déjà appliqué : durées communes, et les nouveaux écrans de la maquette ne se chargent qu'à l'ouverture.
 **Pas encore tenu** : le hub pèse 703 Ko pour un plafond de 400, à cause des quatre photos des Galaxies. Leur allègement est à décider à part.
 
-## 15. Ajouts 11 à 16 (30 décembre 2026)
+## 15. Ajouts 11 à 19 (30 décembre 2026)
 Tout est en plan et en maquette. Rien n'est en base. Aucun « Ajout 13 » n'a été reçu.
 
 | Ajout | Document | Phase | L'essentiel |
@@ -558,6 +558,7 @@ Tout est en plan et en maquette. Rien n'est en base. Aucun « Ajout 13 » n'a é
 | 14, immersion | [IMMERSION.md](IMMERSION.md) | en cours | durées communes faites dans le CSS ; neuf objets, une seule carte ; mesures |
 | 15, observatoire | [OBSERVATOIRE.md](OBSERVATOIRE.md) | avec chaque fonction | deux files, fiche d'un membre, catalogues, interrupteurs, alertes |
 | 16, stockage | [STOCKAGE.md](STOCKAGE.md) | P2 | 10 Mo par membre proposés ; l'offre gratuite tient environ 75 membres à ce quota |
+| 17, démonstration et guides | [GUIDES-ET-DEMO.md](GUIDES-ET-DEMO.md) | P2, P3 | **jamais de faux membre humain** ; profils « DÉMO » à part, invisibles en mode public ; guides automatiques marqués, sourcés, sans API payante |
 
 **Règle neuve** : aucune fonction n'est livrée sans sa gestion dans l'observatoire.
 

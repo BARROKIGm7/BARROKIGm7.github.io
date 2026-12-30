@@ -187,6 +187,9 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 | 150 | Ajout 15 : l’observatoire, gestion complète | deux files, fiche d’un membre, catalogues annulables, interrupteurs, seuils ; aucune action de masse sans second accord | OBSERVATOIRE, `#gestion` | avec chaque fonction | maquette testée : motif, phrase, journal | 🔶 plan et maquette |
 | 151 | L’admin ne lit jamais librement les messages privés | promesse aux membres ; l’emporte sur « l’admin voit tout » de l’Ajout 11 | POLICY.md, regles.html, OBSERVATOIRE §6 | maintenant | même texte dans les deux pages ; plus tard, test SQL | ✅ écrite ; relecture par un juriste à faire |
 | 152 | Ajout 16 : stockage partagé | quota de 10 Mo proposé, « Mon espace », archive avant effacement, données gardées chez le membre ; capacité chiffrée | STOCKAGE | P2 | plus tard : dix envois simultanés ne dépassent pas le quota | 🔶 plan ; quota et durées à valider |
+| 153 | Ajout 17 : comptes de démonstration | tables à part, sans connexion possible, marque « DÉMO », un bouton efface tout, rien en mode public | GUIDES-ET-DEMO §2 | P2, avant les salons | plus tard : test SQL, zéro profil de démonstration en mode public | 🔶 plan |
+| 154 | Ajout 17 : guides automatiques | sources validées seulement, citées ; jamais « je » ; refus santé, droit, finances, offensif ; texte lu par l’admin seulement si signalé | GUIDES-ET-DEMO §3 à 7 | P3 | plus tard : aucune réponse sans source ; questions pièges refusées | 🔶 plan ; voie sans modèle recommandée, à trancher |
+| 155 | Ajout 17 : « Qui vous parle » | WAPPπY n’a et n’aura jamais de faux membres humains : promesse, pas un réglage | POLICY.md §11, regles.html | maintenant | même texte dans les deux pages | ✅ écrite ; relecture par un juriste à faire |
 
 ## Méthode
 | # | Demande | Décision | Où | Étape | Vérification | État |

@@ -104,3 +104,11 @@ Les règles peuvent évoluer. Chaque nouvelle version porte une date ; tu devras
 Contact et signalement de faille : [signalement privé GitHub](https://github.com/BARROKIGm7/BARROKIGm7.github.io/security/advisories/new).
 Adresse email dédiée au projet : bientôt.
 Voir aussi `/.well-known/security.txt`.
+
+## 11. Qui vous parle
+- **WAPPπY n'a et n'aura jamais de faux membres humains.** Nous ne créons aucun compte qui se fait passer pour une personne. C'est une promesse, pas un réglage : elle ne se désactive pas.
+- **Interlocuteurs automatiques** : ils n'existent pas encore. Quand ils existeront, certains de tes interlocuteurs seront des **guides automatiques** : des programmes, pas des personnes.
+- **Les reconnaître** : le nom « Guide automatique », un badge et une couleur à part, et une phrase visible dans chaque conversation. Ils ne prennent jamais un pseudo humain et ne racontent jamais une vie.
+- **Leurs sources** : ils répondent seulement à partir des sources validées par WAPPπY, et les citent à chaque réponse. S'ils ne trouvent pas, ils le disent. Ils peuvent se tromper.
+- **Leurs limites** : leurs réponses **ne remplacent pas un professionnel**. Ils refusent la santé, le droit, les finances, la sécurité offensive et tout conseil personnalisé.
+- **Profils d'essai** : pour tester le site, nous pouvons créer des profils marqués « DÉMO ». Ils n'écrivent jamais à un membre et n'apparaissent pas quand le site est ouvert au public.
