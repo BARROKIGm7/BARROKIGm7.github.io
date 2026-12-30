@@ -190,6 +190,7 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 | 153 | Ajout 17 : comptes de démonstration | tables à part, sans connexion possible, marque « DÉMO », un bouton efface tout, rien en mode public | GUIDES-ET-DEMO §2 | P2, avant les salons | plus tard : test SQL, zéro profil de démonstration en mode public | 🔶 plan |
 | 154 | Ajout 17 : guides automatiques | sources validées seulement, citées ; jamais « je » ; refus santé, droit, finances, offensif ; texte lu par l’admin seulement si signalé | GUIDES-ET-DEMO §3 à 7 | P3 | plus tard : aucune réponse sans source ; questions pièges refusées | 🔶 plan ; voie sans modèle recommandée, à trancher |
 | 155 | Ajout 17 : « Qui vous parle » | WAPPπY n’a et n’aura jamais de faux membres humains : promesse, pas un réglage | POLICY.md §11, regles.html | maintenant | même texte dans les deux pages | ✅ écrite ; relecture par un juriste à faire |
+| 156 | Ajouts 18 et 18 bis : paiements, banque et juriste | jamais de solde, de versement ni de commission ; Stripe écarté ; agrément BCEAO comme premier filtre ; deux colonnes séparées | PAIEMENTS | P7 | avis écrit du juriste et validation d’Eykem avant toute clé | 🔶 plan ; réponses de la banque et du juriste attendues |
 
 ## Méthode
 | # | Demande | Décision | Où | Étape | Vérification | État |

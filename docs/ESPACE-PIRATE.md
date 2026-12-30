@@ -559,6 +559,7 @@ Tout est en plan et en maquette. Rien n'est en base. Aucun « Ajout 13 » n'a é
 | 15, observatoire | [OBSERVATOIRE.md](OBSERVATOIRE.md) | avec chaque fonction | deux files, fiche d'un membre, catalogues, interrupteurs, alertes |
 | 16, stockage | [STOCKAGE.md](STOCKAGE.md) | P2 | 10 Mo par membre proposés ; l'offre gratuite tient environ 75 membres à ce quota |
 | 17, démonstration et guides | [GUIDES-ET-DEMO.md](GUIDES-ET-DEMO.md) | P2, P3 | **jamais de faux membre humain** ; profils « DÉMO » à part, invisibles en mode public ; guides automatiques marqués, sourcés, sans API payante |
+| 18, paiements | [PAIEMENTS.md](PAIEMENTS.md) | **P7, fermée** | WAPPπY ne touche jamais l'argent ; pas d'anonymat, mais un pseudonyme entre membres ; InTouch Burkina à rencontrer en premier ; questions pour la banque et le juriste |
 
 **Règle neuve** : aucune fonction n'est livrée sans sa gestion dans l'observatoire.
 
