@@ -1,7 +1,7 @@
 # La chaîne des butins
 
 > **Plan seulement** (Ajout 6, 25 décembre 2026). Aucun contrat déployé, aucun portefeuille créé, aucune clé écrite,
-> aucun code Web3. **[À VALIDER]** = proposition. **[À VÉRIFIER]** = non confirmé dans une documentation officielle.
+> aucun code Web3 dans le site (une page d'essai isolée : « Essai du 30/12 »). **[À VALIDER]** = proposition. **[À VÉRIFIER]** = non confirmé dans une documentation officielle.
 
 ## 0. Ce que notre registre est, et n'est pas
 Le registre de la phase P4 est une **chaîne d'empreintes dans notre base Postgres**. Chaque entrée contient l'empreinte
@@ -183,6 +183,57 @@ Les deux images d'inspiration n'ont pas été reçues avec le message : ceci sui
 - Plafond proposé pour ce décor : **15 Ko**, aucune image. À mesurer sur la maquette **[À VALIDER]**.
 - **Jamais** de personnage, de gant, de logo de marque ni de visage d'une personne réelle. Nos formes, notre palette galactique, nos noms.
 - Rien dans ce décor ne doit pousser à acheter : ni compte à rebours, ni courbe qui monte.
+
+## Essai du 30/12 : la chaîne est-elle atteignable ?
+**À savoir d'abord : il n'y a rien à configurer dans Supabase pour parler à la chaîne.** On lui parle depuis le navigateur ou depuis une Edge Function, pas depuis la
+base. Supabase gardera seulement des références, jamais de clé : l'empreinte, l'identifiant du butin, le réseau, l'adresse du contrat, le numéro du jeton et l'empreinte
+de la transaction.
+
+(« Sign in with Web3 » existe dans Supabase, mais c'est une connexion au compte. Elle reste éteinte : PORTEFEUILLES.md §1.)
+
+**Ajout 20, essai technique seulement** : aucun contrat déployé, aucune clé écrite, aucune transaction, aucun portefeuille créé.
+Page : `essais/web3-essai.html`, **gardée en local, hors du dépôt** (`essais/` est ignoré par git). C'est un outil de travail : en ligne, elle enverrait l'adresse IP des
+visiteurs à un nœud tiers. Pour l'ouvrir sur l'ordinateur d'Eykem : `python3 tools/serve.py`, puis `http://localhost:8080/essais/web3-essai.html`.
+
+| Essai | Résultat |
+|---|---|
+| Lire le dernier bloc de Base Sepolia, par `https://sepolia.base.org` | **réussi**, 5 lectures sur 5, de 0,2 à 1,2 s ; première lecture : bloc 78 531 700, réseau 84532 |
+| La même lecture depuis trois pages du site | **bloquée** par notre CSP, comme prévu : « Failed to fetch », directive `connect-src` |
+| Bouton « Connecter », sans portefeuille | pas de bouton, et la page le dit |
+| Bouton « Connecter », portefeuille **simulé** | adresse et réseau montrés ; refus expliqué ; deux demandes seulement, `eth_requestAccounts` et `eth_chainId` |
+| Bouton « Connecter », **vrai** portefeuille | **pas encore essayé** : à faire par Eykem, avec un portefeuille qu'il crée lui-même. Sa phrase secrète ne s'écrit nulle part |
+
+Base dit que ce nœud est gratuit, limité en débit et **pas fait pour un site en production**. Il suffit pour un essai, pas pour ouvrir la fonction à tous.
+
+### La CSP : DÉCISION PRISE D'AVANCE, pas encore appliquée
+**Décidé par Eykem le 30/12/2026** : la chaîne ne s'ouvre **que sur `butins.html`**, et nulle part ailleurs. La règle s'activera le jour où cette page naîtra. D'ici là,
+aucune CSP ne change.
+
+Correction : sur les pages du site, `connect-src` n'interdit pas tout. Il autorise déjà Supabase et `api.pwnedpasswords.com`. Seules les deux maquettes interdisent tout.
+
+| Pour | Adresse à autoriser | À qui |
+|---|---|---|
+| Lire la chaîne de test | `https://sepolia.base.org` | **tiers** : Base (Coinbase), derrière Cloudflare |
+| Connecter une extension, ou le navigateur interne d'un portefeuille | **aucune** | le portefeuille parle à la chaîne par ses propres moyens |
+| WalletConnect | plusieurs, PORTEFEUILLES.md §8 | tiers ; pas nécessaire maintenant |
+
+**Les trois risques d'autoriser ce nœud** :
+1. **il voit l'IP du membre** : l'adresse IP du membre et l'heure ; Cloudflare a répondu avec un cookie. Notre page demande au navigateur de ne pas l'utiliser (`credentials: 'omit'`) ;
+2. **il peut mentir ou tomber**. Avant d'afficher « vérifié », comparer deux nœuds indépendants, donc une adresse de plus ;
+3. **il ouvre une sortie de plus** : si un script malveillant entrait dans la page, il pourrait y envoyer des données volées. Un nœud accepte aussi les envois : elles pourraient finir sur
+  une chaîne publique, pour toujours. `connect-src` autorise une adresse, pas « lecture seulement ».
+
+**La règle décidée** : une adresse exacte, sans `*`. Comparé à la règle commune du site :
+```diff
+- connect-src 'self' https://<projet>.supabase.co wss://<projet>.supabase.co https://api.pwnedpasswords.com;
++ connect-src 'self' https://<projet>.supabase.co wss://<projet>.supabase.co https://sepolia.base.org;
+```
+`api.pwnedpasswords.com` part, car cette page ne vérifie aucun mot de passe. **Toutes les autres pages restent identiques.**
+**Le test qui garde la règle** : `tests/csp-chaine.test.mjs`, déjà actif. Il échoue si l'adresse de la chaîne apparaît sur une autre page, ou si une page autorise une
+adresse hors de la liste décidée. L'appel ne part que si le membre clique sur « Vérifier la chaîne ».
+
+**Sans rien ouvrir du tout** : une Edge Function lit la chaîne pour nous, à une adresse Supabase déjà autorisée. Le nœud ne voit plus l'IP du membre, mais le membre
+doit alors nous croire. Recommandé : le navigateur pour « vérifier sans nous faire confiance » (§3), l'Edge Function pour ce que notre base doit confirmer.
 
 ## Sources
 - [Base : se connecter au réseau](https://docs.base.org/base-chain/quickstart/connecting-to-base.md) et [robinets](https://docs.base.org/tools/network-faucets)

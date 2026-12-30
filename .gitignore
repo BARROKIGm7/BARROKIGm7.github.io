@@ -34,3 +34,6 @@ PRIVE-*
 .venv/
 __pycache__/
 *.pyc
+
+# Pages d’essai : outils de travail, jamais en ligne (docs/CHAINE-BUTINS.md, « Essai du 30/12 »)
+essais/

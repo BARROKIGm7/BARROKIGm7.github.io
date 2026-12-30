@@ -197,6 +197,7 @@ met à jour la colonne **État** ; une demande nouvelle = une ligne nouvelle. Ri
 | 160 | Ajout 21 : documents officiels | six projets non signés ; nom civil jamais deviné ; deux signatures ; registre des décisions | docs/officiel | avant P7 | aucun publié sur une page ; relecture par un juriste | 🔶 textes et export PDF faits ; à remplir, puis à relire |
 | 161 | Ajout 23 : connexion du portefeuille | portefeuille du membre d’abord, sans domaine en plus ; quatre fournisseurs comparés, Coinbase Smart Wallet recommandé ; aucune clé chez nous | PORTEFEUILLES | P6 | essais sur Base Sepolia d’abord | 🔶 plan, rien de construit ; accès depuis l’Afrique de l’Ouest : question ouverte (§9) ; le portefeuille recommandé ne peut pas encore être rattaché (§2 bis) |
 | 162 | Ajout 24 : rattacher un portefeuille, sans connexion Web3 | message EIP-4361, adresse publique seule, un seul compte par adresse, limites | PORTEFEUILLES, supabase/propositions | P6 | test d’attaque passé en local | 🔶 SQL à relire par Eykem, **pas lancé** |
+| 163 | Ajout 20 : premier pas Web3, essai technique | lire un bloc de Base Sepolia, puis montrer adresse et réseau d’un portefeuille ; ni signature, ni envoi, ni clé | page locale hors du dépôt ; CHAINE-BUTINS « Essai du 30/12 » | avant P6 | tests/csp-chaine.test.mjs | 🔶 lecture réussie ; vrai portefeuille à essayer par Eykem ; CSP décidée d’avance, pour butins.html seulement |
 
 ## Méthode
 | # | Demande | Décision | Où | Étape | Vérification | État |

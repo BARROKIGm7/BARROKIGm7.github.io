@@ -562,7 +562,7 @@ Tout est en plan ou en maquette. Rien n'est en base. L'Ajout 13 est arrivé apr�
 | 17, démonstration et guides | [GUIDES-ET-DEMO.md](GUIDES-ET-DEMO.md) | P2, P3 | **jamais de faux membre humain** ; profils « DÉMO » à part, invisibles en mode public ; guides automatiques marqués, sourcés, sans API payante |
 | 18, paiements | [PAIEMENTS.md](PAIEMENTS.md) | **P7, fermée** | WAPPπY ne touche jamais l'argent ; pas d'anonymat, mais un pseudonyme entre membres ; résumé public seulement, dossier de travail en privé |
 | 19, veille | [VEILLE.md](VEILLE.md) | P3 | la veille propose, Eykem valide ; sources ouvertes avec licence ; X écarté, car payant ; interrupteur et plafonds |
-| 20 | — | — | **jamais reçu** |
+| 20, essai Web3 | [CHAINE-BUTINS.md](CHAINE-BUTINS.md), « Essai du 30/12 » | essai | chaîne lue depuis une page locale, hors du dépôt ; CSP décidée d'avance, pour `butins.html` seulement |
 | 21, documents officiels | [docs/officiel](officiel/LISEZ-MOI.md) | avant P7 | six projets **non signés**, dont le registre des décisions ; nom civil jamais deviné ; PDF faits en local |
 | 22, monnaies et portefeuilles du projet | [PAIEMENTS.md](PAIEMENTS.md) §4 et §5, [CHAINE-BUTINS.md](CHAINE-BUTINS.md) §6 | **P7, fermée** | USDC puis ETH sur la même chaîne ; Bitcoin converti ailleurs ; clé sur portefeuille matériel ; ordre lu en clair |
 | 23, connexion du portefeuille | [PORTEFEUILLES.md](PORTEFEUILLES.md) §4 à 8 | P6 | le portefeuille du membre d'abord ; quatre fournisseurs comparés ; CSP montrée, pas appliquée |
