@@ -17,7 +17,7 @@ startGalaxy($('galaxy'), { reserve: () => ECHOES });
 // Les écrans récents ne se chargent qu'à l'ouverture (règle de légèreté).
 const later = (file, name) => async () => (await import(`./${file}.js`))[name]();
 const SCREENS = {
-  personnage: [later('personnage', 'characterScreen'), 'coffre'], globe: [later('globe', 'globe'), 'equipage', true],
+  salons: [later('salons', 'salons'), 'equipage'], personnage: [later('personnage', 'characterScreen'), 'coffre'], globe: [later('globe', 'globe'), 'equipage', true],
   accueil: [accueil, 'accueil'], equipage: [equipage, 'equipage', true], explorer: [explorer, 'explorer', true], coffre: [coffre, 'coffre'],
   pirate: [pirate, 'explorer'], butin: [butin, 'explorer'], publier: [publish, 'coffre'], 'mes-butins': [myButins, 'coffre', true], accord: [consent, null, true], 'mes-donnees': [myData, 'coffre'], quiz: [quiz, null, true], sons: [sounds, null], notifications: [notifications, null, true], evolution: [evolution, 'coffre'], 'regles-pirate': [rules, 'coffre'],
   root: [root, null, true], 'code-pirate': [code, 'coffre', true],

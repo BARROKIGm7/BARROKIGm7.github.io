@@ -8,7 +8,7 @@ import { isQuiet } from '../assets/js/pirate-maquette/sons.js';
 import { KINDS, cleanName, inspect } from '../assets/js/pirate-maquette/fichiers.js';
 import { BUTINS, LEVELS, ROOT, SOUNDS, TITLES, cote, stepOf } from '../assets/js/pirate-maquette/data.js';
 
-const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'personnage', 'globe'];
+const SCREENS = ['accueil', 'equipage', 'explorer', 'coffre', 'pirate', 'butin', 'publier', 'mes-butins', 'accord', 'mes-donnees', 'quiz', 'notifications', 'fichiers', 'sons', 'root', 'evolution', 'code-pirate', 'regles-pirate', 'missions', 'amis', 'discussion', 'observatoire', 'salons', 'personnage', 'globe'];
 const clean = (text) => text.replace(/[\u202f\u00a0]/g, ' ');
 
 test('nombres, variation et temps', () => {
@@ -233,7 +233,26 @@ test('la maquette dans le navigateur', { skip: !CHROME && 'Chrome ou Chromium ab
       await page.evaluate(`(() => { document.querySelector('#motif').value = 'Essai de motif'; document.querySelector('#dialog .button.primary').click(); document.querySelectorAll('#observatoire [role=tab]')[4].click(); })()`);
       await is(`document.querySelector('#observatoire').textContent.includes('avertir · demo_cassio · « Essai de motif »')`, 'journalisé');
 
+      // Salons : rien avant d'avoir rejoint, un message part, un bloqué disparaît, une sanction met en lecture seule.
       const go = async (id) => { await page.evaluate(`location.hash = '${id}'`); await page.waitFor(`!!document.getElementById('titre-${id}')`, id); };
+      const room = (name) => page.evaluate(`[...document.querySelectorAll('.sl-room')].find((b) => b.textContent.includes('${name}')).click()`);
+      await go('salons');
+      await room('Symboles');
+      await is(`!document.querySelector('.sl-line') && !document.querySelector('.sl-main textarea')`, 'salon non rejoint : ni message, ni saisie');
+      await room('La grande place');
+      await is(`document.querySelector('.sl-lines').textContent.includes('retiré par la modération')`, 'trace de modération');
+      await page.evaluate(`(() => { const f = document.querySelector('.sl-main textarea'); f.value = '<b>essai</b>'; f.dispatchEvent(new Event('input')); })()`);
+      await room('Défense');
+      await room('La grande place');
+      await is(`document.querySelector('.sl-main textarea').value === '<b>essai</b>'`, 'brouillon gardé');
+      await page.evaluate(`document.querySelector('.sl-main form').requestSubmit()`);
+      await is(`[...document.querySelectorAll('.sl-line')].at(-1).textContent.includes('<b>essai</b>')`, 'envoyé, affiché en texte');
+      await page.evaluate(`document.querySelector('[aria-label^="Options du message de demo_nova"]').click()`);
+      await press('Bloquer demo_nova');
+      await is(`!document.querySelector('.sl-main').textContent.includes('date de la photo du phare ?2') && !document.querySelector('[aria-label^="Options du message de demo_nova"]') && !document.querySelector('.sl-side').textContent.includes('demo_nova')`, 'bloqué invisible');
+      await page.evaluate(`document.querySelector('#salons > .px-box input[type=checkbox]').click()`);
+      await is(`!document.querySelector('.sl-main textarea') && /Motif/.test(document.querySelector('.sl-main').textContent)`, 'sanction : lecture seule, motif visible');
+
       // Carte : coupée au départ, aucun pays allumé, invisible en un geste.
       await go('globe');
       await is(`!document.querySelector('.gl-map .on') && !document.querySelector('.gl-zones')`, 'coupée au départ');
